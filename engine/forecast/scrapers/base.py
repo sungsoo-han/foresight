@@ -167,6 +167,25 @@ def get_json(url: str, **kw: Any) -> Any:
     return fetch(url, expect_json=True, **kw).json()
 
 
+def post_json(url: str, body: Any, *, source_id: str, timeout: Optional[float] = None) -> Any:
+    """POST a JSON body (batch endpoints) under the same per-host gap; never cached, one retry on 5xx/429."""
+    host = urlparse(url).netloc
+    for attempt in range(2):
+        with _gate.lock(host):
+            _gate.wait(host, min_gap(host))
+            try:
+                r = _session().post(url, json=body, timeout=timeout or settings()["http"]["timeout_s"])
+            finally:
+                _gate.mark(host)
+        if r.status_code < 400:
+            return r.json()
+        if attempt == 0 and (r.status_code >= 500 or r.status_code == 429):
+            SLEEP(5)
+            continue
+        save_failed(source_id, url, r.content, f"HTTP {r.status_code}")
+        raise FetchError(f"HTTP {r.status_code} from {host}", r.status_code)
+
+
 def get_mediawiki(url: str, **kw: Any) -> Any:
     """get_json for the MediaWiki/Wikidata action API, which reports errors (rate limits, bad titles) as HTTP 200
     with an "error" object. Those are dropped from the cache and raised, so they never pass for real (empty) data."""

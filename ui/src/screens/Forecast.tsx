@@ -215,7 +215,7 @@ function ForecastSkeleton() {
 const LABELS: Record<string, string> = {
   kalshi: "Kalshi", polymarket: "Polymarket", wiki_polls: "Wikipedia polls", approval: "Approval polls", fred: "Economy",
   fec: "FEC filings", status: "Running status", wiki_bios: "Bios and photos", voteview: "Voting records", gdelt: "News buzz", ddhq: "Decision Desk HQ",
-  market_depth: "Market depth", pageviews: "Wikipedia pageviews", bills: "Bills (Congress.gov)",
+  market_depth: "Market depth", pageviews: "Wikipedia pageviews", bills: "Bills",
 };
 const WHAT: Record<string, string> = {
   kalshi: "Betting market prices", polymarket: "Betting market prices", wiki_polls: "Primary and general-election polls",

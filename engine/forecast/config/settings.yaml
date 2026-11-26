@@ -26,7 +26,7 @@ sources:
   gdelt:       {label: GDELT news,     group: economy, refresh_min: 1440, per_refresh: 3}  # rotates: 3 candidates per run; demoted to daily (pageviews measure attention now)
   market_depth: {label: Market depth,  group: markets, refresh_min: 60, freshness: [180, 1440]}   # order books and hourly price history
   pageviews:   {label: Wikipedia pageviews, group: economy, refresh_min: 1440, freshness: [2880, 7200]}
-  bills:       {label: "Bills (Congress.gov)", group: content, refresh_min: 10080}   # sponsored and cosponsored bills, weekly
+  bills:       {label: Bills, group: content, refresh_min: 10080}   # sponsored and cosponsored bills, weekly
   manual:      {label: Manual inputs,  group: manual,  refresh_min: null}
   ddhq:        {label: Decision Desk HQ, group: polls, refresh_min: 360}
 freshness:      # minutes: green below first, amber below second, red otherwise
