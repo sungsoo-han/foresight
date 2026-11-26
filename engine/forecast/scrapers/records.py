@@ -97,6 +97,7 @@ class VoteviewRecord:
     nominate_dim1: Optional[float]
     nominate_dim2: Optional[float]
     chamber_pct: Optional[float] = None     # share of the same chamber and Congress that is more liberal (0 … 1)
+    icpsr: Optional[int] = None             # Voteview's member number: the key used in its per-Congress vote files
 
 
 @dataclass
@@ -126,3 +127,31 @@ class ScrapeResult:
     http_status: Optional[int] = None
     bytes: int = 0
     raw: list[str] = field(default_factory=list)     # raw payloads, saved to cache/failed/ if the layout guard trips
+
+
+@dataclass
+class MicroRecord:
+    """Market microstructure for one contract (Workstream B1): order-book spread and depth, plus a 24-hour
+    time-weighted price and realised volatility from hourly price history."""
+    venue: str
+    market: str
+    raw_name: str
+    contract: str                      # Kalshi ticker or Polymarket CLOB token id
+    bid: Optional[float] = None
+    ask: Optional[float] = None
+    bid_depth: Optional[float] = None  # contracts resting within 5 cents of the best bid
+    ask_depth: Optional[float] = None
+    bid_size: Optional[float] = None   # top-of-book sizes, for the depth-weighted mid (microprice)
+    ask_size: Optional[float] = None
+    twap_24h: Optional[float] = None
+    rv_daily: Optional[float] = None   # standard deviation of daily price changes, in probability (0-1) units
+    n_points: int = 0
+    last_point_at: Optional[str] = None
+
+
+@dataclass
+class PageviewRecord:
+    candidate_id: str
+    date: str
+    views: int
+    title: str = ""

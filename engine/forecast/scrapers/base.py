@@ -7,13 +7,14 @@ import re
 import threading
 import time
 from datetime import datetime, timezone
+from http.cookiejar import DefaultCookiePolicy
 from typing import Any, Optional
 from urllib.parse import urlparse
 
 import requests
 import requests_cache
 
-from ..config_loader import settings
+from ..config_loader import api_key, settings
 from ..paths import cache_dir
 
 
@@ -73,15 +74,33 @@ def _session() -> requests_cache.CachedSession:
                 str(cache_dir() / "http_cache"), backend="sqlite", expire_after=0,
                 allowable_codes=(200,), stale_if_error=False,
             )
-            s.headers["User-Agent"] = settings()["user_agent"]
+            s.headers["User-Agent"] = user_agent()
+            # No cookies, ever. Wikipedia answers with "Vary: Cookie" and sets tracking cookies, so a session that
+            # kept them never matched its own cached pages again and re-fetched everything on every run.
+            s.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
             _sessions[key] = s
         return s
+
+
+def contact() -> Optional[str]:
+    """Optional contact (URL or email) for the User-Agent, from FORESIGHT_CONTACT in the env or keys.env, never the repo.
+    Wikimedia allows far more requests per minute from clients that name a contact."""
+    c = (api_key("FORESIGHT_CONTACT") or "").strip()
+    return c or None
+
+
+def user_agent() -> str:
+    ua = settings()["user_agent"]
+    c = contact()
+    return f"{ua[:-1]}; {c})" if c and ua.endswith(")") else (f"{ua} ({c})" if c else ua)
 
 
 def min_gap(host: str) -> float:
     h = settings()["http"]
     if host in h.get("api_hosts", []):
         return float(h["min_gap_s_api"])
+    if contact() and host in h.get("host_gaps_with_contact", {}):
+        return float(h["host_gaps_with_contact"][host])
     return float(h.get("host_gaps", {}).get(host, h["min_gap_s_default"]))
 
 
@@ -146,6 +165,21 @@ def fetch(url: str, *, source_id: str, params: Optional[dict] = None, cache_s: f
 
 def get_json(url: str, **kw: Any) -> Any:
     return fetch(url, expect_json=True, **kw).json()
+
+
+def get_mediawiki(url: str, **kw: Any) -> Any:
+    """get_json for the MediaWiki/Wikidata action API, which reports errors (rate limits, bad titles) as HTTP 200
+    with an "error" object. Those are dropped from the cache and raised, so they never pass for real (empty) data."""
+    r = fetch(url, expect_json=True, **kw)
+    d = r.json()
+    if isinstance(d, dict) and d.get("error"):
+        try:
+            _session().cache.delete(requests=[r.request])
+        except Exception:      # noqa: BLE001  (an uncached response has nothing to delete)
+            pass
+        code = (d["error"] or {}).get("code", "error") if isinstance(d["error"], dict) else "error"
+        raise FetchError(f"MediaWiki error from {urlparse(url).netloc}: {code}")
+    return d
 
 
 def to_prob(v: Any, cents: bool = False) -> Optional[float]:

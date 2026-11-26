@@ -5,12 +5,11 @@ import { useEffect, useRef, useState } from "react";
  *  away. Stays at least long enough for the mark to finish drawing, so a fast start still gets the full moment. */
 
 const QUIPS = [
-  "Waking up the engine…",
-  "Asking the markets nicely…",
-  "Counting votes nobody's cast yet…",
-  "Reading the polls (all of them)…",
-  "Polishing the crystal ball…",
-  "Running a thousand tiny elections…",
+  "Starting the forecast engine…",
+  "Checking the betting markets…",
+  "Reading the latest polls…",
+  "Checking approval and the economy…",
+  "Simulating a thousand elections…",
   "Lining up the candidates…",
 ];
 

@@ -33,7 +33,7 @@ def source_status(sid: str, now: Optional[datetime] = None) -> S.SourceStatus:
     label = cfg["label"]
     if not enabled:
         return S.SourceStatus(id=sid, label=label, group=cfg["group"], status="off", enabled=False,
-                              note="Switched off (needs a paid key)" if sid == "ddhq" else "Switched off")
+                              note="Switched off (requires a paid key)" if sid == "ddhq" else "Switched off")
     st = store.get_state(sid)
     last = store.parse_iso(st.get("last_success"))
     age = (now - last).total_seconds() / 60 if last else None
@@ -53,13 +53,13 @@ def source_status(sid: str, now: Optional[datetime] = None) -> S.SourceStatus:
     if "HTTP 429" in (st.get("last_error") or "") and st.get("last_attempt"):
         from datetime import timedelta
         retry = store.parse_iso(st["last_attempt"]) + timedelta(hours=float(settings()["http"].get("rate_limit_backoff_hours", 6)))
-        note = f"Rate-limited by the source; retrying after {retry.astimezone().strftime('%-I:%M %p')}."
+        note = f"Temporarily paused after a rate limit; will retry after {retry.astimezone().strftime('%-I:%M %p')}."
     if sid == "fec" and not store.q1("SELECT 1 FROM fec_filings LIMIT 1"):
-        note = ((note + " ") if note else "") + "No tracked candidate has filed yet, so this is checked weekly."
+        note = ((note + " ") if note else "") + "Checked weekly until a tracked candidate files with the FEC."
     if sid == "fred" and not api_key("FRED_API_KEY"):
-        note = ("Using the keyless DBnomics mirror of BEA data. " + (note or "")).strip()
+        note = ("Reading official economic data via DBnomics (no key needed). " + (note or "")).strip()
     if sid == "fec" and not api_key("FEC_API_KEY"):
-        note = ("Using the shared DEMO_KEY (rate-limited). " + (note or "")).strip()
+        note = ("Using the shared FEC demo key, which is rate-limited. " + (note or "")).strip()
     records = st.get("last_records")
     return S.SourceStatus(id=sid, label=label, group=cfg["group"], status=colour, last_success=st.get("last_success"),
                           last_attempt=st.get("last_attempt"), last_error=st.get("last_error"), records=records,
@@ -72,7 +72,7 @@ def manual_status(now: Optional[datetime] = None) -> S.SourceStatus:
     row = store.q1("SELECT MAX(as_of_date) AS d, COUNT(*) AS n FROM manual_inputs")
     if not row or not row["d"]:
         return S.SourceStatus(id="manual", label=cfg["label"], group="manual", status="red", records=0,
-                              note="No numbers entered yet: favorability and party-mood signals count as neutral.")
+                              note="No manual numbers entered yet. Favorability and national party mood are treated as neutral.")
     d = date.fromisoformat(row["d"])
     age_min = (now.date() - d).days * 1440
     colour = colour_for_age(age_min, settings()["freshness"]["manual"])
@@ -98,12 +98,12 @@ def notices() -> list[S.Notice]:
                             text=f"Possible status change: {name} → {r['proposed_status']} ({r['evidence']})"))
     for r in store.q("SELECT * FROM provisional_candidates WHERE state='active' ORDER BY max_price DESC"):
         out.append(S.Notice(kind="new_name", candidate_id=r["id"], key=f"provisional:{r['id']}",
-                            text=f"New name in markets: {r['name']} ({r['party']}, up to {r['max_price'] * 100:.1f}%). "
+                            text=f"New name in betting markets: {r['name']} ({r['party']}, up to {r['max_price'] * 100:.1f}%). "
                                  "Added provisionally."))
     for r in store.q("""SELECT name, source_id, max_price FROM unmatched_names WHERE context='new name in markets'
                         ORDER BY max_price DESC"""):
         out.append(S.Notice(kind="new_name", key=f"unmatched:{r['name']}",
-                            text=f"New name in markets: {r['name']} ({(r['max_price'] or 0) * 100:.1f}% in the winner market, "
+                            text=f"New name in betting markets: {r['name']} ({(r['max_price'] or 0) * 100:.1f}% in the presidency market, "
                                  "not yet in a nomination market)."))
     for s in ALL_SOURCES:
         st = store.get_state(s)

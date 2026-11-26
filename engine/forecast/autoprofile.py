@@ -5,8 +5,9 @@ For every candidate (seed list and new names from the markets):
 - summary: the opening sentences of their Wikipedia article, quoted;
 - role and record: Wikidata "position held" (P39) with dates, put into fixed sentence templates;
 - flags: ran nationally (Wikidata candidacies), won statewide in a swing state (positions held);
-- issue stances: sentences quoted verbatim from their "Political positions" article or section, mapped to the 12
-  issues by keyword rules; compass scores from content/rubric_rules.yaml (rules, not inference).
+- issue evidence: sentences quoted verbatim from their Wikipedia articles (their own, "Political positions of…", and
+  related articles found through Wikipedia's search) and from their official website's issues page, filed under the
+  issues in content/issues.yaml. Votes and bills are added when a profile is shown (evidence.py), so they stay current.
 Everything carries a link to where it was quoted from."""
 from __future__ import annotations
 
@@ -18,12 +19,11 @@ import time
 from datetime import date
 from typing import Any, Optional
 
-import yaml
 
+from . import issues as I
 from .candidates import Candidate, normalize_name
 from .db import store
-from .paths import CONTENT_DIR
-from .scrapers.base import get_json
+from .scrapers.base import get_json, get_mediawiki
 from .scrapers.wikitables import STATES
 
 log = logging.getLogger("foresight.autoprofile")
@@ -33,23 +33,9 @@ SOURCE = "wiki_bios"
 SWING = {"Arizona", "Georgia", "Michigan", "Nevada", "North Carolina", "Pennsylvania", "Wisconsin"}
 PARTY_QID = {"Q29552": "D", "Q29468": "R"}
 HUMAN, POLITICIAN = "Q5", "Q82955"
-PROFILE_VERSION = 2          # bump when extraction/scoring changes: older stored profiles are rebuilt automatically
+PROFILE_VERSION = 3          # bump when extraction/scoring changes: older stored profiles are rebuilt automatically
 _BUILD_LOCK = threading.Lock()
 
-ISSUE_KEYWORDS = {
-    "abortion": ["abortion", "reproductive", "roe v"],
-    "immigration": ["immigration", "border", "migrant", "deport", "asylum"],
-    "guns": ["gun", "firearm", "second amendment"],
-    "health": ["health", "medicare", "medicaid", "affordable care", "obamacare", "drug pric", "insulin"],
-    "climate": ["climate", "energy", "environment", "fossil", "oil"],
-    "trade": ["trade", "tariff"],
-    "foreign": ["foreign", "israel", "gaza", "ukraine", "russia", "china", "iran", "nato", "military", "defense", "defence", "venezuela"],
-    "tech": ["technology", "artificial intelligence", "internet", "privacy", "social media", "big tech", "tech "],
-    "crime": ["crime", "criminal justice", "police", "policing", "drug", "marijuana", "cannabis", "death penalty"],
-    "education": ["education", "school", "student", "universit", "college"],
-    "democracy": ["democracy", "election", "voting", "campaign finance", "ethics", "judiciary", "supreme court", "january 6", "stock trading"],
-    "tax": ["tax", "fiscal", "budget", "spending", "economic polic", "economy", "deficit", "debt"],
-}
 POSITION_PRETTY = {
     "united states senator": "U.S. Senator",
     "member of the united states house of representatives": "U.S. Representative",
@@ -64,12 +50,12 @@ POSITION_PRETTY = {
 # ───────────────────────── fetch helpers (polite: shared per-host gap and cache) ─────────────────────────
 
 def _wp(params: dict, cache_s: float = 86400) -> dict:
-    return get_json(WP, source_id=SOURCE, cache_s=cache_s, params={"format": "json", "formatversion": "2", **params})
+    return get_mediawiki(WP, source_id=SOURCE, cache_s=cache_s, params={"format": "json", "formatversion": "2", **params})
 
 
 def _wd(params: dict, cache_s: float = 86400) -> dict:
     # Wikidata rate-limits bursts: one gentle retry, then give up on this person until the next weekly run.
-    return get_json(WD, source_id=SOURCE, cache_s=cache_s, retries=[10], params={"format": "json", **params})
+    return get_mediawiki(WD, source_id=SOURCE, cache_s=cache_s, retries=[10], params={"format": "json", **params})
 
 
 def _labels(qids: list[str]) -> dict[str, str]:
@@ -121,17 +107,17 @@ def _q(b: dict, k: str) -> Optional[str]:
 
 def facts_for(qids: list[str]) -> dict[str, dict]:
     """Everything the profiles need from Wikidata, for all candidates at once."""
-    out: dict[str, dict] = {q: {"P31": [], "P106": [], "P102": [], "P1157": [], "elections": {}, "label": "", "desc": "", "p39": []}
-                            for q in qids}
+    blank = lambda: {"P31": [], "P106": [], "P102": [], "P1157": [], "P856": [], "elections": {}, "label": "", "desc": "", "p39": []}  # noqa: E731
+    out: dict[str, dict] = {q: blank() for q in qids}
     for i in range(0, len(qids), 80):
         chunk = qids[i:i + 80]
         values = " ".join(f"wd:{q}" for q in chunk)
-        unions = " UNION ".join(f'{{ ?item wdt:{pp} ?val . BIND("{pp}" AS ?prop) }}' for pp in ("P31", "P106", "P102", "P1157", "P3602"))
+        unions = " UNION ".join(f'{{ ?item wdt:{pp} ?val . BIND("{pp}" AS ?prop) }}' for pp in ("P31", "P106", "P102", "P1157", "P3602", "P856"))
         for b in _sparql(f"""SELECT ?item ?prop ?val ?valLabel ?itemLabel ?itemDescription WHERE {{
               VALUES ?item {{ {values} }} {unions}
               SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }} }}"""):
             q, prop, val = _q(b, "item"), (b.get("prop") or {}).get("value"), _q(b, "val")
-            f = out.setdefault(q, {"P31": [], "P106": [], "P102": [], "P1157": [], "elections": {}, "label": "", "desc": "", "p39": []})
+            f = out.setdefault(q, blank())
             f["label"] = f["label"] or (b.get("itemLabel") or {}).get("value", "")
             f["desc"] = f["desc"] or (b.get("itemDescription") or {}).get("value", "")
             if not val:
@@ -287,25 +273,46 @@ def office_text(o: dict) -> str:
     return f"{name} ({span})" if span else name
 
 
-# ───────────────────────── Wikipedia text → quoted stances ─────────────────────────
+# ───────────────────────── Wikipedia text → quoted evidence ─────────────────────────
+#
+# What changed in profile version 3 (the old code matched one heading's own text and kept the first sentence):
+#   - a heading that matches an issue brings its subsections with it;
+#   - country and topic headings map to issues ("China" → War & alliances, "Israel" → Israel & Gaza);
+#   - related articles (Political positions of…, Governorship of…, Tenure of… as…, … presidential campaign) are found
+#     through Wikipedia's search and read as well;
+#   - every candidate sentence is ranked (is it in a section about the issue, does it state a position, does a rubric
+#     rule recognise it) and the best ones are kept, without near-duplicates.
 
-SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"“(])")
+SENT = re.compile(r"(?<=[.!?])[\"”’)]*\s+(?=[A-Z\"“(])")
+ABBREV = re.compile(r"(?:\b(?:U\.S|U\.K|U\.N|D\.C|Sen|Rep|Gov|Dr|Mr|Mrs|Ms|Jr|Sr|St|Inc|Co|Corp|No|vs|Lt|Gen|Col|Rev|Prof|Pres|Atty|Sgt|Capt|Ft|Mt)|\b[A-Z])\.$")
 # Sentences that state a position (preferred when quoting).
-STANCE_VERB = re.compile(r"\b(support(s|ed)?|oppos(es|ed)|favou?r(s|ed)?|back(s|ed)|vot(ed|es)|called for|calls for|"
+STANCE_VERB = re.compile(r"\b(support(s|ed|ing)?|oppos(es|ed|ing)|favou?r(s|ed)?|back(s|ed)|vot(ed|es)|called for|calls for|"
                          r"propos(ed|es)|pledg(ed|es)|wants?|advocat(es|ed)|endors(es|ed)|criticiz(es|ed)|criticis(es|ed)|"
-                         r"has said|said (he|she|they)|introduced|sponsored|co-?sponsored|signed)\b", re.I)
-# Stricter keywords for the fallback search outside issue-titled sections (generic words like "student" or "drug"
-# matched unrelated sentences).
-FALLBACK_KEYWORDS = {
-    "abortion": ["abortion", "roe v"], "immigration": ["immigration", "border wall", "deport", "asylum", "undocumented"],
-    "guns": ["gun", "firearm", "second amendment"], "health": ["health care", "healthcare", "medicare", "medicaid", "affordable care", "obamacare"],
-    "climate": ["climate", "renewable", "fossil fuel", "clean energy"], "trade": ["tariff", "free trade", "trade deal", "trade agreement"],
-    "foreign": ["foreign policy", "nato", "ukraine", "israel"], "tech": ["artificial intelligence", "big tech", "social media", "technology"],
-    "crime": ["criminal justice", "policing", "police", "crime", "cannabis", "marijuana"],
-    "education": ["education", "public school", "student loan", "student debt", "school choice"],
-    "democracy": ["voting rights", "democracy", "campaign finance", "election", "supreme court"],
-    "tax": ["tax", "budget", "deficit", "economic policy"],
-}
+                         r"has said|said (he|she|they)|introduced|sponsored|co-?sponsored|signed|vetoed|believes?|argued|"
+                         r"condemned|praised|defended|urged|promised|vowed|rejected|described)\b", re.I)
+SAID = re.compile(r"\b(said|says|called|argued|wrote|stated|told|described|declared|announced)\b", re.I)
+OTHER_PERSON = re.compile(r"\b[A-Z][a-z]+ (?:[A-Z]\. )?[A-Z][a-z]{2,}")      # "David M. McIntosh", "Bernie Sanders"
+# A sentence that leads with what someone else said or did about them ("Critics said…", "Trump has criticized…").
+OUTSIDE_VOICE = re.compile(r"^(?:(The|A|An|Some|Many|Several|These|Those|Critics|Opponents|Supporters|Republicans|Democrats|Conservatives|Progressives|Activists)\b[^,.;]{0,60}?|"
+                           r"([A-Z][A-Za-z]+) (?:has |had |also |later |repeatedly |again |then |in \d{4} )*)"
+                           r"\b(criticiz|criticis|accus|said|argued|claim|mention|call|describ|prais|attack|blam|alleg|characteriz|wrote|sued|"
+                           r"threaten|condemn|respond|denounc|mock|suggest|urg|demand|noted|report|found|rated|observ|interpret)\w*")
+PRONOUN_START = re.compile(r"^(He|She|They|His|Her|Their|As (a |an |the )?(governor|senator|mayor|congress\w+|representative|secretary|vice president|attorney general|candidate)|"
+                           r"(In|On|During|By|After|Since|Following) [^,]{2,40}, (he|she|they))\b")
+
+
+def split_sentences(text: str) -> list[str]:
+    """Sentences of a paragraph, without breaking after "U.S.", "Sen." or an initial."""
+    out: list[str] = []
+    for part in SENT.split(text):
+        part = part.strip()
+        if not part:
+            continue
+        if out and ABBREV.search(out[-1]):
+            out[-1] = out[-1] + " " + part
+        else:
+            out.append(part)
+    return out
 
 
 def _sections(text: str) -> list[dict]:
@@ -323,7 +330,7 @@ def _sections(text: str) -> list[dict]:
 
 
 def _first_sentences(text: str, n: int = 2, max_len: int = 320, prefer_stance: bool = False) -> str:
-    parts = [p for p in SENT.split(text) if p.strip()]
+    parts = [p for p in split_sentences(text) if p.strip()]
     if prefer_stance:
         stated = [p for p in parts if STANCE_VERB.search(p)]
         if stated:
@@ -340,114 +347,157 @@ def _anchor(heading: str) -> str:
     return heading.replace(" ", "_")
 
 
-def positions_source(title: str) -> tuple[Optional[str], list[dict]]:
-    """The positions article, or the main article's positions sections."""
-    pos_title = f"Political_positions_of_{title}"
-    d = _wp({"action": "query", "prop": "extracts", "explaintext": "1", "exsectionformat": "wiki", "redirects": "1",
-             "titles": pos_title}, cache_s=7 * 86400)
-    page = ((d.get("query") or {}).get("pages") or [{}])[0]
-    if not page.get("missing") and page.get("extract"):
-        return page["title"].replace(" ", "_"), [s for s in _sections(page["extract"]) if s["level"] > 0 or s["text"]]
+def _page(title: str) -> tuple[str, list[dict]]:
+    """(resolved title, sections) of one article; ("", []) if there is no such page."""
     d = _wp({"action": "query", "prop": "extracts", "explaintext": "1", "exsectionformat": "wiki", "redirects": "1",
              "titles": title}, cache_s=7 * 86400)
     page = ((d.get("query") or {}).get("pages") or [{}])[0]
-    secs = _sections(page.get("extract") or "")
-    out, inside, level = [], False, 0
-    skip = re.compile(r"early life|personal life|education and|electoral history|references|see also|notes|external links|"
-                      r"bibliography|publications|awards|honors|further reading|family", re.I)
+    if page.get("missing") or not page.get("extract"):
+        return "", []
+    return page.get("title", title).replace(" ", "_"), _sections(page["extract"])
+
+
+def related_titles(title: str) -> list[str]:
+    """Other articles about this person's politics, found by title through Wikipedia's search (nothing is guessed:
+    a title is kept only if it fits one of the patterns in content/issues.yaml)."""
+    name = re.sub(r"\s*\(.*?\)\s*$", "", title.replace("_", " ")).strip()
+    d = _wp({"action": "query", "list": "search", "srsearch": f'intitle:"{name}"', "srlimit": "50", "srnamespace": "0"},
+            cache_s=7 * 86400)
+    hits = [h["title"] for h in (d.get("query") or {}).get("search", [])]
+    out: list[str] = []
+    for pat in I.related_patterns(name):
+        for h in hits:
+            if pat.match(h) and h.replace(" ", "_") not in out and h.replace(" ", "_") != title:
+                out.append(h.replace(" ", "_"))
+    return out[:int(I.config().get("max_related", 4))]
+
+
+def wiki_pages(title: str) -> list[dict]:
+    """Every article read for one person: [{title, sections, biography}] with the politics articles first."""
+    pages = []
+    for t in related_titles(title):
+        resolved, secs = _page(t)
+        if resolved and secs and resolved != title and all(p["title"] != resolved for p in pages):
+            pages.append({"title": resolved, "sections": secs, "biography": False})
+    resolved, secs = _page(title)
+    if secs:
+        pages.append({"title": resolved or title, "sections": secs, "biography": True})
+    return pages
+
+
+def _annotate(secs: list[dict], biography: bool) -> list[dict]:
+    """Mark each section with the issues its heading (or a parent heading) is about, so subsections count."""
+    text_issues = [i for i in I.all_issues() if i.text]
+    skip, skip_bio = I.skip_headings(), I.skip_in_biography()
+    stack: list[dict] = []
+    out = []
     for s in secs:
-        if re.search(r"political (positions|views|stances)|policy positions|^positions$|^political ideology", s["heading"], re.I):
-            inside, level = True, s["level"]
-            out.append(s)
-            continue
-        if inside and s["level"] <= level:
-            inside = False
-        if inside:
-            out.append(s)
-    if not out:
-        # No positions section: positions often sit under issue-titled headings elsewhere ("Abortion", "Gun policy").
-        out = [s for s in secs if s["level"] > 0 and not skip.search(s["heading"])]
-    return page.get("title", title).replace(" ", "_"), out
+        while stack and stack[-1]["level"] >= s["level"]:
+            stack.pop()
+        parent = stack[-1] if stack else None
+        h = s["heading"]
+        skipped = bool(parent and parent["skip"]) or bool(h and any(skip.match(part.strip()) for part in re.split(r",| and ", h))) or bool(biography and s["level"] == 1 and skip_bio.match(h))
+        own = {i.id: i.sub_for(h) for i in text_issues if h and i.headings is not None and i.headings.search(h)}
+        if own:
+            strong = own
+        else:               # no issue named in this heading: it belongs to whatever its parent is about
+            strong = dict(parent["strong"]) if parent else {}
+            for iid in strong:
+                strong[iid] = I.by_id()[iid].sub_for(h) or strong[iid]
+        broad = {i.id for i in text_issues if h and i.broad is not None and i.broad.search(h)} | (parent["broad"] if parent else set())
+        node = {**s, "skip": skipped, "strong": strong, "broad": broad - set(strong)}
+        stack.append(node)
+        out.append(node)
+    return out
 
 
-def _main_sections(title: str) -> list[dict]:
-    d = _wp({"action": "query", "prop": "extracts", "explaintext": "1", "exsectionformat": "wiki", "redirects": "1",
-             "titles": title}, cache_s=7 * 86400)
-    page = ((d.get("query") or {}).get("pages") or [{}])[0]
-    skip = re.compile(r"early life|personal life|references|see also|notes|external links|bibliography|awards|honors|"
-                      r"further reading|family|electoral history|works|filmography", re.I)
-    return [s for s in _sections(page.get("extract") or "") if s["text"] and not skip.search(s["heading"])]
+def _clean_quote(x: str) -> Optional[str]:
+    """A sentence fit to quote on its own: whole, not a fragment, quotation marks balanced."""
+    x = x.strip()
+    if not (40 <= len(x) <= 320) or not re.match(r"^[\"“(]?[A-Z0-9]", x) or not re.search(r"[.!?][\"”’)]*$", x):
+        return None
+    if x.count('"') % 2 or x.count("“") != x.count("”") or "..." in x or "…" in x or x.count("(") != x.count(")"):
+        return None
+    return x
 
 
-def _issue_hits(issue: str, sentence: str) -> bool:
-    low = sentence.lower()
-    return any(k in low for k in FALLBACK_KEYWORDS[issue])
+def _words(x: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]{3,}", x.lower()))
 
 
-def stances_from(page_title: str, secs: list[dict], main_title: str = "", main_secs: Optional[list[dict]] = None,
-                 surname: str = "") -> dict[str, dict]:
-    """For each issue: a quote to show and every sentence that bears on it (used for scoring).
-    Order of preference: a positions section titled with the issue → any positions sentence about the issue that
-    states a position → the same in the main article."""
-    url = f"https://en.wikipedia.org/wiki/{page_title}"
-    murl = f"https://en.wikipedia.org/wiki/{main_title or page_title}"
+def quotes_from(pages: list[dict], surname: str = "") -> dict[str, list[dict]]:
+    """For each issue, the best sentences to quote, best first: [{kind, text, source, url, sub, rank}]."""
+    from .evidence import MAX_QUOTES, text_score
     sur = surname.lower()
-
-    def stated(x: str) -> bool:
-        return bool(STANCE_VERB.search(x)) or (sur and sur in x.lower() and re.search(r"\b(said|says|called|argued|wrote)\b", x, re.I))
-
-    found: dict[str, dict] = {}
-    pools = [(url, secs)] + ([(murl, main_secs)] if main_secs else [])
-    for base, pool in pools:
-        for s in pool:
-            h = s["heading"].lower()
-            if not h or not s["text"]:
+    text_issues = [i for i in I.all_issues() if i.text]
+    skip_sent = I.skip_sentences()
+    found: dict[str, list[dict]] = {i.id: [] for i in text_issues}
+    for order, page in enumerate(pages):
+        base = f"https://en.wikipedia.org/wiki/{page['title']}"
+        for s in _annotate(page["sections"], page["biography"]):
+            if s["skip"] or not s["text"]:
                 continue
-            for issue, kws in ISSUE_KEYWORDS.items():
-                if issue not in found and any(k in h for k in kws):
-                    sents = [x for x in SENT.split(s["text"]) if len(x) > 30]
-                    found[issue] = {"stance": _first_sentences(s["text"], prefer_stance=True), "link": f"{base}#{_anchor(s['heading'])}",
-                                    "heading": s["heading"], "evidence": [x for x in sents if stated(x)] or sents[:4]}
-                    break
-        sentences = [(s["heading"], x) for s in pool for x in SENT.split(s["text"]) if 40 < len(x) < 600]
-        for issue in FALLBACK_KEYWORDS:
-            hits = [(hd, x) for hd, x in sentences if _issue_hits(issue, x) and stated(x)]
-            if not hits:
+            link = f"{base}#{_anchor(s['heading'])}" if s["heading"] else base
+            for raw in split_sentences(s["text"]):
+                x = _clean_quote(raw)
+                if x is None or skip_sent.search(x):
+                    continue
+                low = x.lower()
+                stated = bool(STANCE_VERB.search(x)) or bool(sur and sur in low and SAID.search(x))
+                about = bool(sur and sur in low) or bool(PRONOUN_START.match(x))
+                if not about:       # evidence has to be about the person, not about a bill, a rival or the weather
+                    continue
+                ov = OUTSIDE_VOICE.match(x)
+                if ov and (ov.group(1) or (ov.group(2) and ov.group(2).lower() not in (sur, "he", "she", "they"))):
+                    continue
+                # The candidate as the object of someone's verdict ("groups criticized Whitmer for…") is not their view.
+                if sur and re.search(r"\b(criticiz|criticis|accus|attack|blam|sued|condemn|denounc|prais|urg|rebuk|slamm|call(ed|s) on)\w*\s+(?:\w+\s+){0,3}?"
+                                     + re.escape(sur) + r"\b", low):
+                    continue
+                # Someone else named before them ("David McIntosh praised Rubio's plan") is that person's view, not theirs.
+                other = OTHER_PERSON.search(x)
+                if other and sur and sur in low and other.start() < low.index(sur) and sur not in other.group(0).lower():
+                    continue
+                for iss in text_issues:
+                    kw = bool(iss.sentences is not None and iss.sentences.search(x))
+                    single = iss.id in s["strong"] and len(s["strong"]) == 1
+                    shared = (iss.id in s["strong"] and not single) or iss.id in s["broad"]
+                    if not (single or kw):
+                        continue
+                    pole, rule_sub = text_score(iss.id, x)
+                    rule = pole is not None
+                    if single:      # in a section about the issue: it must name the issue or be recognised by a rule
+                        ok = kw or rule
+                    elif shared:
+                        ok = kw and (stated or rule)
+                    else:           # a sentence elsewhere in the article: it must name the issue and state a position;
+                        ok = kw and stated and (rule or not s["strong"]) and len(x) <= 240   # short and plain, or not at all
+                    if not ok:
+                        continue
+                    # A sentence that is really about a narrower issue is left to that issue.
+                    if not kw and any((o := I.by_id().get(y)) is not None and o.sentences is not None and o.sentences.search(x)
+                                      for y in iss.yield_to):
+                        continue
+                    rank = 3 * single + 2 * shared + 2 * stated + 3 * rule + kw + (0 if page["biography"] else 1)
+                    sub = rule_sub or s["strong"].get(iss.id) or iss.sub_for(x)
+                    found[iss.id].append({"kind": "reported", "text": x, "source": "Wikipedia", "url": link, "sub": sub,
+                                          "rank": rank, "_order": order})
+    out: dict[str, list[dict]] = {}
+    for iid, cands in found.items():
+        cands.sort(key=lambda q: (-q["rank"], q["_order"]))
+        kept: list[dict] = []
+        seen: list[set[str]] = []
+        for q in cands:
+            w = _words(q["text"])
+            if any(len(w & o) / max(1, len(w | o)) > 0.6 for o in seen):
                 continue
-            if issue not in found:
-                hd, x = hits[0]
-                found[issue] = {"stance": x[:320], "link": f"{base}#{_anchor(hd)}" if hd else base, "heading": hd, "evidence": []}
-            ev = found[issue]["evidence"]
-            ev.extend(x for _, x in hits[:8] if x not in ev)
-    return found
-
-
-def score(issue: str, text: str, rules: dict) -> tuple[Optional[float], Optional[float]]:
-    """Scores for one sentence: the first rule that matches; a negation shortly before the match flips the sign."""
-    low = text.lower()
-    for r in rules["rules"].get(issue, []):
-        m = re.search(r["pattern"], low)
-        if not m:
-            continue
-        window = low[max(0, m.start() - 60):m.start()]
-        neg = any(n in window for n in rules["negations"])
-        sign = -1 if neg else 1
-        e, s = r.get("econ"), r.get("social")
-        return (None if e is None else sign * e), (None if s is None else sign * s)
-    return None, None
-
-
-def score_all(issue: str, sentences: list[str], rules: dict) -> tuple[Optional[float], Optional[float], int]:
-    """Average of the per-sentence scores across every sentence quoted as evidence (rules only, no inference)."""
-    es, ss = [], []
-    for x in sentences:
-        e, s = score(issue, x, rules)
-        if e is not None:
-            es.append(e)
-        if s is not None:
-            ss.append(s)
-    avg = lambda v: round(sum(v) / len(v), 1) if v else None   # noqa: E731
-    return avg(es), avg(ss), max(len(es), len(ss))
+            seen.append(w)
+            kept.append({k: v for k, v in q.items() if k != "_order"})
+            if len(kept) >= MAX_QUOTES:
+                break
+        if kept:
+            out[iid] = kept
+    return out
 
 
 # ───────────────────────── build ─────────────────────────
@@ -457,7 +507,7 @@ def build(c: Candidate, ident: Optional[dict] = None, f: Optional[dict] = None) 
     if not ident:
         return None
     qid, title = ident["wikidata_id"], ident["wikipedia_title"]
-    f = f or facts_for([qid]).get(qid) or {"p39": [], "elections": {}, "desc": ""}
+    f = f or facts_for([qid]).get(qid) or {"p39": [], "elections": {}, "desc": "", "P856": []}
     desc = f.get("desc", "")
     offs = offices(f)
     current = [o for o in offs if o["end"] is None]
@@ -472,22 +522,27 @@ def build(c: Candidate, ident: Optional[dict] = None, f: Optional[dict] = None) 
         bio = {"extract": p.get("extract", ""), "page_url": p.get("fullurl")}
     wp_url = bio["page_url"] or f"https://en.wikipedia.org/wiki/{title}"
     wd_url = f"https://www.wikidata.org/wiki/{qid}"
-    pos_title, secs = positions_source(title)
-    main = _main_sections(title) if pos_title != title else []
-    st = stances_from(pos_title, secs, title, main, normalize_name(c.name).split()[-1] if c.name else "")
-    rules = yaml.safe_load((CONTENT_DIR / "rubric_rules.yaml").read_text())
-    stances = {}
-    for issue in ISSUE_KEYWORDS:
-        if issue in st:
-            ev = [st[issue]["stance"]] + [x for x in st[issue]["evidence"] if x not in st[issue]["stance"]]
-            econ, social, n_ev = score_all(issue, ev, rules)
-            voted = re.search(r"\bvot(ed|es|ing)\b", st[issue]["stance"], re.I)
-            stances[issue] = {"stance": st[issue]["stance"], "plan": [], "links": [st[issue]["link"]],
-                              "confidence": "voting_record" if voted else "inferred", "as_of": date.today().isoformat(),
-                              "econ_score": econ, "social_score": social, "evidence_scored": n_ev, "quoted": True}
+    surname = normalize_name(c.name).split()[-1] if c.name else ""
+    pages = wiki_pages(title)
+    quotes = quotes_from(pages, surname)
+    site_url = next(iter(f.get("P856") or []), None)
+    site_host = None
+    if site_url:
+        from .scrapers import official_site
+        try:                        # an official site that is down, blocks robots or has no issues page adds nothing
+            for iid, items in official_site.plans(site_url).items():
+                quotes[iid] = items + quotes.get(iid, [])
+                site_host = official_site.host(site_url)
+        except Exception as e:
+            log.info("official site for %s skipped: %s", c.id, e)
+    today = date.today().isoformat()
+    stances = {iid: {"quotes": q, "as_of": today} for iid, q in quotes.items() if q}
     sources = [{"label": "Wikipedia", "url": wp_url}, {"label": "Wikidata", "url": wd_url}]
-    if pos_title != title:
-        sources.append({"label": "Wikipedia: political positions", "url": f"https://en.wikipedia.org/wiki/{pos_title}"})
+    for pg in pages:
+        if not pg["biography"]:
+            sources.append({"label": "Wikipedia: " + pg["title"].replace("_", " "), "url": f"https://en.wikipedia.org/wiki/{pg['title']}"})
+    if site_host:
+        sources.append({"label": f"Official website ({site_host})", "url": site_url})
     role = (office_text(current[0]).split(" (")[0] if current else None) or c.role or (desc[:1].upper() + desc[1:] if desc else "")
     record = ("Offices held: " + "; ".join(office_text(o) for o in offs[:5]) + ". [2]") if offs else None
     return {
@@ -498,7 +553,7 @@ def build(c: Candidate, ident: Optional[dict] = None, f: Optional[dict] = None) 
         "beliefs": [],              # no paraphrased "beliefs": only verbatim, linked quotes appear in automated profiles
         "flags": {"never_national_campaign": not ran_national, **({"won_swing_state": swing} if swing else {})},
         "sources": sources, "stances": stances, "wikidata_id": qid, "wikipedia_title": title,
-        "positions_page": pos_title, "description": desc,
+        "pages": [pg["title"] for pg in pages], "official_site": site_url, "description": desc,
     }
 
 

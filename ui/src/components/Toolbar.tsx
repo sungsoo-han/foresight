@@ -16,7 +16,7 @@ export function Toolbar({ updatedLabel, refreshing, onRefresh, appName, cycleYea
       {/* keyed so the label cross-fades when a refresh starts or ends, not on every "x min ago" tick */}
       <div className="toolbar-updated sans" aria-live="polite"><span key={refreshing ? "r" : "u"} className="fade-in">{updatedLabel}</span></div>
       <button className={`btn toolbar-refresh${refreshing ? " is-busy" : ""}`} onClick={(e) => onRefresh(e.altKey)} aria-busy={refreshing}
-        title={READ_ONLY ? "Check for newer numbers (the server updates them on a schedule)" : "Refresh stale sources (⌥-click to force every source)"}>
+        title={READ_ONLY ? "Check for newer numbers (the server updates on a schedule)" : "Refresh sources that are due (hold Option while clicking to refresh all sources)"}>
         <IconRefresh spinning={refreshing} />
         <span>{refreshing ? (READ_ONLY ? "Checking…" : "Refreshing…") : "Refresh"}</span>
       </button>

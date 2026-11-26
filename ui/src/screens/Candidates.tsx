@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { api } from "../api";
-import type { CandidateBasic, Forecast, Profile, Stance } from "../types";
+import type { CandidateBasic, Forecast, Profile } from "../types";
 import { longDate, partyColor, pct, rangeTxt, share } from "../format";
 import { linkLabels } from "../links";
 import { useApi } from "../useApi";
@@ -8,12 +8,11 @@ import { Flash, useSwapped } from "../motion";
 import { Portrait } from "../components/Portrait";
 import { Sparkline } from "../components/Sparkline";
 import { Cite } from "../components/Cite";
-import { SourceLink, StanceLinks } from "../components/SourceLink";
+import { SourceLink } from "../components/SourceLink";
+import { EvidenceList, StanceScale } from "../components/Evidence";
 import { Bone, BoneLines, LoadProblem, Skeleton } from "../components/Skeleton";
 
 interface Props { forecast: Forecast | null; id: string | null; onOpen: (id: string | null) => void; onCompass: (id: string) => void; onIssue: (issue: string) => void }
-
-const CONF: Record<Stance["confidence"], string> = { stated_plan: "Stated plan", voting_record: "Voting record", inferred: "Inferred", reported: "Reported" };
 
 export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue }: Props) {
   const version = forecast?.created_at;
@@ -38,15 +37,15 @@ export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue }: P
     return (
       <div className="page">
         <div className="kicker">Candidates</div>
-        <h1 className="headline page-headline">Everyone the model is watching, <span className="tail">by party and chance to win.</span></h1>
+        <h1 className="headline page-headline">Every contender we track, <span className="tail">grouped by party and chance to win.</span></h1>
         {roster.error && <LoadProblem what="the candidates" detail={roster.error} onRetry={roster.reload} />}
         {roster.loading && <IndexSkeleton />}
-        {roster.data && roster.data.length === 0 && <p className="muted empty-note">Nobody is being tracked yet. Candidates appear after the first refresh.</p>}
+        {roster.data && roster.data.length === 0 && <p className="muted empty-note">No candidates yet. They will appear here after the first refresh.</p>}
         {list.length > 0 && <div className="party-columns">
           {parties.map((p) => (
             <section key={p.key} className="party-section" aria-labelledby={`sec-${p.key}`}>
               <h2 id={`sec-${p.key}`} className={`party-heading party-${p.key}`}><span className="party-dot" aria-hidden />{p.label}</h2>
-              {byParty(p.key).length === 0 && <p className="muted small empty-note">No one tracked in this party yet.</p>}
+              {byParty(p.key).length === 0 && <p className="muted small empty-note">No candidates tracked in this party yet.</p>}
               <ul className="cand-cards">
                 {byParty(p.key).map((c) => (
                   <li key={c.id}>
@@ -57,7 +56,7 @@ export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue }: P
                           {(c.status === "declined" || c.status === "withdrawn") && <span className="tag">{c.status}</span>}</span>
                         <span className="cand-sub">{c.role}</span>
                       </span>
-                      <span className="cand-card-chance num">{c.p_pres ? rangeTxt(c.p_pres) : "—"}{c.rank && <span className="muted small sans"> · #{c.rank}</span>}</span>
+                      <span className="cand-card-chance num">{c.p_pres ? rangeTxt(c.p_pres) : "n/a"}{c.rank && <span className="muted small sans"> · #{c.rank}</span>}</span>
                     </button>
                   </li>
                 ))}
@@ -65,8 +64,8 @@ export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue }: P
             </section>
           ))}
         </div>}
-        {list.length > 0 && <p className="footnote page-foot">Ranges are each candidate's likely chance of becoming president. People who have said they won't run
-          stay listed once you accept that change in Notices, with their history kept.</p>}
+        {list.length > 0 && <p className="footnote page-foot">Each range shows a candidate's likely chance of winning the presidency. Candidates who say they will not run
+          stay listed here after you confirm the update in Notices, so their past numbers are kept.</p>}
       </div>
     );
   }
@@ -121,8 +120,8 @@ function ProfileView({ p, onCompass, onIssue }: { p: Profile; onCompass: (id: st
           <div className="muted sans">{b.role}{b.status !== "potential" && <> · <span className="tag">{b.status}</span></>}</div>
         </div>
         <div className="profile-range">
-          <div className="profile-range-num num"><Flash>{b.p_pres ? rangeTxt(b.p_pres) : "—"}</Flash></div>
-          <div className="muted sans small">likely range of chances to be president{b.rank ? ` · #${b.rank} of 10` : ""}</div>
+          <div className="profile-range-num num"><Flash>{b.p_pres ? rangeTxt(b.p_pres) : "n/a"}</Flash></div>
+          <div className="muted sans small">likely chance to win the presidency{b.rank ? ` · #${b.rank} of 10` : ""}</div>
         </div>
       </header>
 
@@ -137,8 +136,8 @@ function ProfileView({ p, onCompass, onIssue }: { p: Profile; onCompass: (id: st
             </div>
           ) : (
             <div className="bio">
-              <p>{p.wiki_extract ?? "This profile is being built."}</p>
-              <p className="muted small sans">{p.wiki_url && <>From <SourceLink href={p.wiki_url}>Wikipedia</SourceLink>. </>}The full profile is built automatically from Wikipedia and Wikidata on the next refresh.</p>
+              <p>{p.wiki_extract ?? "This profile is still being put together."}</p>
+              <p className="muted small sans">{p.wiki_url && <>From <SourceLink href={p.wiki_url}>Wikipedia</SourceLink>. </>}The full profile is assembled from Wikipedia and Wikidata on the next refresh.</p>
             </div>
           )}
           {p.data_points && p.data_points.length > 0 && (
@@ -159,7 +158,7 @@ function ProfileView({ p, onCompass, onIssue }: { p: Profile; onCompass: (id: st
           <div className="why">
             <div>
               <div className="label up">Why they could win</div>
-              {p.why_win.length === 0 && <p className="muted small">No strong drivers yet.</p>}
+              {p.why_win.length === 0 && <p className="muted small">No standout strengths in the data yet.</p>}
               <ul className="bullets plus">{p.why_win.map((x, i) => <li key={i} title={x.input_id ? `From: ${x.input_id}` : undefined}>{x.text}</li>)}</ul>
             </div>
             <div>
@@ -178,17 +177,17 @@ function ProfileView({ p, onCompass, onIssue }: { p: Profile; onCompass: (id: st
           )}
           <div className="stats">
             <Stat label="Chance to win the nomination" value={pct(s.p_nom)} />
-            <Stat label="Party wins if they're nominee" value={pct(s.p_party_if_nom)} />
-            <Stat label="Own-party primary polls" value={share(s.poll_avg)} />
+            <Stat label="Party's chance if nominated" value={pct(s.p_party_if_nom)} />
+            <Stat label="Primary poll average" value={share(s.poll_avg)} />
             <Stat label="Nomination market" value={pct(s.market_nom)} />
-            <Stat label="Presidency markets (avg)" value={pct(s.market_pres)} />
-            <Stat label="Major endorsements" value={s.endorsements != null ? String(s.endorsements) : "—"} />
+            <Stat label="Presidency markets" value={pct(s.market_pres)} />
+            <Stat label="Major endorsements" value={s.endorsements != null ? String(s.endorsements) : "n/a"} />
           </div>
           <div className="trend">
             <div className="label">30-day trend</div>
             <Sparkline values={p.history.map((h) => h.p_pres_median ?? 0)} width={260} height={40} color="var(--ink-2)" label="Chance to win" />
-            <div className="label" style={{ marginTop: 8 }}>News buzz (GDELT)</div>
-            <Sparkline values={p.buzz} width={260} height={28} label="News volume" />
+            <div className="label" style={{ marginTop: 8 }}>{p.buzz_source === "gdelt" ? "News coverage (GDELT)" : "Wikipedia pageviews"}</div>
+            <Sparkline values={p.buzz} width={260} height={28} label={p.buzz_source === "gdelt" ? "News volume" : "Daily Wikipedia views"} />
           </div>
           {p.compass?.x != null && <button className="btn" onClick={() => onCompass(b.id)}>See {b.short} on the compass</button>}
         </div>
@@ -196,17 +195,18 @@ function ProfileView({ p, onCompass, onIssue }: { p: Profile; onCompass: (id: st
 
       <section className="stances" aria-labelledby="stands-h">
         <h2 id="stands-h" className="section-title">Where {b.short} stands</h2>
+        {p.stances.some((st) => st.no_record) && (
+          <p className="muted small sans stance-note">No congressional voting record. These positions come from quoted statements and their record in other offices.</p>
+        )}
         <ul className="stance-list">
-          {p.stances.map((st) => (
+          {p.stances.filter((st) => st.shown).map((st) => (
             <li key={st.issue_id} className="stance-row">
               <button className="linkbtn stance-issue sans" onClick={() => onIssue(st.issue_id)}>{st.issue_label}</button>
-              <span className="stance-text">{st.stance}
+              <div className="stance-text">
+                <EvidenceList stance={st} />
                 {st.plan.length > 0 && <span className="muted small"> {st.plan.join(" · ")}</span>}
-              </span>
-              <span className="stance-meta stacked">
-                {st.links.length > 0 && <span className="tag">{CONF[st.confidence]}</span>}
-                {st.links.length > 0 && <span className="stance-links"><StanceLinks links={st.links} /></span>}
-              </span>
+              </div>
+              <StanceScale stance={st} compact />
             </li>
           ))}
         </ul>
@@ -225,11 +225,11 @@ function ProfileView({ p, onCompass, onIssue }: { p: Profile; onCompass: (id: st
       )}
 
       <footer className="footnote profile-foot">
-        {p.origin === "automated" && <><span className="tag">Automated</span> Quoted word for word from Wikipedia and Wikidata by fixed rules; no AI is used. Every stance links to the passage it quotes. </>}
+        {p.origin === "automated" && <><span className="tag">Automated</span> Put together by fixed rules, with no AI: roll-call votes from Voteview, bills from Congress.gov records, and word-for-word quotes from Wikipedia and official websites. Every item links to its source. </>}
         {p.origin === "reviewed" && <><span className="tag">Reviewed</span> </>}
         {p.draft && <span className="tag warn">Draft</span>}{" "}
         {srcs.length > 0 && <>Sources: {srcs.map((x, i) => <span key={i}>{i ? " · " : ""}<SourceLink href={x.url} title={x.label} plain>{i + 1}. {x.label}</SourceLink></span>)}. </>}
-        {p.last_reviewed && <>Last reviewed {longDate(p.last_reviewed)}.</>} Win and lose bullets are generated from the model's inputs on every refresh.
+        {p.last_reviewed && <>Last reviewed {longDate(p.last_reviewed)}.</>} The win and lose points above update from the latest data on every refresh.
       </footer>
     </article>
   );

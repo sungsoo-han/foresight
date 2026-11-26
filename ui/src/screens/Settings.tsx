@@ -8,9 +8,9 @@ import { SourceLink } from "../components/SourceLink";
 import { Bone, BoneLines, LoadProblem, Skeleton } from "../components/Skeleton";
 
 const KEY_INFO: { name: string; label: string; help: string; url: string }[] = [
-  { name: "FRED_API_KEY", label: "FRED (economy)", help: "Free. Without it the app reads the same BEA data from the DBnomics mirror.", url: "https://fred.stlouisfed.org/docs/api/api_key.html" },
-  { name: "FEC_API_KEY", label: "FEC (fundraising)", help: "Free from api.data.gov. Without it the app uses the shared, slow DEMO_KEY.", url: "https://api.data.gov/signup/" },
-  { name: "DDHQ_API_KEY", label: "Decision Desk HQ", help: "Paid and optional. Adds DDHQ averages as a comparison line only.", url: "https://polling-api-docs.decisiondeskhq.com" },
+  { name: "FRED_API_KEY", label: "FRED (economy)", help: "Free. Without a key, ForeSight reads the same official economic data from DBnomics.", url: "https://fred.stlouisfed.org/docs/api/api_key.html" },
+  { name: "FEC_API_KEY", label: "FEC (fundraising)", help: "Free from api.data.gov. Without a key, ForeSight uses the shared demo key, which is slower.", url: "https://api.data.gov/signup/" },
+  { name: "DDHQ_API_KEY", label: "Decision Desk HQ", help: "Paid and optional. Adds Decision Desk HQ polling averages for comparison only.", url: "https://polling-api-docs.decisiondeskhq.com" },
 ];
 
 const COLOURS: Record<string, string> = { green: "var(--ok)", amber: "var(--warn)", red: "var(--rep)", off: "transparent" };
@@ -50,8 +50,8 @@ export function SettingsScreen({ onManual, onChanged, version }: { onManual: () 
 
       <section aria-labelledby="src-h">
         <h2 id="src-h" className="section-title">Data sources</h2>
-        <p className="muted small sans">Switch off a source and the model spreads its weight over the others at the next refresh;
-          its stored history is kept. Sources the model can't do without, or that we chose not to use, have no switch.</p>
+        <p className="muted small sans">If you turn a source off, its share shifts to the remaining sources on the next refresh, and its
+          past data stays saved. Core sources and unused ones cannot be switched.</p>
         <ul className="src-list">
           {s.sources.map((src) => <SourceCard key={src.id} src={src} rel={reliability.get(src.id)} writable={writable} onToggled={() => { load(); onChanged(); }} onManual={onManual} />)}
         </ul>
@@ -60,7 +60,7 @@ export function SettingsScreen({ onManual, onChanged, version }: { onManual: () 
       {writable && (
         <section aria-labelledby="keys-h">
           <h2 id="keys-h" className="section-title">API keys (optional)</h2>
-          <p className="muted small sans">Stored privately on this Mac (never in the app or the repo) and never shown again after saving.</p>
+          <p className="muted small sans">Saved privately on this Mac and hidden once stored.</p>
           <div className="keys">
             {KEY_INFO.map((k) => <KeyRow key={k.name} info={k} isSet={!!s.keys[k.name]} onSaved={load} />)}
           </div>
@@ -71,8 +71,8 @@ export function SettingsScreen({ onManual, onChanged, version }: { onManual: () 
         <h2 id="about-h" className="section-title">About</h2>
         <dl className="about">
           <dt>App</dt><dd>{s.app_name} {s.version}</dd>
-          <dt>Election cycle</dt><dd>{s.cycle_year}. The cycle-specific settings (market tickers, poll pages, calendar,
-            dates) live in the engine's config files, so a new cycle is a config change, not a rebuild.</dd>
+          <dt>Election cycle</dt><dd>{s.cycle_year}. Cycle settings such as market tickers, poll pages, and primary dates are stored
+            separately so ForeSight can roll forward to future elections.</dd>
           {s.data_dir && <><dt>Your data</dt><dd className="sans small">{s.data_dir}</dd></>}
         </dl>
       </section>
@@ -85,7 +85,7 @@ function reliabilityText(r: SourceReliability | undefined): string | null {
   if (!r || !r.attempts) return null;
   const rate = r.success_rate ?? r.ok / r.attempts;
   const last = r.last_failure ? ` · last failure ${agoText(r.last_failure)}` : r.failed === 0 ? " · no failures" : "";
-  return `Delivered ${r.ok} of ${r.attempts} ${r.attempts === 1 ? "pull" : "pulls"} (${Math.round(rate * 100)}%) in ${RELIABILITY_DAYS} days${last}`;
+  return `Succeeded on ${r.ok} of ${r.attempts} ${r.attempts === 1 ? "check" : "checks"} (${Math.round(rate * 100)}%) over the last ${RELIABILITY_DAYS} days${last}`;
 }
 
 function SourceCard({ src, rel, writable, onToggled, onManual }: { src: SourceSetting; rel?: SourceReliability; writable: boolean; onToggled: () => void; onManual: () => void }) {
@@ -104,7 +104,7 @@ function SourceCard({ src, rel, writable, onToggled, onManual }: { src: SourceSe
       <div className="src-head">
         <span className="dot" style={{ background: COLOURS[src.status], boxShadow: src.status === "off" ? "inset 0 0 0 1.5px var(--ink-4)" : undefined }} aria-hidden />
         <h3 className="src-name">{src.label}</h3>
-        <span className="muted sans small">{src.cost}{every ? ` · refreshed ${every}` : ""}{src.last_success ? ` · last ${agoText(src.last_success)}` : ""}</span>
+        <span className="muted sans small">{src.cost}{every ? ` · updates ${every}` : ""}{src.last_success ? ` · last updated ${agoText(src.last_success)}` : ""}</span>
         <span className="src-spacer" />
         {src.id === "manual" && writable && <button className="btn" onClick={onManual}>Enter numbers</button>}
         {src.can_toggle && writable && (
@@ -115,10 +115,10 @@ function SourceCard({ src, rel, writable, onToggled, onManual }: { src: SourceSe
         {!src.can_toggle && src.id !== "manual" && <span className="tag">{src.enabled ? "Always on" : "Not used"}</span>}
       </div>
       <dl className="src-body">
-        <dt>Gives us</dt><dd>{src.provides}</dd>
+        <dt>Provides</dt><dd>{src.provides}</dd>
         <dt>Used for</dt><dd>{src.feeds}</dd>
-        <dt>How</dt><dd>{src.method}</dd>
-        <dt>Why this source</dt><dd>{src.why}</dd>
+        <dt>How it's fetched</dt><dd>{src.method}</dd>
+        <dt>Why we use it</dt><dd>{src.why}</dd>
       </dl>
       {err && <div className="small sans" role="alert" style={{ color: "var(--down)" }}>{err}</div>}
       {tally && <div className="muted small sans src-tally" title={rel?.last_error ? `Last error: ${rel.last_error}` : undefined}>{tally}</div>}

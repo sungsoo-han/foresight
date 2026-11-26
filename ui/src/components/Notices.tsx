@@ -5,7 +5,7 @@ import { siteName } from "../links";
 import { SourceLink } from "./SourceLink";
 
 const KIND_LABEL: Record<Notice["kind"], string> = {
-  status_change: "Running status", new_name: "New in markets", unmatched: "Unmatched", warning: "Data warning", info: "Note",
+  status_change: "Running status", new_name: "New in markets", unmatched: "Unmatched name", warning: "Data warning", info: "Note",
 };
 
 export function Notices({ notices, onChanged }: { notices: Notice[]; onChanged: () => void }) {
@@ -17,17 +17,17 @@ export function Notices({ notices, onChanged }: { notices: Notice[]; onChanged: 
     try {
       await api.acceptNotice(key, accept);
       if (accept) setErr(null);
-      setDone(accept ? "Saved. The board has been recalculated with this change." : "Dismissed.");
+      setDone(accept ? "Saved. The forecast has been updated with this change." : "Dismissed.");
       onChanged();
     }
     catch (e) { setErr(String((e as Error).message ?? e)); }
     finally { setBusy(null); }
   };
-  if (notices.length === 0) return <p className="muted">Nothing to review.</p>;
+  if (notices.length === 0) return <p className="muted">Nothing needs review right now.</p>;
   return (
     <>
     {done && <p className="small sans muted" role="status">{done}</p>}
-    {err && <p className="small sans" role="alert" style={{ color: "var(--down)" }}>Couldn't save that: {err}</p>}
+    {err && <p className="small sans" role="alert" style={{ color: "var(--down)" }}>Could not save that change: {err}</p>}
     <ul className="notices">
       {notices.map((n, i) => (
         <li key={n.key ?? i} className="notice">

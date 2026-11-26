@@ -8,6 +8,9 @@ polymarket:
   venue: global (gamma-api.polymarket.com)
   base: https://gamma-api.polymarket.com
   events: {pres: presidential-election-winner-2028, party: which-party-wins-2028-us-presidential-election, nom_d: democratic-presidential-nominee-2028, nom_r: republican-presidential-nominee-2028}
+  clob: https://clob.polymarket.com      # order books and price history (public, no key)
+market_depth:
+  enabled: true       # Kalshi + Polymarket order books and hourly price history for the contracts the model reads
 wiki_polls:
   enabled: true
   base: https://en.wikipedia.org/api/rest_v1/page/html/
@@ -44,6 +47,14 @@ wiki_bios:
 voteview:
   enabled: true
   url: https://voteview.com/static/data/out/members/HSall_members.csv
+  files_base: https://voteview.com/static/data/out     # per-Congress roll-call and vote files (anchor votes)
+bills:
+  enabled: true
+  base: https://www.govinfo.gov/bulkdata/BILLSTATUS     # Library of Congress bill status data in bulk: no key needed
+  min_congress: 116                                     # oldest Congress read (116th = 2019)
+pageviews:
+  enabled: true
+  base: https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user
 gdelt:
   enabled: true
   base: https://api.gdeltproject.org/api/v2/doc/doc

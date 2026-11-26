@@ -190,7 +190,12 @@ def create_app(schedule: bool = False) -> FastAPI:
                 for r in store.q("SELECT * FROM endorsements WHERE candidate_id=? ORDER BY date DESC", (cid,))]
         hist = [S.HistoryPoint(**dict(r)) for r in store.q(
             "SELECT date, p_pres_median, p_pres_lo, p_pres_hi, p_nom, market_avg FROM candidate_daily WHERE candidate_id=? ORDER BY date DESC LIMIT 30", (cid,))][::-1]
-        buzz = [r["value"] for r in store.q("SELECT value FROM gdelt_buzz WHERE candidate_id=? ORDER BY date DESC LIMIT 30", (cid,))][::-1]
+        # Attention: Wikipedia pageviews (daily, every tracked candidate); GDELT news volume only as a fallback.
+        buzz = [float(r["views"]) for r in store.q("SELECT views FROM pageviews WHERE candidate_id=? ORDER BY date DESC LIMIT 30", (cid,))][::-1]
+        buzz_source = "pageviews"
+        if len(buzz) < 7:
+            buzz = [r["value"] for r in store.q("SELECT value FROM gdelt_buzz WHERE candidate_id=? ORDER BY date DESC LIMIT 30", (cid,))][::-1]
+            buzz_source = "gdelt" if buzz else None
         basic = S.CandidateBasic(id=cid, name=cand.name, short=cand.short, party=cand.party,
                                  party_name=PARTY_NAMES.get(cand.party, cand.party), role=cand.role, status=cand.status,
                                  provisional=cand.provisional, in_top10=b is not None, rank=b.rank if b else None,
@@ -206,16 +211,19 @@ def create_app(schedule: bool = False) -> FastAPI:
                    "endorsements": float(sum(1 for e in ends if e.points > 0)), "poll_avg": (nomc.get("poll") or {}).get("value"),
                    "market_nom": nomc.get("market_raw"),
                    "market_pres": ((inputs.get("comparison") or {}).get(cid) or {}).get("avg")},
-            endorsements=ends, stances=P.stances(cid), compass=P.compass_point(cand, det.get("p_pres"), b is not None),
-            history=hist, buzz=buzz, sources=P.sources(prof), last_reviewed=str(prof.get("last_reviewed") or "") or None,
+            endorsements=ends, stances=P.stances(cid, P.admitted(), cand.party), compass=P.compass_point(cand, det.get("p_pres"), b is not None),
+            history=hist, buzz=buzz, buzz_source=buzz_source, sources=P.sources(prof), last_reviewed=str(prof.get("last_reviewed") or "") or None,
             draft=False, profile_written=bool(prof), origin=prof.get("origin") if prof else None,
             data_points=P.data_points(cand, inputs, details, int(settings().get("app", {}).get("cycle_year", 2028))))
 
     @app.get("/api/issues/{issue_id}", response_model=S.IssueResponse)
     def issue(issue_id: str) -> S.IssueResponse:
+        from .. import issues as I
         from .. import profiles as P
-        if issue_id not in P.ISSUE_LABEL:
+        iss = I.get(issue_id)             # old ids (foreign, education) still resolve
+        if iss is None:
             raise HTTPException(404, "Unknown issue")
+        issue_id = iss.id
         # Each party's leaders in order of chance (same count per party), not just the overall top 10, so a
         # lopsided board still gives both parties a full section.
         per_party = 8
@@ -229,8 +237,12 @@ def create_app(schedule: bool = False) -> FastAPI:
                 st = next((s for s in P.stances(c.id) if s.issue_id == issue_id), None)
                 rows.append(S.IssueRow(id=c.id, name=c.name, party=c.party, party_name=c.party_name, p_pres=c.p_pres,
                                        rank=c.rank, stance=st, signals=P.signal_line(c.id, c.party, inputs, reg)))
-        return S.IssueResponse(issue_id=issue_id, issue_label=P.ISSUE_LABEL[issue_id],
-                               issues=[{"id": k, "label": v} for k, v in P.ISSUES], rows=rows)
+        # Admission test: an issue's pill shows for a party only when enough of that party's tracked candidates
+        # have a scored position and the scores differ.
+        shown = P.admitted()
+        return S.IssueResponse(issue_id=issue_id, issue_label=iss.label,
+                               issues=[{"id": i.id, "label": i.label, "inline": i.inline, "parties": shown.get(i.id, []), "minus": i.minus,
+                                        "plus": i.plus, "tooltip": i.tooltip} for i in I.all_issues()], rows=rows)
 
     @app.get("/api/compass", response_model=S.CompassResponse)
     def compass() -> S.CompassResponse:
@@ -354,10 +366,10 @@ def create_app(schedule: bool = False) -> FastAPI:
         from ..config_loader import load_yaml, set_source_enabled
         info = load_yaml("source_info.yaml")["sources"].get(sid)
         if info is None or sid not in settings()["sources"] or sid == "manual" or info.get("toggle") is False:
-            raise HTTPException(400, "This source can't be switched")
+            raise HTTPException(400, "This source cannot be turned off.")
         from ..config_loader import api_key
         if sid == "ddhq" and enabled and not api_key("DDHQ_API_KEY"):
-            raise HTTPException(400, "Add a Decision Desk HQ key first")
+            raise HTTPException(400, "Add a Decision Desk HQ API key first.")
         set_source_enabled(sid, enabled)
         return {"ok": True}
 
@@ -366,7 +378,7 @@ def create_app(schedule: bool = False) -> FastAPI:
         from ..config_loader import set_api_key
         import re as _re
         if k.value and not _re.fullmatch(r"[A-Za-z0-9._~+/-]{4,200}", k.value.strip()):
-            raise HTTPException(422, "That doesn't look like a key (letters, digits and . _ ~ + / - only)")
+            raise HTTPException(422, "That does not look like a valid API key (use letters, numbers, and . _ ~ + / - only).")
         set_api_key(k.name, k.value)
         return {"ok": True, "set": bool(k.value.strip())}
 
@@ -377,7 +389,7 @@ def create_app(schedule: bool = False) -> FastAPI:
         from ..model.run import latest_details
         f = latest_forecast()
         if f.is_seed or not f.board:
-            raise HTTPException(409, "There's no forecast to report on yet: refresh first.")
+            raise HTTPException(409, "No forecast is ready to export yet. Refresh first.")
         ld = latest_details()
         inputs, details = ld.get("inputs") or {}, ld.get("details") or {}
         since_map = {x.id: x.since for x in f.board if x.since is not None}

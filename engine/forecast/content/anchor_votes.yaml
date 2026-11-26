@@ -1,0 +1,177 @@
+# Anchor votes: roll calls that show where a member of Congress stands on an issue. Votes, not people: nothing here
+# names a candidate, and any tracked member who cast one of these votes gets the matching line automatically.
+#
+# Rules for this list (council consensus):
+#   - Single-subject votes only. No omnibus packages (for example the April 2024 Senate aid package that bundled
+#     Ukraine, Israel, Taiwan and TikTok is left out; the House voted on those separately, so the House votes are in).
+#   - Every row was checked against Voteview's per-Congress files (date, bill and tally). The app checks them again
+#     each time it reads those files and drops any row that does not match. `scripts/verify_anchor_votes.py`
+#     runs the same check by hand.
+#
+# Fields: c = Congress, ch = S or H, roll = Voteview roll number (not the clerk's), date, bill (as Voteview writes it),
+# tally = yea-nay, issue (+ sub), plus = which vote sits on the issue's plus pole (yea | nay | none),
+# text = what the vote was on, written to follow "Voted yes on …" / "Voted no on …". `none` shows the vote without
+# scoring it (used when both ends of the scale voted the same way for different reasons). strength defaults to 6.
+default_strength: 6
+votes:
+  # ── Taxes, debt & entitlements (plus = cut taxes and spending) ──
+  - {c: 115, ch: S, roll: 303,  date: 2017-12-02, bill: HR1,     tally: 51-49,   issue: tax, plus: yea, text: "the Tax Cuts and Jobs Act"}
+  - {c: 115, ch: H, roll: 636,  date: 2017-11-16, bill: HR1,     tally: 227-205, issue: tax, plus: yea, text: "the Tax Cuts and Jobs Act"}
+  - {c: 115, ch: H, roll: 845,  date: 2018-04-12, bill: HJRES2,  tally: 233-184, issue: tax, plus: yea, text: "a balanced budget amendment to the Constitution"}
+  - {c: 118, ch: S, roll: 678,  date: 2024-12-18, bill: HR82,    tally: 73-27,   issue: tax, plus: nay, strength: 4, text: "advancing the Social Security Fairness Act, which raised benefits for public-sector retirees"}
+  - {c: 118, ch: H, roll: 1174, date: 2024-11-12, bill: HR82,    tally: 327-75,  issue: tax, plus: nay, strength: 4, text: "the Social Security Fairness Act, which raised benefits for public-sector retirees"}
+  - {c: 118, ch: S, roll: 146,  date: 2023-06-01, bill: HR3746,  tally: 63-36,   issue: tax, plus: none, text: "the debt-limit deal (Fiscal Responsibility Act)"}
+  - {c: 118, ch: H, roll: 242,  date: 2023-05-31, bill: HR3746,  tally: 314-117, issue: tax, plus: none, text: "the debt-limit deal (Fiscal Responsibility Act)"}
+
+  # ── Health care (plus = market-based, repeal the ACA) ──
+  - {c: 115, ch: S, roll: 179,  date: 2017-07-28, bill: HR1628,  tally: 49-51,   issue: health, plus: yea, text: "the \"skinny repeal\" of the Affordable Care Act"}
+  - {c: 115, ch: H, roll: 255,  date: 2017-05-04, bill: HR1628,  tally: 217-213, issue: health, plus: yea, text: "the American Health Care Act, a bill to repeal and replace the Affordable Care Act"}
+  - {c: 116, ch: H, roll: 681,  date: 2019-12-12, bill: HR3,     tally: 230-192, issue: health, plus: nay, text: "letting Medicare negotiate drug prices (Lower Drug Costs Now Act)"}
+  - {c: 117, ch: H, roll: 549,  date: 2022-03-31, bill: HR6833,  tally: 232-193, issue: health, plus: nay, text: "capping insulin costs at $35 a month (Affordable Insulin Now Act)"}
+  - {c: 119, ch: S, roll: 644,  date: 2025-12-11, bill: S3385,   tally: 51-48,   issue: health, plus: nay, text: "advancing an extension of the enhanced Affordable Care Act premium subsidies"}
+
+  # ── Immigration (plus = enforcement first) ──
+  - {c: 113, ch: S, roll: 168,  date: 2013-06-27, bill: S744,    tally: 68-32,   issue: immigration, plus: nay, text: "a comprehensive immigration bill that paired border security with a path to citizenship"}
+  - {c: 116, ch: H, roll: 239,  date: 2019-06-04, bill: HR6,     tally: 237-187, issue: immigration, plus: nay, text: "a path to citizenship for Dreamers (American Dream and Promise Act)"}
+  - {c: 117, ch: H, roll: 90,   date: 2021-03-18, bill: HR6,     tally: 228-197, issue: immigration, plus: nay, text: "a path to citizenship for Dreamers (American Dream and Promise Act)"}
+  - {c: 119, ch: S, roll: 7,    date: 2025-01-20, bill: S5,      tally: 64-35,   issue: immigration, plus: yea, text: "the Laken Riley Act, requiring detention of immigrants charged with theft and similar crimes"}
+  - {c: 119, ch: H, roll: 22,   date: 2025-01-22, bill: S5,      tally: 263-156, issue: immigration, plus: yea, text: "the Laken Riley Act, requiring detention of immigrants charged with theft and similar crimes"}
+
+  # ── Abortion (plus = restrictions) ──
+  - {c: 117, ch: S, roll: 698,  date: 2022-05-11, bill: S4132,   tally: 49-51,   issue: abortion, plus: nay, text: "advancing the Women's Health Protection Act to protect abortion rights nationwide"}
+  - {c: 117, ch: H, roll: 294,  date: 2021-09-24, bill: HR3755,  tally: 218-211, issue: abortion, plus: nay, text: "the Women's Health Protection Act to protect abortion rights nationwide"}
+  - {c: 115, ch: S, roll: 350,  date: 2018-01-29, bill: S2311,   tally: 51-46,   issue: abortion, plus: yea, text: "advancing a national ban on abortion after 20 weeks"}
+  - {c: 114, ch: S, roll: 268,  date: 2015-09-22, bill: HR36,    tally: 54-42,   issue: abortion, plus: yea, text: "advancing a national ban on abortion after 20 weeks"}
+  - {c: 115, ch: H, roll: 548,  date: 2017-10-03, bill: HR36,    tally: 237-189, issue: abortion, plus: yea, text: "a national ban on abortion after 20 weeks"}
+  - {c: 114, ch: H, roll: 222,  date: 2015-05-13, bill: HR36,    tally: 242-184, issue: abortion, plus: yea, text: "a national ban on abortion after 20 weeks"}
+  - {c: 116, ch: S, roll: 27,   date: 2019-02-25, bill: S311,    tally: 53-44,   issue: abortion, plus: yea, strength: 4, text: "advancing the Born-Alive Abortion Survivors Protection Act"}
+  - {c: 118, ch: H, roll: 28,   date: 2023-01-11, bill: HR26,    tally: 220-210, issue: abortion, plus: yea, strength: 4, text: "the Born-Alive Abortion Survivors Protection Act"}
+
+  # ── Guns (plus = gun rights) ──
+  - {c: 113, ch: S, roll: 97,   date: 2013-04-17, bill: S649,    tally: 54-46,   issue: guns, plus: nay, text: "expanding background checks to gun shows and online sales (Manchin-Toomey amendment)"}
+  - {c: 113, ch: S, roll: 101,  date: 2013-04-17, bill: S649,    tally: 40-60,   issue: guns, plus: nay, text: "a ban on assault weapons"}
+  - {c: 117, ch: S, roll: 770,  date: 2022-06-23, bill: S2938,   tally: 65-33,   issue: guns, plus: nay, text: "the Bipartisan Safer Communities Act, a gun safety law"}
+  - {c: 117, ch: H, roll: 746,  date: 2022-06-24, bill: S2938,   tally: 234-193, issue: guns, plus: nay, text: "the Bipartisan Safer Communities Act, a gun safety law"}
+  - {c: 116, ch: H, roll: 98,   date: 2019-02-27, bill: HR8,     tally: 240-190, issue: guns, plus: nay, text: "universal background checks for gun sales"}
+  - {c: 117, ch: H, roll: 74,   date: 2021-03-11, bill: HR8,     tally: 227-203, issue: guns, plus: nay, text: "universal background checks for gun sales"}
+  - {c: 117, ch: H, roll: 857,  date: 2022-07-29, bill: HR1808,  tally: 217-213, issue: guns, plus: nay, text: "a ban on assault weapons"}
+  - {c: 115, ch: H, roll: 662,  date: 2017-12-06, bill: HR38,    tally: 231-198, issue: guns, plus: yea, text: "nationwide concealed-carry reciprocity"}
+
+  # ── Crime & policing (plus = tougher enforcement) ──
+  - {c: 115, ch: S, roll: 596,  date: 2018-12-18, bill: S756,    tally: 87-12,   issue: crime, plus: nay, text: "the First Step Act, which shortened some federal prison sentences"}
+  - {c: 115, ch: H, roll: 1155, date: 2018-12-20, bill: S756,    tally: 358-36,  issue: crime, plus: nay, text: "the First Step Act, which shortened some federal prison sentences"}
+  - {c: 116, ch: H, roll: 818,  date: 2020-06-25, bill: HR7120,  tally: 236-181, issue: crime, plus: nay, text: "the George Floyd Justice in Policing Act"}
+  - {c: 117, ch: H, roll: 59,   date: 2021-03-03, bill: HR1280,  tally: 220-212, issue: crime, plus: nay, text: "the George Floyd Justice in Policing Act"}
+  - {c: 116, ch: H, roll: 934,  date: 2020-12-04, bill: HR3884,  tally: 228-164, issue: crime, plus: nay, text: "ending the federal ban on marijuana (MORE Act)"}
+  - {c: 117, ch: H, roll: 554,  date: 2022-04-01, bill: HR3617,  tally: 220-204, issue: crime, plus: nay, text: "ending the federal ban on marijuana (MORE Act)"}
+  - {c: 118, ch: S, roll: 49,   date: 2023-03-08, bill: HJRES26, tally: 81-14,   issue: crime, plus: yea, text: "overturning Washington, D.C.'s rewrite of its criminal code"}
+  - {c: 118, ch: H, roll: 118,  date: 2023-02-09, bill: HJRES26, tally: 250-173, issue: crime, plus: yea, text: "overturning Washington, D.C.'s rewrite of its criminal code"}
+
+  # ── Climate & energy (plus = expand oil and gas) ──
+  - {c: 114, ch: S, roll: 49,   date: 2015-01-29, bill: S1,      tally: 62-36,   issue: climate, plus: yea, text: "approving the Keystone XL pipeline"}
+  - {c: 114, ch: H, roll: 74,   date: 2015-02-11, bill: S1,      tally: 270-152, issue: climate, plus: yea, text: "approving the Keystone XL pipeline"}
+  - {c: 114, ch: S, roll: 306,  date: 2015-11-17, bill: SJRES24, tally: 52-46,   issue: climate, plus: yea, text: "overturning the Clean Power Plan's limits on carbon pollution from power plants"}
+  - {c: 114, ch: H, roll: 647,  date: 2015-12-01, bill: SJRES24, tally: 242-180, issue: climate, plus: yea, text: "overturning the Clean Power Plan's limits on carbon pollution from power plants"}
+  - {c: 116, ch: H, roll: 183,  date: 2019-05-02, bill: HR9,     tally: 231-190, issue: climate, plus: nay, text: "keeping the United States in the Paris climate agreement (Climate Action Now Act)"}
+  - {c: 117, ch: S, roll: 175,  date: 2021-04-28, bill: SJRES14, tally: 52-42,   issue: climate, plus: nay, text: "restoring limits on methane emissions from oil and gas wells"}
+  - {c: 117, ch: H, roll: 184,  date: 2021-06-25, bill: SJRES14, tally: 229-191, issue: climate, plus: nay, text: "restoring limits on methane emissions from oil and gas wells"}
+  - {c: 118, ch: H, roll: 181,  date: 2023-03-30, bill: HR1,     tally: 225-204, issue: climate, plus: yea, text: "the Lower Energy Costs Act to expand oil and gas production"}
+  - {c: 119, ch: S, roll: 277,  date: 2025-05-22, bill: HJRES88, tally: 51-44,   issue: climate, plus: yea, text: "overturning California's phase-out of new gas-powered cars"}
+  - {c: 119, ch: H, roll: 113,  date: 2025-05-01, bill: HJRES88, tally: 246-164, issue: climate, plus: yea, text: "overturning California's phase-out of new gas-powered cars"}
+
+  # ── Trade & tariffs (plus = tariffs and protection) ──
+  - {c: 114, ch: S, roll: 193,  date: 2015-05-22, bill: HR1314,  tally: 62-37,   issue: trade, plus: nay, text: "fast-track authority for trade deals such as the Trans-Pacific Partnership"}
+  - {c: 114, ch: H, roll: 372,  date: 2015-06-18, bill: HR2146,  tally: 218-208, issue: trade, plus: nay, text: "fast-track authority for trade deals such as the Trans-Pacific Partnership"}
+  - {c: 119, ch: S, roll: 160,  date: 2025-04-02, bill: SJRES37, tally: 51-48,   issue: trade, plus: nay, text: "ending the national emergency used to put tariffs on Canada"}
+  - {c: 119, ch: S, roll: 600,  date: 2025-10-30, bill: SJRES88, tally: 51-47,   issue: trade, plus: nay, text: "ending the national emergency used to impose global tariffs"}
+  - {c: 116, ch: S, roll: 442,  date: 2020-01-16, bill: HR5430,  tally: 89-10,   issue: trade, plus: none, text: "the US-Mexico-Canada trade agreement"}
+  - {c: 116, ch: H, roll: 700,  date: 2019-12-19, bill: HR5430,  tally: 385-41,  issue: trade, plus: none, text: "the US-Mexico-Canada trade agreement"}
+
+  # ── War & alliances (plus = hawk). Sub-scores are kept apart: Ukraine is never averaged into the Middle East. ──
+  # Ukraine, Russia & NATO
+  - {c: 117, ch: S, roll: 719,  date: 2022-05-19, bill: HR7691,  tally: 86-11,   issue: war, sub: ukraine, plus: yea, text: "an emergency aid package for Ukraine"}
+  - {c: 117, ch: H, roll: 592,  date: 2022-05-10, bill: HR7691,  tally: 368-57,  issue: war, sub: ukraine, plus: yea, text: "an emergency aid package for Ukraine"}
+  - {c: 117, ch: S, roll: 810,  date: 2022-08-03, bill: TREATYDOC1173, tally: 95-1, issue: war, sub: ukraine, plus: yea, text: "admitting Finland and Sweden to NATO"}
+  - {c: 118, ch: S, roll: 195,  date: 2023-07-20, bill: S2226,   tally: 13-71,   issue: war, sub: ukraine, plus: nay, text: "an amendment to limit funding for Ukraine"}
+  - {c: 118, ch: H, roll: 869,  date: 2024-04-20, bill: HR8035,  tally: 311-112, issue: war, sub: ukraine, plus: yea, text: "a standalone aid bill for Ukraine"}
+  - {c: 119, ch: H, roll: 567,  date: 2026-06-04, bill: HR2913,  tally: 226-195, issue: war, sub: ukraine, plus: yea, text: "the Ukraine Support Act"}
+  # China & Taiwan
+  - {c: 117, ch: H, roll: 411,  date: 2021-12-08, bill: HR1155,  tally: 428-1,   issue: war, sub: china, plus: yea, text: "the Uyghur Forced Labor Prevention Act, banning imports made with forced labor in Xinjiang"}
+  - {c: 118, ch: H, roll: 25,   date: 2023-01-10, bill: HRES11,  tally: 365-65,  issue: war, sub: china, plus: yea, strength: 4, text: "creating the House select committee on competition with the Chinese Communist Party"}
+  - {c: 118, ch: H, roll: 804,  date: 2024-03-13, bill: HR7521,  tally: 352-65,  issue: war, sub: china, plus: yea, text: "requiring TikTok's China-based owner to sell the app or face a US ban"}
+  - {c: 118, ch: H, roll: 864,  date: 2024-04-20, bill: HR8036,  tally: 385-34,  issue: war, sub: china, plus: yea, text: "security aid for Taiwan and other Indo-Pacific partners"}
+  # Iran & Middle East
+  - {c: 114, ch: H, roll: 368,  date: 2015-06-17, bill: HCONRES55, tally: 139-288, issue: war, sub: mideast, plus: nay, text: "withdrawing US forces from Iraq and Syria"}
+  - {c: 115, ch: S, roll: 591,  date: 2018-12-13, bill: SJRES54, tally: 56-41,   issue: war, sub: mideast, plus: nay, text: "ending US support for the Saudi-led war in Yemen"}
+  - {c: 116, ch: S, roll: 14,   date: 2019-02-04, bill: S1,      tally: 70-26,   issue: war, sub: mideast, plus: yea, text: "a Senate statement warning against a quick withdrawal from Syria and Afghanistan"}
+  - {c: 116, ch: S, roll: 48,   date: 2019-03-13, bill: SJRES7,  tally: 54-46,   issue: war, sub: mideast, plus: nay, text: "ending US support for the Saudi-led war in Yemen"}
+  - {c: 116, ch: H, roll: 152,  date: 2019-04-04, bill: SJRES7,  tally: 247-175, issue: war, sub: mideast, plus: nay, text: "ending US support for the Saudi-led war in Yemen"}
+  - {c: 116, ch: S, roll: 177,  date: 2019-06-20, bill: SJRES36, tally: 53-45,   issue: war, sub: mideast, plus: nay, text: "blocking an arms sale to Saudi Arabia"}
+  - {c: 116, ch: H, roll: 485,  date: 2019-07-17, bill: SJRES36, tally: 238-190, issue: war, sub: mideast, plus: nay, text: "blocking an arms sale to Saudi Arabia"}
+  - {c: 116, ch: S, roll: 480,  date: 2020-02-13, bill: SJRES68, tally: 55-45,   issue: war, sub: mideast, plus: nay, text: "requiring Congress to approve military action against Iran"}
+  - {c: 116, ch: H, roll: 800,  date: 2020-03-11, bill: SJRES68, tally: 227-186, issue: war, sub: mideast, plus: nay, text: "requiring Congress to approve military action against Iran"}
+  - {c: 117, ch: S, roll: 484,  date: 2021-12-07, bill: SJRES31, tally: 30-67,   issue: war, sub: mideast, plus: nay, text: "advancing a resolution to block an arms sale to Saudi Arabia"}
+  - {c: 118, ch: H, roll: 135,  date: 2023-03-08, bill: HCONRES21, tally: 103-321, issue: war, sub: mideast, plus: nay, text: "withdrawing US forces from Syria"}
+  - {c: 118, ch: S, roll: 333,  date: 2023-12-07, bill: SJRES51, tally: 13-84,   issue: war, sub: mideast, plus: nay, text: "advancing a resolution to withdraw US forces from Syria"}
+  - {c: 119, ch: S, roll: 328,  date: 2025-06-27, bill: SJRES59, tally: 47-53,   issue: war, sub: mideast, plus: nay, text: "advancing a resolution to end US hostilities against Iran not approved by Congress"}
+  - {c: 119, ch: H, roll: 559,  date: 2026-06-03, bill: HCONRES86, tally: 215-208, issue: war, sub: mideast, plus: nay, text: "directing the removal of US forces from hostilities with Iran"}
+  - {c: 119, ch: S, roll: 843,  date: 2026-06-23, bill: HCONRES86, tally: 50-48, issue: war, sub: mideast, plus: nay, text: "directing the removal of US forces from hostilities with Iran"}
+  # Military force & budget
+  - {c: 116, ch: S, roll: 563,  date: 2020-07-22, bill: S4049,   tally: 23-77,   issue: war, sub: force, plus: nay, text: "cutting the Pentagon budget by 10 percent"}
+  - {c: 117, ch: H, roll: 171,  date: 2021-06-17, bill: HR256,   tally: 268-161, issue: war, sub: force, plus: nay, text: "repealing the 2002 Iraq war authorization"}
+  - {c: 118, ch: S, roll: 77,   date: 2023-03-29, bill: S316,    tally: 66-30,   issue: war, sub: force, plus: nay, text: "repealing the Iraq war authorizations"}
+  - {c: 119, ch: H, roll: 345,  date: 2025-12-17, bill: HCONRES64, tally: 211-213, issue: war, sub: force, plus: nay, text: "ending US hostilities against Venezuela not approved by Congress"}
+  - {c: 119, ch: S, roll: 664,  date: 2026-01-08, bill: SJRES98, tally: 52-47,   issue: war, sub: force, plus: nay, text: "advancing a resolution to end US hostilities against Venezuela not approved by Congress"}
+
+  # ── Israel & Gaza (plus = back Israel) ──
+  - {c: 118, ch: H, roll: 523,  date: 2023-10-25, bill: HRES771, tally: 412-10,  issue: israel, plus: yea, strength: 4, text: "a House resolution standing with Israel after the October 7 Hamas attack"}
+  - {c: 118, ch: H, roll: 870,  date: 2024-04-20, bill: HR8034,  tally: 366-58,  issue: israel, plus: yea, text: "a standalone military aid bill for Israel"}
+  - {c: 118, ch: S, roll: 644,  date: 2024-11-20, bill: SJRES111, tally: 18-79,  issue: israel, plus: nay, text: "advancing a resolution to block an arms sale to Israel (S.J.Res. 111)"}
+  - {c: 118, ch: S, roll: 645,  date: 2024-11-20, bill: SJRES113, tally: 19-78,  issue: israel, plus: nay, text: "advancing a resolution to block an arms sale to Israel (S.J.Res. 113)"}
+  - {c: 118, ch: S, roll: 646,  date: 2024-11-20, bill: SJRES115, tally: 17-80,  issue: israel, plus: nay, text: "advancing a resolution to block an arms export to Israel (S.J.Res. 115)"}
+  - {c: 119, ch: S, roll: 165,  date: 2025-04-03, bill: SJRES33, tally: 15-82,   issue: israel, plus: nay, text: "advancing a resolution to block an arms sale to Israel (S.J.Res. 33)"}
+  - {c: 119, ch: S, roll: 454,  date: 2025-07-30, bill: SJRES41, tally: 27-70,   issue: israel, plus: nay, text: "advancing a resolution to block an arms export to Israel (S.J.Res. 41)"}
+  - {c: 119, ch: S, roll: 455,  date: 2025-07-30, bill: SJRES34, tally: 24-73,   issue: israel, plus: nay, text: "advancing a resolution to block an arms sale to Israel (S.J.Res. 34)"}
+  - {c: 119, ch: S, roll: 739,  date: 2026-04-15, bill: SJRES32, tally: 40-59,   issue: israel, plus: nay, text: "advancing a resolution to block an arms sale to Israel (S.J.Res. 32)"}
+  - {c: 119, ch: S, roll: 740,  date: 2026-04-15, bill: SJRES138, tally: 36-63,  issue: israel, plus: nay, text: "advancing a resolution to block an arms sale to Israel (S.J.Res. 138)"}
+
+  # ── Labor & corporate power (plus = business-friendly) ──
+  - {c: 116, ch: H, roll: 495,  date: 2019-07-18, bill: HR582,   tally: 231-199, issue: labor, plus: nay, text: "raising the federal minimum wage to $15 an hour (Raise the Wage Act)"}
+  - {c: 116, ch: H, roll: 749,  date: 2020-02-06, bill: HR2474,  tally: 224-194, issue: labor, plus: nay, text: "the PRO Act, which would make it easier to form unions"}
+  - {c: 117, ch: S, roll: 74,   date: 2021-03-05, bill: HR1319,  tally: 42-58,   issue: labor, plus: nay, text: "adding a federal minimum wage increase to a pandemic relief bill"}
+  - {c: 117, ch: H, roll: 69,   date: 2021-03-09, bill: HR842,   tally: 225-206, issue: labor, plus: nay, text: "the PRO Act, which would make it easier to form unions"}
+  - {c: 117, ch: H, roll: 907,  date: 2022-09-29, bill: HR3843,  tally: 242-184, issue: labor, plus: nay, text: "raising merger filing fees to fund antitrust enforcement"}
+  - {c: 117, ch: H, roll: 938,  date: 2022-11-30, bill: HCONRES119, tally: 221-207, issue: labor, plus: nay, text: "adding paid sick leave to the rail labor agreement Congress imposed"}
+  - {c: 117, ch: S, roll: 899,  date: 2022-12-01, bill: HCONRES119, tally: 52-43, issue: labor, plus: nay, text: "adding paid sick leave to the rail labor agreement Congress imposed"}
+  - {c: 118, ch: H, roll: 728,  date: 2024-01-12, bill: HJRES98, tally: 206-177, issue: labor, plus: yea, text: "overturning a labor board rule that widened when companies count as joint employers"}
+  - {c: 118, ch: S, roll: 474,  date: 2024-04-10, bill: HJRES98, tally: 50-48,   issue: labor, plus: yea, text: "overturning a labor board rule that widened when companies count as joint employers"}
+
+  # ── Religion, gender & schools (plus = traditional values, school choice) ──
+  - {c: 116, ch: H, roll: 216,  date: 2019-05-17, bill: HR5,     tally: 236-173, issue: social, plus: nay, text: "the Equality Act, banning discrimination based on sexual orientation and gender identity"}
+  - {c: 117, ch: H, roll: 38,   date: 2021-02-25, bill: HR5,     tally: 224-206, issue: social, plus: nay, text: "the Equality Act, banning discrimination based on sexual orientation and gender identity"}
+  - {c: 117, ch: S, roll: 890,  date: 2022-11-29, bill: HR8404,  tally: 61-36,   issue: social, plus: nay, text: "the Respect for Marriage Act, protecting same-sex and interracial marriages"}
+  - {c: 117, ch: H, roll: 960,  date: 2022-12-08, bill: HR8404,  tally: 258-169, issue: social, plus: nay, text: "the Respect for Marriage Act, protecting same-sex and interracial marriages"}
+  - {c: 118, ch: H, roll: 160,  date: 2023-03-24, bill: HR5,     tally: 213-208, issue: social, plus: yea, text: "the Parents Bill of Rights Act on school curriculum and records"}
+  - {c: 118, ch: H, roll: 191,  date: 2023-04-20, bill: HR734,   tally: 219-203, issue: social, plus: yea, text: "barring transgender girls from girls' school sports"}
+  - {c: 119, ch: H, roll: 11,   date: 2025-01-14, bill: HR28,    tally: 218-206, issue: social, plus: yea, text: "barring transgender girls from girls' school sports"}
+  - {c: 119, ch: S, roll: 100,  date: 2025-03-03, bill: S9,      tally: 51-45,   issue: social, plus: yea, text: "advancing a bill barring transgender girls from girls' school sports"}
+
+  # ── Democracy & civil liberties (plus = stricter rules, security powers) ──
+  # Elections & voting
+  - {c: 117, ch: S, roll: 1,    date: 2021-01-06, tally: 6-93,    issue: democracy, sub: elections, plus: yea, strength: 8, text: "the objection to counting Arizona's 2020 electoral votes"}
+  - {c: 117, ch: S, roll: 2,    date: 2021-01-07, tally: 7-92,    issue: democracy, sub: elections, plus: yea, strength: 8, text: "the objection to counting Pennsylvania's 2020 electoral votes"}
+  - {c: 117, ch: H, roll: 9,    date: 2021-01-06, tally: 121-303, issue: democracy, sub: elections, plus: yea, strength: 8, text: "the objection to counting Arizona's 2020 electoral votes"}
+  - {c: 117, ch: H, roll: 10,   date: 2021-01-07, tally: 138-282, issue: democracy, sub: elections, plus: yea, strength: 8, text: "the objection to counting Pennsylvania's 2020 electoral votes"}
+  - {c: 116, ch: H, roll: 117,  date: 2019-03-08, bill: HR1,     tally: 234-193, issue: democracy, sub: elections, plus: nay, text: "the For the People Act on voting access and campaign finance"}
+  - {c: 117, ch: H, roll: 61,   date: 2021-03-03, bill: HR1,     tally: 220-210, issue: democracy, sub: elections, plus: nay, text: "the For the People Act on voting access and campaign finance"}
+  - {c: 117, ch: S, roll: 246,  date: 2021-06-22, bill: S2093,   tally: 50-50,   issue: democracy, sub: elections, plus: nay, text: "advancing the For the People Act on voting access and campaign finance"}
+  - {c: 117, ch: H, roll: 259,  date: 2021-08-24, bill: HR4,     tally: 219-212, issue: democracy, sub: elections, plus: nay, text: "the John Lewis Voting Rights Advancement Act"}
+  - {c: 117, ch: S, roll: 459,  date: 2021-11-03, bill: S4,      tally: 50-49,   issue: democracy, sub: elections, plus: nay, text: "advancing the John Lewis Voting Rights Advancement Act"}
+  - {c: 118, ch: H, roll: 1063, date: 2024-07-10, bill: HR8281,  tally: 221-198, issue: democracy, sub: elections, plus: yea, text: "the SAVE Act, requiring proof of citizenship to register to vote"}
+  - {c: 119, ch: H, roll: 101,  date: 2025-04-10, bill: HR22,    tally: 220-208, issue: democracy, sub: elections, plus: yea, text: "the SAVE Act, requiring proof of citizenship to register to vote"}
+  # Surveillance & civil liberties
+  - {c: 115, ch: H, roll: 724,  date: 2018-01-11, bill: S139,    tally: 256-164, issue: democracy, sub: liberties, plus: yea, text: "renewing warrantless foreign surveillance powers (FISA Section 702)"}
+  - {c: 115, ch: S, roll: 337,  date: 2018-01-18, bill: S139,    tally: 65-34,   issue: democracy, sub: liberties, plus: yea, text: "renewing warrantless foreign surveillance powers (FISA Section 702)"}
+  - {c: 118, ch: H, roll: 837,  date: 2024-04-12, bill: HR7888,  tally: 273-147, issue: democracy, sub: liberties, plus: yea, text: "renewing warrantless foreign surveillance powers (FISA Section 702)"}
+  - {c: 118, ch: S, roll: 500,  date: 2024-04-19, bill: HR7888,  tally: 42-50,   issue: democracy, sub: liberties, plus: nay, text: "requiring a warrant to read Americans' messages collected under FISA"}
+  - {c: 118, ch: S, roll: 502,  date: 2024-04-19, bill: HR7888,  tally: 60-34,   issue: democracy, sub: liberties, plus: yea, text: "renewing warrantless foreign surveillance powers (FISA Section 702)"}

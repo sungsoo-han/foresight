@@ -1,27 +1,30 @@
-"""Hand-written content: profiles, issue stances, and compass positions (spec 9)."""
+"""Profiles, issue stances and compass positions (spec 9). The issue list lives in content/issues.yaml; evidence
+for each stance (votes, bills, quotes) is assembled in evidence.py."""
 from __future__ import annotations
 
 import functools
 import math
 import re
+from urllib.parse import quote
 from pathlib import Path
 from typing import Any, Optional
 
 import yaml
 
+from . import evidence as E
+from . import issues as I
 from .api import schemas as S
 from .db import store
 from .paths import CONTENT_DIR
 
-ISSUES = [
-    ("tax", "Taxes & spending"), ("health", "Health care"), ("immigration", "Immigration"), ("abortion", "Abortion"),
-    ("climate", "Climate & energy"), ("guns", "Guns"), ("trade", "Trade & tariffs"), ("foreign", "Foreign policy"),
-    ("tech", "AI & tech"), ("crime", "Crime & policing"), ("education", "Education"), ("democracy", "Democracy & institutions"),
-]
-ISSUE_LABEL = dict(ISSUES)
+def issue_list() -> list[tuple[str, str]]:
+    return [(i.id, i.label) for i in I.all_issues()]
+
+
 NO_POSITION = "No clear public position yet."
 RING_BASE = 6.0          # compass units (−10..10): ring radius for one well-documented issue
 INFERRED_WEIGHT = 0.25   # an inferred stance counts a quarter (its uncertainty is doubled)
+VOTE_SCORED_WEIGHT = 0.5 # on the economic axis, when DW-NOMINATE (built from the same roll calls) is blended in
 
 
 def _load(path: Path) -> Optional[dict]:
@@ -49,38 +52,69 @@ def profile(cid: str) -> Optional[dict]:
     return auto_get(cid)
 
 
-def stances(cid: str) -> list[S.Stance]:
-    if reviewed_profile(cid):
-        raw = _load(CONTENT_DIR / "stances" / f"{cid}.yaml") or {}
-    else:
-        from .autoprofile import get as auto_get
-        raw = (auto_get(cid) or {}).get("stances") or {}
+def _bioguide(cid: str) -> Optional[str]:
+    from .db.content import current_registry
+    c = current_registry().get(cid)
+    if c is not None and c.bioguide_id:
+        return c.bioguide_id
+    r = store.q1("SELECT bioguide_id FROM identities WHERE candidate_id=?", (cid,))
+    return r["bioguide_id"] if r else None
+
+
+def _compass(iss: I.Issue, pole: Optional[float]) -> tuple[Optional[float], Optional[float]]:
+    """An issue's pole score → its compass contribution, by the weights in content/issues.yaml."""
+    if pole is None:
+        return None, None
+    return (None if iss.econ is None else _num(pole * iss.econ)), (None if iss.social is None else _num(pole * iss.social))
+
+
+def _reviewed_stances(cid: str) -> list[S.Stance]:
+    """Hand-checked stances (content/stances/<id>.yaml), one line per issue, shown as written."""
+    raw = {I.canonical(k): v for k, v in (_load(CONTENT_DIR / "stances" / f"{cid}.yaml") or {}).items()}
     out = []
-    for key, label in ISSUES:
-        s = raw.get(key) or {}
+    for iss in I.all_issues():
+        s = raw.get(iss.id) or {}
         conf = s.get("confidence") if s.get("confidence") in ("stated_plan", "voting_record", "inferred", "reported") else "inferred"
-        if s.get("quoted") and s.get("stance"):
-            conf = classify(s["stance"])
-        out.append(S.Stance(issue_id=key, issue_label=label, stance=s.get("stance") or NO_POSITION, plan=s.get("plan") or [],
-                            confidence=conf, links=s.get("links") or [], as_of=str(s["as_of"]) if s.get("as_of") else None,
-                            econ_score=_num(s.get("econ_score")), social_score=_num(s.get("social_score"))))
+        links = s.get("links") or []
+        ev = [S.Evidence(kind=conf, text=s["stance"], source="Reviewed profile", url=links[0] if links else None,
+                         date=str(s["as_of"]) if s.get("as_of") else None)] if s.get("stance") else []
+        out.append(S.Stance(issue_id=iss.id, issue_label=iss.label, stance=s.get("stance") or NO_POSITION, plan=s.get("plan") or [],
+                            confidence=conf, links=links, as_of=str(s["as_of"]) if s.get("as_of") else None,
+                            econ_score=_num(s.get("econ_score")), social_score=_num(s.get("social_score")), evidence=ev,
+                            counts={conf: 1} if ev else {}, pole_minus=iss.minus, pole_plus=iss.plus))
     return out
 
 
-VOTED = re.compile(r"\b(voted|votes|co-?sponsored|sponsored|introduced (a |the )?(bill|legislation|resolution|act)|signed (it )?into law|"
-                   r"signed (a |the )?(bill|law|executive order)|vetoed|cast (the )?(deciding|tie-breaking) vote)\b", re.I)
-PLANNED = re.compile(r"\b(propos(ed|es)|pledg(ed|es)|promis(ed|es)|called for|calls for|plan(s|ned)? to|platform|"
-                     r"campaigned on|would (ban|end|raise|cut|expand|create|repeal|abolish|support)|has said|said (he|she|they))\b", re.I)
+def stances(cid: str, shown: Optional[dict[str, list[str]]] = None, party: Optional[str] = None) -> list[S.Stance]:
+    """One stance per issue with its evidence (up to three items, strongest first), its score and its sub-scores.
+    `shown` is the admission-test result ({issue: [parties]}); with `party` it marks which issues to display."""
+    if reviewed_profile(cid):
+        return _reviewed_stances(cid)
+    bioguide = _bioguide(cid)
+    out = []
+    found = E.for_candidate(cid, bioguide)
+    for iss in I.all_issues():
+        ev = found.get(iss.id) or E.IssueEvidence(issue_id=iss.id)
+        top = ev.items[:E.SHOWN]
+        econ, social = _compass(iss, ev.pole)
+        kinds = [k for k in E.KINDS if ev.counts.get(k)]
+        sub_label = {s.id: s.label for s in iss.subs}
+        out.append(S.Stance(
+            issue_id=iss.id, issue_label=iss.label, stance=top[0]["text"] if top else NO_POSITION,
+            confidence=kinds[0] if kinds else "inferred", links=[i["url"] for i in top if i.get("url")],
+            as_of=next((i["date"] for i in top if i.get("date")), None), econ_score=econ, social_score=social,
+            evidence=[S.Evidence(kind=i["kind"], text=i["text"], source=i.get("source") or "", url=i.get("url"),
+                                 date=i.get("date"), pole=i.get("pole"), sub=sub_label.get(i.get("sub"))) for i in top],
+            counts=ev.counts, pole=ev.pole, pole_minus=iss.minus, pole_plus=iss.plus,
+            subs=[S.SubScore(**x) for x in ev.subs], score_source=ev.source, no_record=not bioguide,
+            shown=bool(top) or shown is None or party is None or party in shown.get(iss.id, [])))
+    return out
 
 
-def classify(quote: str) -> str:
-    """What kind of evidence a quoted sentence is: something they did in office (a vote, a bill, a law signed), something
-    they said they'd do, or a description of their position as reported in the cited article."""
-    if VOTED.search(quote):
-        return "voting_record"
-    if PLANNED.search(quote):
-        return "stated_plan"
-    return "reported"
+def admitted() -> dict[str, list[str]]:
+    """Admission test for every issue: which parties it shows for (see evidence.admitted)."""
+    from .db.content import current_registry
+    return E.admitted(list(current_registry()))
 
 
 def _num(v: Any) -> Optional[float]:
@@ -104,15 +138,19 @@ def quadrant(x: float, y: float) -> str:
 
 def compass_point(cand, p_pres: Optional[float] = None, in_top10: bool = False) -> S.CompassPoint:
     st = stances(cand.id)
-    econ = [s.econ_score for s in st if s.econ_score is not None]
     soc = [s.social_score for s in st if s.social_score is not None]
     scored = [s for s in st if s.econ_score is not None or s.social_score is not None]
     dim1 = voteview_dim1(cand.bioguide_id)
+    econ = [(s.econ_score, s.score_source == "votes") for s in st if s.econ_score is not None]
     x: Optional[float] = None
     if econ:
-        x = sum(econ) / len(econ)
+        x = sum(v for v, _ in econ) / len(econ)
         if dim1 is not None:      # spec 9.3: blend with the voting record for (former) members of Congress
-            x = 0.5 * x + 0.5 * dim1 * 10
+            # Anchor votes are roll calls DW-NOMINATE already counts, so the issue side's half of the blend shrinks by
+            # VOTE_SCORED_WEIGHT for the share of issues scored from votes (all from votes: issues 1/3, Voteview 2/3).
+            f_votes = sum(1 for _, v in econ if v) / len(econ)
+            a = 0.5 * (1 - (1 - VOTE_SCORED_WEIGHT) * f_votes)
+            x = (a * x + 0.5 * dim1 * 10) / (a + 0.5)
     elif dim1 is not None:
         x = dim1 * 10
     y = sum(soc) / len(soc) if soc else None
@@ -121,9 +159,9 @@ def compass_point(cand, p_pres: Optional[float] = None, in_top10: bool = False) 
     prof = profile(cand.id) or {}
     why = re.sub(r"\s*\[\d+\]", "", prof.get("compass_why") or "").strip()
     if x is not None and y is not None and not why:
-        why = f"{'Left' if x < 0 else 'Right'} of centre on economics and {'above' if y >= 0 else 'below'} the line socially, " \
-              f"from {len(scored)} scored issue{'s' if len(scored) != 1 else ''} quoted from Wikipedia" + \
-              (" and their voting record in Congress (Voteview DW-NOMINATE)." if dim1 is not None else ".")
+        why = f"{'Left' if x < 0 else 'Right'} of center on economics and {'more authoritarian' if y >= 0 else 'more libertarian'} on personal freedom, " \
+              f"based on {len(scored)} scored issue{'s' if len(scored) != 1 else ''}" + \
+              (" and their congressional voting record (Voteview)." if dim1 is not None else ".")
     return S.CompassPoint(id=cand.id, name=cand.name, short=cand.short, party=cand.party,
                           x=None if x is None else round(x, 2), y=None if y is None else round(y, 2),
                           radius=None if radius is None else round(radius, 2),
@@ -177,23 +215,23 @@ def data_points(cand, inputs: dict, details: dict, cycle_year: int) -> list[S.Da
         latest = f"; latest {_date_words(poll.get('latest'))}" if poll.get("latest") else ""
         out.append(S.DataPoint(kind="polls", label="Primary polls",
                                text=f"Averaging {poll['value']:.1f}% in national {party_word} primary polls"
-                                    f"{f' ({_ord(rank)} in the field)' if rank else ''}, across {poll.get('n_polls', 0)} polls"
+                                    f"{f' ({_ord(rank)} in the field)' if rank else ''} across {poll.get('n_polls', 0)} polls"
                                     f"{latest}.",
                                source="Wikipedia polls", url=src["source_url"] if src else None))
     if nom.get("market_raw") is not None:
         r = det.get("market_rank_in_party")
         out.append(S.DataPoint(kind="markets", label="Nomination markets",
-                               text=f"Traders give them {nom['market_raw'] * 100:.1f}% to win the {party_word} nomination"
+                               text=f"Betting markets give them a {nom['market_raw'] * 100:.1f}% chance to win the {party_word} nomination"
                                     f"{f' ({_ord(r)} in the field)' if r else ''}.",
                                source="Kalshi · Polymarket", url=None))
     comp = ((inputs.get("comparison") or {}).get(cand.id) or {}).get("avg")
     if comp is not None:
         out.append(S.DataPoint(kind="markets", label="Presidency markets",
-                               text=f"Traders give them {comp * 100:.1f}% to win the presidency outright.",
+                               text=f"Betting markets give them a {comp * 100:.1f}% chance to win the presidency.",
                                source="Kalshi · Polymarket", url=None))
     fav, unf = nom.get("favorability"), nom.get("unfavorable")
     nr = nom.get("name_recognition")
-    known = f"; about {nr * 100:.0f}% know enough to have an opinion" if nr is not None else ""
+    known = f"; about {nr * 100:.0f}% know enough to form an opinion" if nr is not None else ""
     if fav is not None:
         out.append(S.DataPoint(kind="polls", label="Standing in their party",
                                text=f"{fav:.0f}% of {PARTY_NAMES.get(cand.party, party_word)}s view them favorably"
@@ -215,11 +253,11 @@ def data_points(cand, inputs: dict, details: dict, cycle_year: int) -> list[S.Da
             if v["chamber_pct"] is not None:
                 pct = v["chamber_pct"]
                 lean = (f"more conservative than {pct * 100:.0f}%" if pct >= 0.5 else f"more liberal than {(1 - pct) * 100:.0f}%")
-                text = (f"Voted {lean} of the {body} in the {_ord(v['congress'])} Congress (DW-NOMINATE score "
-                        f"{v['nominate_dim1']:+.2f}, where −1 is most liberal and +1 most conservative).")
+                text = (f"Voted {lean} of the {body} in the {_ord(v['congress'])} Congress (Voteview score "
+                        f"{v['nominate_dim1']:+.2f}, from −1 most liberal to +1 most conservative).")
             else:
-                text = (f"DW-NOMINATE score {v['nominate_dim1']:+.2f} in the {body} in the {_ord(v['congress'])} Congress "
-                        f"(−1 most liberal, +1 most conservative).")
+                text = (f"Voteview score of {v['nominate_dim1']:+.2f} in the {body} during the {_ord(v['congress'])} Congress "
+                        f"(−1 most liberal to +1 most conservative).")
             out.append(S.DataPoint(kind="votes", label="Voting record", text=text, source="Voteview", url="https://voteview.com/congress/" + body.lower()))
     fil = store.q1("SELECT fec_candidate_id, first_file_date FROM fec_filings WHERE candidate_id=? ORDER BY first_file_date DESC LIMIT 1", (cand.id,))
     if fil:
@@ -231,8 +269,21 @@ def data_points(cand, inputs: dict, details: dict, cycle_year: int) -> list[S.Da
                                source="FEC", url=f"https://www.fec.gov/data/candidate/{fil['fec_candidate_id']}/"))
     else:
         out.append(S.DataPoint(kind="money", label="Campaign money",
-                               text=f"No {cycle_year} presidential campaign filed with the FEC yet; fundraising numbers appear here once they file.",
+                               text=f"No {cycle_year} presidential campaign filed with the FEC yet. Fundraising totals will appear here once they file.",
                                source="FEC", url="https://www.fec.gov/data/candidates/president/"))
+    pv = [r["views"] for r in store.q("SELECT views FROM pageviews WHERE candidate_id=? ORDER BY date DESC LIMIT 14", (cand.id,))]
+    if len(pv) >= 7:
+        wk, prev = sum(pv[:7]) / 7, (sum(pv[7:14]) / len(pv[7:14]) if len(pv) > 7 else None)
+        trend = ""
+        if prev:
+            ch = wk / prev - 1
+            trend = (f" Up {ch * 100:.0f}% from the week before." if ch >= 0.15 else
+                     f" Down {-ch * 100:.0f}% from the week before." if ch <= -0.15 else " About the same as the week before.")
+        title = cand.wikipedia_title or ""
+        out.append(S.DataPoint(kind="attention", label="Public attention",
+                               text=f"Their English Wikipedia article was read about {wk:,.0f} times a day over the past week.{trend}",
+                               source="Wikipedia pageviews",
+                               url=f"https://pageviews.wmcloud.org/?project=en.wikipedia.org&pages={quote(title, safe="")}&range=latest-90"))
     rows = store.q("SELECT date, value FROM gdelt_buzz WHERE candidate_id=? ORDER BY date DESC LIMIT 14", (cand.id,))
     vals = [r["value"] for r in rows if r["value"] is not None]
     if len(vals) >= 7:
@@ -240,9 +291,9 @@ def data_points(cand, inputs: dict, details: dict, cycle_year: int) -> list[S.Da
         trend = ""
         if prev:
             ch = wk / prev - 1
-            trend = " Up " + f"{ch * 100:.0f}% on the week before." if ch >= 0.15 else " Down " + f"{-ch * 100:.0f}% on the week before." if ch <= -0.15 else " About the same as the week before."
+            trend = " Up " + f"{ch * 100:.0f}% from the week before." if ch >= 0.15 else " Down " + f"{-ch * 100:.0f}% from the week before." if ch <= -0.15 else " Roughly steady from the week before."
         out.append(S.DataPoint(kind="news", label="News coverage",
-                               text=f"Named in {wk:.3f}% of the news articles GDELT monitors worldwide, on an average day this past week.{trend}",
+                               text=f"Mentioned in {wk:.3f}% of worldwide news articles tracked by GDELT on an average day over the past week.{trend}",
                                source="GDELT", url="https://www.gdeltproject.org/"))
     return out
 

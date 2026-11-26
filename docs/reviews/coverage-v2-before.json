@@ -1,0 +1,1637 @@
+{
+"taken": "2026-11-26, copy of the live database before the rebuild (profile version 2)",
+"issues": [
+"tax",
+"health",
+"immigration",
+"abortion",
+"climate",
+"guns",
+"trade",
+"foreign",
+"tech",
+"crime",
+"education",
+"democracy"
+],
+"cells": {
+"desantis": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"shapiro": {
+"abortion": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"beshear": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"kelly": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+}
+},
+"pritzker": {
+"abortion": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"talarico": {
+"abortion": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"khanna": {
+"abortion": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"booker": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"whitmer": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "voting_record"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"walz": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"carlson": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+}
+},
+"mcentee": {
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"cruz": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"youngkin": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"guns": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"kemp": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"massie": {
+"abortion": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"hawley": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+}
+},
+"haley": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 0,
+"tag": "voting_record"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "voting_record"
+}
+},
+"trumpjr": {
+"immigration": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"abdul_el_sayed": {
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"sarah_huckabee_sanders": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "voting_record"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"donald_j_trump": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"stephen_miller": {
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"harris": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"vance": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"aoc": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"ossoff": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"rubio": {
+"abortion": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "voting_record"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"buttigieg": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "voting_record"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+},
+"newsom": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"warnock": {
+"abortion": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"moore": {
+"abortion": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"immigration": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"guns": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"health": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"climate": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"trade": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tech": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"crime": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"education": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"emanuel": {
+"health": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+}
+},
+"ivanka_trump": {
+"health": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"foreign": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+},
+"democracy": {
+"quote": 1,
+"scored": 0,
+"tag": "inferred"
+},
+"tax": {
+"quote": 1,
+"scored": 1,
+"tag": "inferred"
+}
+}
+}
+}

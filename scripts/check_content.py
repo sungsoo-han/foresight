@@ -8,7 +8,9 @@ from pathlib import Path
 import yaml
 
 C = Path(__file__).resolve().parents[1] / "engine" / "forecast" / "content"
-ISSUES = ["tax", "health", "immigration", "abortion", "climate", "guns", "trade", "foreign", "tech", "crime", "education", "democracy"]
+_cfg = yaml.safe_load((C / "issues.yaml").read_text())
+ISSUES = [i["id"] for i in _cfg["issues"]]                 # the issue list lives in content/issues.yaml
+LEGACY = _cfg.get("legacy_ids") or {}                      # old ids still accepted in reviewed files (foreign → war)
 PROSE = ["intro", "record", "path_to_win", "biggest_weakness"]
 NOPOS = "No clear public position yet."
 
@@ -36,7 +38,7 @@ def check(cid: str) -> list[str]:
         errs.append(f"{cid}: status must be draft or reviewed")
     if not sf.exists():
         return errs + [f"{cid}: no stances"]
-    s = yaml.safe_load(sf.read_text()) or {}
+    s = {LEGACY.get(k, k): v for k, v in (yaml.safe_load(sf.read_text()) or {}).items()}
     missing = [i for i in ISSUES if i not in s]
     if missing:
         errs.append(f"{cid}: stances missing {missing}")

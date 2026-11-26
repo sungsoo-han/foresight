@@ -72,14 +72,14 @@ fn start_engine(app: &AppHandle) {
             .args(["--port", "0", "--parent-pid", &std::process::id().to_string()])
             .env("FORECAST_ENGINE_TOKEN", &state.token),
         Err(e) => {
-            state.tx.send_replace(Phase::Failed(format!("engine binary missing: {e}")));
+            state.tx.send_replace(Phase::Failed(format!("Forecast engine binary is missing: {e}")));
             return;
         }
     };
     let (mut rx, child) = match cmd.spawn() {
         Ok(x) => x,
         Err(e) => {
-            state.tx.send_replace(Phase::Failed(format!("engine failed to start: {e}")));
+            state.tx.send_replace(Phase::Failed(format!("Forecast engine failed to start: {e}")));
             return;
         }
     };
@@ -111,9 +111,9 @@ fn start_engine(app: &AppHandle) {
                 CommandEvent::Terminated(payload) => {
                     *st.child.lock().unwrap() = None;
                     let msg = if last_err.is_empty() {
-                        format!("engine stopped (code {:?})", payload.code)
+                        format!("Forecast engine stopped (exit code {:?})", payload.code)
                     } else {
-                        format!("engine stopped: {last_err}")
+                        format!("Forecast engine stopped: {last_err}")
                     };
                     st.tx.send_replace(Phase::Failed(msg));
                 }
@@ -146,7 +146,7 @@ async fn engine_port(state: State<'_, Engine>) -> Result<EngineInfo, String> {
                 Phase::Failed(e) => return Err(e),
                 Phase::Starting => {
                     if rx.changed().await.is_err() {
-                        return Err("engine state channel closed".to_string());
+                        return Err("Lost contact with the forecast engine.".to_string());
                     }
                 }
             }
@@ -154,7 +154,7 @@ async fn engine_port(state: State<'_, Engine>) -> Result<EngineInfo, String> {
     };
     match tokio::time::timeout(Duration::from_secs(60), wait).await {
         Ok(r) => r,
-        Err(_) => Err("engine did not start within 60 seconds".into()),
+        Err(_) => Err("The forecast engine took more than 60 seconds to start.".into()),
     }
 }
 
@@ -180,9 +180,9 @@ const READER: &str = "source-reader";
 /// permissions, every navigation inside it is checked, and links that try to open new windows load in the reader.
 #[tauri::command]
 async fn open_source(app: AppHandle, url: String, title: Option<String>) -> Result<(), String> {
-    let parsed: tauri::Url = url.parse().map_err(|_| "not a valid link".to_string())?;
+    let parsed: tauri::Url = url.parse().map_err(|_| "That link is not valid.".to_string())?;
     if !safe_url(&parsed) {
-        return Err("only public web links can be opened".into());
+        return Err("Only public web links can be opened here.".into());
     }
     if let Some(win) = app.get_webview_window(READER) {
         win.navigate(parsed).map_err(|e| e.to_string())?;
@@ -222,7 +222,7 @@ async fn reveal_in_finder(path: String) -> Result<(), String> {
         && p.parent().map(|d| d == downloads).unwrap_or(false)
         && p.exists();
     if !ok {
-        return Err("Not a report in Downloads".into());
+        return Err("That file is not a saved report in Downloads.".into());
     }
     std::process::Command::new("/usr/bin/open").arg("-R").arg(p).status().map_err(|e| e.to_string())?;
     Ok(())
@@ -245,7 +245,7 @@ pub fn run() {
         .menu(|handle| {
             let menu = Menu::default(handle)?;
             let refresh = MenuItem::with_id(handle, "refresh", "Refresh", true, Some("CmdOrCtrl+R"))?;
-            let force = MenuItem::with_id(handle, "force-refresh", "Refresh Everything", true, Some("CmdOrCtrl+Shift+R"))?;
+            let force = MenuItem::with_id(handle, "force-refresh", "Refresh All Sources", true, Some("CmdOrCtrl+Shift+R"))?;
             let sub = Submenu::with_items(handle, "Forecast", true, &[&refresh, &force])?;
             menu.insert(&sub, 2)?;
             Ok(menu)

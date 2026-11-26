@@ -1,13 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { IssueResponse } from "../types";
 import { rangeTxt } from "../format";
 import { useApi } from "../useApi";
 import { Bone, BoneLines, LoadProblem, Skeleton } from "../components/Skeleton";
-import { StanceLinks } from "../components/SourceLink";
+import { EvidenceList, StanceScale, evidenceTally } from "../components/Evidence";
 import { useSwapped } from "../motion";
-
-const CONF = { stated_plan: "Stated plan", voting_record: "Voting record", inferred: "Inferred", reported: "Reported" } as const;
 
 /** The list of issues from the last answer that had one: the pills stay on screen (and usable) even when one issue
  *  fails to load, so there is always a way to pick another. */
@@ -20,7 +18,17 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
   const data = res.data ?? res.previous;
   const swapped = useSwapped(data ? `${data.issue_id}:${party}` : null);
   if (data?.issues.length) knownIssues = data.issues;
-  const issues = knownIssues;
+  // An issue's pill shows for a party only when at least three of that party's tracked candidates have a scored
+  // position and they differ. With "Everyone" it shows if either party passes. Until anything passes (a fresh
+  // install still building profiles), every issue stays listed so the page is never empty.
+  const passes = (i: IssueResponse["issues"][number]) => (party === "all" ? (i.parties?.length ?? 0) > 0 : i.parties?.includes(party));
+  const admitted = knownIssues.filter(passes);
+  const issues = admitted.length ? admitted : knownIssues;
+  // An old issue id in a saved link (the list was renamed) follows the id the engine answered with. An issue that
+  // is hidden for this party moves to the first one that shows.
+  const renamed = data && data.issue_id !== issue && !knownIssues.some((i) => i.id === issue) ? data.issue_id : null;
+  const target = !knownIssues.length ? null : renamed ?? (issues.some((i) => i.id === issue) ? null : issues[0]?.id ?? null);
+  useEffect(() => { if (target && target !== issue) onIssue(target); }, [target, issue, onIssue]);
   if (!data && !issues.length) {
     return (
       <div className="page">
@@ -31,14 +39,15 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
     );
   }
   // The headline and pills follow the click at once; the rows follow when they have loaded.
-  const label = issues.find((i) => i.id === issue)?.label ?? data?.issue_label ?? "this issue";
+  const current = knownIssues.find((i) => i.id === issue);
+  const label = current?.inline ?? current?.label ?? data?.issue_label ?? "this issue";
   const rows = (data?.rows ?? []).filter((r) => party === "all" || r.party === party);
   return (
     <div className="page">
       <div className="kicker">Issues</div>
-      <h1 className="headline page-headline">Where they stand on <span className="tail">{label.replace(/\b([A-Z][a-z])/g, (m) => m.toLowerCase())}.</span></h1>
+      <h1 className="headline page-headline">Where they stand on <span className="tail">{label}.</span></h1>
       <div className="pill-row" role="group" aria-label="Issue">
-        {issues.map((i) => <button key={i.id} className="pill" aria-pressed={i.id === issue} onClick={() => onIssue(i.id)}>{i.label}</button>)}
+        {issues.map((i) => <button key={i.id} className="pill" aria-pressed={i.id === issue} title={i.tooltip || undefined} onClick={() => onIssue(i.id)}>{i.label}</button>)}
       </div>
       <div className="pill-row" role="group" aria-label="Party">
         <span className="sans small muted">Show</span>
@@ -49,7 +58,7 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
       {res.error && <LoadProblem what="this issue" detail={`${res.error} You can try again, or pick another issue above.`} onRetry={res.reload} />}
       {!data && !res.error && <IssuesSkeleton rowsOnly />}
       {data && <div key={`${data.issue_id}:${party}`} className={`${swapped ? "swap-in" : ""}${res.data ? "" : " is-leaving"}`} aria-busy={!res.data}>
-        {rows.length === 0 && <p className="muted empty-note">No candidates to show for this choice yet.</p>}
+        {rows.length === 0 && <p className="muted empty-note">No candidates to show for this filter yet.</p>}
         {(party === "all" ? (["D", "R"] as const) : [party]).map((pk) => {
           const group = rows.filter((r) => r.party === pk);
           if (!group.length) return null;
@@ -65,14 +74,16 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
                       {r.signals && <span className="issue-signals sans small muted">{r.signals}</span>}
                     </button>
                     <div className="issue-stance">
-                      <div>{r.stance?.stance ?? "No clear public position yet."}</div>
-                      {r.stance && r.stance.plan.length > 0 && <ul className="plan">{r.stance.plan.map((p, i) => <li key={i}>{p}</li>)}</ul>}
-                      {r.stance && r.stance.links.length > 0 && (
-                        <div className="stance-meta left">
-                          <span className="tag">{CONF[r.stance.confidence]}</span>
-                          <StanceLinks links={r.stance.links} />
-                        </div>
-                      )}
+                      {r.stance ? <>
+                        <StanceScale stance={r.stance} />
+                        <EvidenceList stance={r.stance} />
+                        {r.stance.plan.length > 0 && <ul className="plan">{r.stance.plan.map((p, i) => <li key={i}>{p}</li>)}</ul>}
+                        {(r.stance.no_record || evidenceTally(r.stance.counts)) && (
+                          <div className="evidence-foot sans small muted">
+                            {[r.stance.no_record ? "No congressional voting record" : "", evidenceTally(r.stance.counts) && `Found: ${evidenceTally(r.stance.counts)}`].filter(Boolean).join(" · ")}
+                          </div>
+                        )}
+                      </> : <div className="muted">No clear public position yet.</div>}
                     </div>
                     <span className="issue-chance num" title="Chance to become president">{rangeTxt(r.p_pres)}</span>
                   </div>
@@ -82,10 +93,13 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
           );
         })}
       </div>}
-      <p className="footnote page-foot">Each party's eight leading candidates, sorted by chance to win. Stances are quoted word for word from
-        Wikipedia and link to the passage. Tags say what the quote describes: "Voting record" (a vote, bill or law), "Stated plan" (something
-        they said they'd do) or "Reported" (their position as the article describes it). The line under each name shows the numbers behind their
-        chance: primary polls, nomination markets and, for members of Congress, their voting record (Voteview).</p>
+      <p className="footnote page-foot">Shows each party's top eight candidates, ordered by chance to win, with up to three pieces of evidence
+        each. Tags say where the evidence comes from: "Voting record" is a roll-call vote from Voteview, "Sponsored bill" and "Cosponsored
+        bill" come from Congress.gov bill records, "Stated plan" is quoted from the candidate's official website, and "Reported" is quoted
+        from Wikipedia. Every item links to its source. The small scale shows where a candidate sits between the two ends of the issue:
+        votes decide it when they exist, then sponsored bills, then quoted statements. An issue is listed for a party only when at least
+        three of its candidates have a scored position and they differ. Under each name are the candidate's primary poll average,
+        nomination market price, and, for members of Congress, their Voteview voting record.</p>
     </div>
   );
 }

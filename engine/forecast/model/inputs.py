@@ -17,14 +17,60 @@ from .weights import half_life
 MARKETS = ("pres", "party", "nom_d", "nom_r")
 
 
-def _latest_market_rows(market: str) -> dict[str, list[dict]]:
+def _latest_micro(max_age_hours: float = 3.0) -> dict[tuple, dict]:
+    """Latest order-book and price-history summary per (venue, market, candidate or party), if fresh enough."""
+    out: dict[tuple, dict] = {}
+    now = datetime.now(timezone.utc)
+    for venue in ("kalshi", "polymarket"):
+        last = store.q1("SELECT MAX(fetched_at) AS t FROM market_micro WHERE venue=?", (venue,))
+        t = store.parse_iso(last["t"]) if last and last["t"] else None
+        if t is None or (now - t).total_seconds() > max_age_hours * 3600:
+            continue
+        for r in store.q("SELECT * FROM market_micro WHERE venue=? AND fetched_at=?", (venue, last["t"])):
+            who = r["candidate_id"] or r["party"]
+            if who:
+                out[(venue, r["market"], who)] = dict(r)
+    return out
+
+
+def _latest_market_rows(market: str, micro: Optional[dict] = None, use_twap: bool = False) -> dict[str, list[dict]]:
     out: dict[str, list[dict]] = {}
     for venue in ("kalshi", "polymarket"):
         last = store.q1("SELECT MAX(fetched_at) AS t FROM market_prices WHERE venue=? AND market=?", (venue, market))
         if last and last["t"]:
             out[venue] = [dict(r) for r in store.q(
                 "SELECT * FROM market_prices WHERE venue=? AND market=? AND fetched_at=?", (venue, market, last["t"]))]
+            for r in out[venue]:
+                m = (micro or {}).get((venue, market, r.get("candidate_id") or r.get("party")))
+                if not m:
+                    continue
+                r["rv_daily"] = m.get("rv_daily")
+                # The 24-hour time-weighted price, when the calibration gate adopted it (weights.yaml market_twap).
+                if use_twap and m.get("twap_24h") is not None and 0.001 <= m["twap_24h"] <= 0.999:
+                    r["used_price"] = m["twap_24h"]
     return out
+
+
+def _pageview_stats(on: date, window: int = 60) -> dict[str, dict]:
+    """Per candidate: median daily Wikipedia views over the last `window` days and the mean of the last 7."""
+    since = date.fromordinal(on.toordinal() - window).isoformat()
+    by: dict[str, list[tuple[str, int]]] = {}
+    for r in store.q("SELECT candidate_id, date, views FROM pageviews WHERE date > ? AND date <= ?", (since, on.isoformat())):
+        by.setdefault(r["candidate_id"], []).append((r["date"], r["views"]))
+    out = {}
+    for cid, rows in by.items():
+        if len(rows) < 20:
+            continue
+        rows.sort()
+        vals = sorted(v for _, v in rows)
+        med = vals[len(vals) // 2]
+        week_ago = date.fromordinal(on.toordinal() - 7).isoformat()
+        recent = [v for d, v in rows if d > week_ago]
+        if not recent:          # no readings in the past week: a stale spike must not keep widening the range
+            continue
+        out[cid] = {"median": med, "recent": sum(recent) / len(recent)}
+    return out
+
 
 
 def blend_event(rows_by_venue: dict[str, list[dict]], key: str, exponent: float) -> dict[str, dict]:
@@ -43,6 +89,7 @@ def blend_event(rows_by_venue: dict[str, list[dict]], key: str, exponent: float)
                 "raw": r["used_price"], "trimmed": (r["used_price"] ** exponent) / tot,
                 "vol7": r.get("volume_7d"), "vol": r.get("volume") or 0.0,
                 "half_spread": ((r["ask"] - r["bid"]) / 2) if r.get("ask") is not None and r.get("bid") is not None else 0.05,
+                "rv": r.get("rv_daily"),
             }
     out = {}
     for who, venues in per.items():
@@ -58,6 +105,7 @@ def blend_event(rows_by_venue: dict[str, list[dict]], key: str, exponent: float)
             "raw": {k: v["raw"] for k, v in venues.items()},
             "raw_avg": sum(v["raw"] for v in venues.values()) / len(venues),
             "half_spread": sum(v["half_spread"] for v in venues.values()) / len(venues),
+            "rv": (lambda xs: sum(xs) / len(xs) if xs else None)([v["rv"] for v in venues.values() if v.get("rv") is not None]),
         }
     return out
 
@@ -80,11 +128,19 @@ def gather(reg: Registry, on: Optional[date] = None) -> dict[str, Any]:
     exp = float(cfg["longshot_exponent"])
     active = [c for c in reg if c.active and c.party in ("D", "R")]
 
-    # Markets
+    # Markets (with the order-book summary from market_depth: time-weighted price if adopted, realised volatility)
+    micro = _latest_micro()
+    twap = bool(cfg.get("market_twap", False))
     pres = blend_event(_latest_market_rows("pres"), "candidate_id", exp)
-    nom = {"D": blend_event(_latest_market_rows("nom_d"), "candidate_id", exp),
-           "R": blend_event(_latest_market_rows("nom_r"), "candidate_id", exp)}
-    party_evt = blend_event(_latest_market_rows("party"), "party", exp)
+    nom = {"D": blend_event(_latest_market_rows("nom_d", micro, twap), "candidate_id", exp),
+           "R": blend_event(_latest_market_rows("nom_r", micro, twap), "candidate_id", exp)}
+    party_evt = blend_event(_latest_market_rows("party", micro, twap), "party", exp)
+
+    # Wikipedia attention spikes widen ranges (never the central number). Pageviews do not set name recognition: that
+    # failed the calibration gate (docs/BACKTEST.md).
+    pv_stats = _pageview_stats(on)
+    rng_cfg = cfg.get("ranges") or {}
+    spike_ratio, spike_widen = float(rng_cfg.get("attention_spike_ratio", 0) or 0), float(rng_cfg.get("attention_spike_widen", 1.0))
 
     # Endorsements and structural points
     pts_cfg = cfg["endorsement_points"]
@@ -156,17 +212,22 @@ def gather(reg: Registry, on: Optional[date] = None) -> dict[str, Any]:
             if m and (m.get("small_donor_receipts") is not None or m.get("cash_on_hand") is not None):
                 mval = 0.7 * math.log1p(m.get("small_donor_receipts") or 0) + 0.3 * math.log1p(m.get("cash_on_hand") or 0)
             nm = nom[party].get(c.id)
+            pvs = pv_stats.get(c.id)
+            spike = bool(pvs and spike_ratio > 0 and pvs["median"] >= 50 and pvs["recent"] >= spike_ratio * pvs["median"])
             cands[c.id] = {
                 "poll": _avg_dict(pa),
                 "market": nm["p"] if nm else None,
                 "market_raw": nm["raw_avg"] if nm else None,
                 "market_half_spread": nm["half_spread"] if nm else None,
+                "market_rv": nm.get("rv") if nm else None,
                 "endorsements": endorse.get(c.id, 0.0),
                 "endorsement_count": endorse_n.get(c.id, 0),
                 "top_endorser": top_endorser.get(c.id, (0, None))[1],
                 "favorability": (fav["favorable"] - fav["unfavorable"]) if fav else None,
                 "unfavorable": fav["unfavorable"] if fav else None,
                 "name_recognition": (1 - (fav["no_opinion"] or 0) / 100) if fav and fav.get("no_opinion") is not None else None,
+                "pageviews_median": pvs["median"] if pvs else None,
+                "attention_widen": spike_widen if spike else 1.0,
                 "structural": structural.get(c.id, 0.0),
                 "structural_flags": structural_flags.get(c.id, {}),
                 "early_states": (ev / ew) if ew > 0 else None,
@@ -235,6 +296,7 @@ def gather(reg: Registry, on: Optional[date] = None) -> dict[str, Any]:
     general = {"fundamentals": fund, "mood": mood,
                "market_D": party_mkt["p"] / (party_mkt["p"] + party_evt.get("R", {"p": 1 - party_mkt["p"]})["p"]) if party_mkt else None,
                "market_D_raw": party_mkt["raw"] if party_mkt else {}, "market_half_spread": party_mkt["half_spread"] if party_mkt else None,
+               "market_rv": party_mkt.get("rv") if party_mkt else None,
                "h2h": h2h}
 
     comparison = {cid: {"kalshi": v["raw"].get("kalshi"), "polymarket": v["raw"].get("polymarket"), "avg": v["raw_avg"]}

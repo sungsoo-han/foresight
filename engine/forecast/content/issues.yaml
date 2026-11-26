@@ -1,0 +1,308 @@
+# The issue list, defined here and nowhere in code. Nothing in this file names a candidate.
+#
+# For each issue:
+#   minus / plus   the two ends of that issue's own scale (-10 … +10). They label the small marker in the app.
+#   compass        how a pole score moves the compass: econ = pole × econ, social = pole × social (left out = no effect).
+#   headings       Wikipedia (and official-site) section headings that are about this issue. Each entry is a regular
+#                  expression fragment matched at the start of a word, case-insensitive ("tax" matches "Taxes").
+#   broad          headings that may contain the issue among other things: only sentences that also hit `sentences` count.
+#   sentences      stricter words a sentence must contain to count when it sits outside a section about the issue.
+#   subs           sub-scores, shown separately and never blended blindly (War & alliances, Democracy & civil liberties).
+#   bills          how bills map here. Precision first: a bill counts for an issue only when its title is recognised.
+#                    rules         title patterns (matched from the start of a word) that give a direction on the scale;
+#                    policy_areas  CRS policy areas the bill must sit in for a rule to count (a guard against stray matches);
+#                    title         title words that also satisfy that guard;
+#                    member: keyword  the title words alone are enough (the bill counts even when no rule gives a direction);
+#                    skip          title words that rule a bill out for this issue.
+#   text           false = no quotes or text scoring at all; votes and bills only (AI & tech).
+version: 1
+
+# An issue shows for a party only when at least this many tracked candidates in that party have a scored position and
+# their scores are not all the same (difference between highest and lowest of at least `min_spread` points).
+admission: {min_candidates: 3, min_spread: 1.0}
+
+# Which issue claims a bill when several could: issues named by the bill's title come before broad policy areas.
+bill_order: [abortion, guns, israel, tech, war, democracy, immigration, health, crime, climate, trade, tax, labor, social]
+
+# Ceremonial bills never count as evidence of a position.
+bill_skip: "gold medal|commemorat|coin act|post office|memorial|designat|honoring|awareness (month|week|day)|stamp act|naming"
+
+# Old ids used by hand-reviewed profile files.
+legacy_ids: {foreign: war, education: social}
+
+# Related Wikipedia articles, found through Wikipedia's search and kept when the title fits one of these patterns
+# ({name} is the person's article title). Checked in this order; at most `max_related` are read per person.
+max_related: 4
+related_articles:
+  - "Political positions of {name}"
+  - "(First |Second )?(vice )?presidency of {name}"
+  - "Governorship of {name}"
+  - "Mayoralty of {name}"
+  - "Tenure of {name} as .+"
+  - "(US |U\\.S\\. |United States )?Senate career of {name}"
+  - "(Foreign|Economic|Social|Immigration|Environmental|Trade) policy of (the )?(first |second )?{name}( administration)?"
+  - "{name} (\\d{4} )?(vice )?presidential campaign(, \\d{4})?"
+
+# Sections never quoted. Personal life and religion are off limits as a stance (council rule 2).
+# Matched from the start of a heading; a skipped heading also skips everything under it.
+skip_headings: "early life|early years|personal life|personal$|family|religion|religious (views|beliefs|affiliation)|faith|health$|health and|electoral history|references|see also|notes|external links|bibliography|publications|books|articles|works|filmography|awards|honors|honours|further reading|in popular culture|ancestry|legacy|public image|opinion poll|endorsements|committee assignments|caucus|military service"
+# In a person's own biography article a top-level heading like "Education" is about their schooling, not policy.
+skip_in_biography: "education$"
+# Biography sentences are never a stance, wherever they sit.
+skip_sentences: "\\b(was born|born (in|on)|graduated|attended|enrolled|earned (a|an|his|her) |degree|raised in|grew up|married|his wife|her husband|children|baptized|baptised|church|catholic|protestant|evangelical|jewish|muslim|mormon|hindu|atheist)\\b"
+
+issues:
+  - id: tax
+    label: "Taxes, debt & entitlements"
+    minus: "Tax the top, protect benefits"
+    plus: "Cut taxes and spending"
+    compass: {econ: 1.0}
+    yield_to: [trade, health]
+    headings: [tax, fiscal, budget, "federal spending", "government spending", spending, deficit, "national debt", "debt ceiling", "social security", entitlement]
+    broad: [econom, "domestic polic"]
+    sentences: [tax, "federal budget", "balanced budget", deficit, "national debt", "debt ceiling", "debt limit", "social security", entitlement, "government spending", "federal spending"]
+    bills:
+      topic: "taxes, the budget and Social Security"
+      policy_areas: [Taxation, Economics and Public Finance]
+      title: ["social security", "balanced budget", "debt ceiling", "debt limit"]
+      rules:
+        - {pattern: "wealth tax|ultra-?millionaire|billionaire|tax (the )?excessive|corporate (minimum|profits) tax|social security (expansion|fairness|2100)|expand(ing)? social security|protect(ing)? (social security|medicare)", pole: -5}
+        - {pattern: "balanced budget|tax cuts? .*permanent|permanent tax cuts|death tax|estate tax repeal|flat tax|fair ?tax|cut,? cap|spending (cap|limit|reduction)|penny plan|repeal .*(income|estate) tax|full expensing", pole: 5}
+
+  - id: health
+    label: "Health care"
+    minus: "Bigger public role"
+    plus: "Market-based, repeal the ACA"
+    compass: {econ: 1.0}
+    yield_to: [abortion]
+    headings: ["health ?care", "health polic", "health insurance", medicare, medicaid, "affordable care", obamacare, "drug pric", "prescription drug", insulin, "public health"]
+    broad: [health]
+    sentences: ["health ?care", "health insurance", medicare, medicaid, "affordable care act", obamacare, "single-payer", "public option", "prescription drug", "drug prices", insulin]
+    bills:
+      topic: "health care"
+      policy_areas: [Health]
+      rules:
+        - {pattern: "medicare for all|public option|medicare-x|medicaid (expansion|saves)|lower(ing)? (drug|prescription) (costs|prices)|drug price|insulin|affordable care act (enhancement|improvement)|health care affordability|premium tax credit|capping", pole: -5}
+        - {pattern: "repeal .*(affordable care act|obamacare|patient protection)|obamacare repeal|health savings account|association health plans|short-term (limited|health)|block grant.* medicaid|health care (freedom|choice)", pole: 5}
+
+  - id: immigration
+    label: "Immigration"
+    minus: "Legal pathways"
+    plus: "Enforcement first"
+    compass: {social: 1.0}
+    headings: [immigra, border, migrant, deport, asylum, refugee, "sanctuary cit", daca, dreamers]
+    sentences: [immigra, "border wall", "border security", "southern border", deport, asylum, undocumented, "illegal alien", "sanctuary cit", daca, dreamers, "birthright citizenship"]
+    bills:
+      topic: "immigration"
+      policy_areas: [Immigration]
+      rules:
+        - {pattern: "dream act|dream and promise|path(way)? to citizenship|citizenship (act|for)|daca|temporary protected status|refugee protection|farm workforce modernization|dignity|access to (counsel|justice)|new way forward|deportation relief|protect.{0,40}(immigrant|dreamer|families|sensitive locations)|families belong together|reunit|(stop|end|no).{0,30}(deport|separat|detention|ban)|humane|alternatives to detention|detention oversight|immigrants?.? (rights|families)|new deal for new americans|lifting immigrant families|no ban", pole: -5}
+        - {pattern: "secure the border|border (security|wall|safety)|build the wall|sanctuary (city|cities|jurisdiction)|no .{0,40}sanctuary|deport.{0,30}(criminal|illegal|alien|gang)|(criminal|illegal) aliens?|laken riley|birthright citizenship|e-verify|remain in mexico|title 42|visa overstay|asylum (abuse|reform)|kate.s law|stop (illegal|the invasion)|invasion|mandatory (detention|removal)|removal proceedings|empower.{0,30}deport", pole: 5}
+
+  - id: abortion
+    label: "Abortion"
+    minus: "Abortion rights"
+    plus: "Restrictions"
+    compass: {social: 1.0}
+    headings: [abortion, "reproductive", "roe v", "pro-life", "pro-choice", "planned parenthood"]
+    sentences: [abortion, "roe v", "pro-life", "pro-choice", "reproductive rights", "reproductive freedom", "planned parenthood"]
+    bills:
+      topic: "abortion"
+      member: keyword
+      title: [abortion, unborn, "born-alive", "pain-capable", "women's health protection", "reproductive (freedom|rights|health)", "planned parenthood", "roe", "hyde amendment", "heartbeat", "pregnancy center", "life at conception", "mifepristone"]
+      rules:
+        - {pattern: "women's health protection|reproductive (freedom|rights)|right to (abortion|contraception)|abortion (access|justice)|each woman|access to (abortion|reproductive)|stop anti-abortion disinformation|protect(ing)? (access to )?(medication abortion|mifepristone)", pole: -6}
+        - {pattern: "unborn|born-alive|pain-capable|heartbeat|life at conception|no taxpayer funding for abortion|defund planned parenthood|hyde amendment|dismemberment|protect(ing)? life|pro-life|pregnancy center|abortion (ban|on demand)|chemical abortion|prohibit\\w* abortion|abortion (on|in) federal", pole: 6}
+
+  - id: guns
+    label: "Guns"
+    minus: "Gun limits"
+    plus: "Gun rights"
+    compass: {social: -0.5}
+    headings: [gun, firearm, "(?<!twenty-)second amendment", "2nd amendment", "assault weapon"]
+    sentences: [gun, firearm, "(?<!twenty-)second amendment", "assault weapon", "background check", "concealed carry", "national rifle association", "\\bnra\\b"]
+    bills:
+      topic: "guns"
+      member: keyword
+      title: [gun, firearm, "second amendment", "concealed carry", "background check", "assault weapon", ammunition, "ghost gun", "red flag", "extreme risk protection", "large capacity", "bump stock", suppressor, "\\batf\\b"]
+      rules:
+        - {pattern: "assault weapons? ban|background check|ghost gun|red flag|extreme risk protection|large capacity|high capacity|bump stock|gun (violence|safety|trafficking)|safe storage|ethan.s law|raise the age|keep americans safe|age 21|closing the .*loophole", pole: -6}
+        - {pattern: "second amendment|concealed carry|reciprocity|right to (keep and )?bear|protect(ing)? .*gun owners|hearing protection|suppressor|short act|abolish the atf|firearm (industry|owner)|no (gun )?registry|lawful (commerce|interstate)|constitutional carry|gun rights", pole: 6}
+
+  - id: crime
+    label: "Crime & policing"
+    minus: "Reform, less incarceration"
+    plus: "Tougher enforcement"
+    compass: {social: 1.0}
+    yield_to: [guns]
+    headings: [crime, "criminal justice", police, policing, "law enforcement", "drug polic", "war on drugs", marijuana, cannabis, "death penalty", "capital punishment", "public safety", prison, incarceration, clemency]
+    sentences: [crime, "criminal justice", police, policing, "law enforcement", marijuana, cannabis, "death penalty", "capital punishment", "cash bail", incarcerat, "mandatory minimum", "national guard"]
+    bills:
+      topic: "crime and policing"
+      policy_areas: [Crime and Law Enforcement]
+      rules:
+        - {pattern: "justice in policing|police (accountability|reform)|qualified immunity|sentencing reform|first step|second chance|smarter sentencing|expunge|clean slate|marijuana (opportunity|justice|freedom)|cannabis (administration|justice)|decriminaliz|end(ing)? (the )?(death penalty|solitary|cash bail|mass incarceration)|equal act|private prison|no-knock|(end|repeal|reform|reduc).{0,30}mandatory minimum", pole: -5}
+        - {pattern: "back the blue|protect and serve|thin blue line|law enforcement (protection|officers.? safety)|death penalty for|mandatory minimum|fentanyl.*(penalt|felony|halt)|halt (all lethal trafficking of )?fentanyl|stop (crime|the cartels)|cartel|career criminal|defund.* (cities|prosecutors)|bail reform repeal|keep violent", pole: 5}
+
+  - id: climate
+    label: "Climate & energy"
+    minus: "Cut emissions"
+    plus: "Expand oil and gas"
+    compass: {econ: 1.0}
+    headings: [climate, energy, environment, "fossil fuel", "oil and gas", "green new deal", "global warming", pipeline, renewable]
+    sentences: ["climate change", "global warming", "green new deal", "fossil fuel", "oil and gas", "clean energy", "renewable energy", "paris (climate )?agreement", "carbon", "emissions", fracking, "offshore drilling", pipeline]
+    bills:
+      topic: "climate and energy"
+      policy_areas: [Energy, Environmental Protection]
+      rules:
+        - {pattern: "(stop|ban|prohibit|end|no|block|moratorium|protect.{0,40}from).{0,40}(drill|fracking|offshore|coal|oil|gas|pipeline|leas)|arctic refuge|green new deal|climate (action|emergency|crisis|risk|resilience|corps)|clean (energy|electricity|air|economy)|renewable|carbon (pricing|tax|fee|dividend)|zero[- ]emission|methane (emission|waste)|environmental justice|ban .*(fracking|drilling)|offshore drilling (ban|moratorium)|keep it in the ground|polluters? pay|100% clean", pole: -5}
+        - {pattern: "keystone|pipeline (permit|approval)|american energy (independence|dominance)|lower energy costs|drill|lng|liquefied natural gas|leas(e|ing) (sale|now)|unleash|oil and gas (production|leasing)|repeal .*(clean power|methane|electric vehicle|ev mandate)|electric vehicle mandate|gas stove|permitting reform|energy (freedom|security and independence)|stop .*(ev|climate) ", pole: 5}
+
+  - id: trade
+    label: "Trade & tariffs"
+    minus: "Free trade"
+    plus: "Tariffs and protection"
+    compass: {social: 0.15}     # tariffs lean on broad executive power; no economic-axis score (see RUBRIC.md)
+    headings: [trade, tariff, "nafta", "usmca", "trans-pacific", protectionis]
+    sentences: [tariff, "free trade", "trade deal", "trade agreement", "trade war", "trade deficit", nafta, usmca, "trans-pacific partnership", protectionis]
+    bills:
+      topic: "trade and tariffs"
+      policy_areas: [Foreign Trade and International Finance]
+      title: [tariff, "trade agreement", "free trade", "normal trade relations", "buy american", "made in america", reshor, "trade review"]
+      rules:
+        - {pattern: "trade review|congressional (trade )?authority|tariff (review|relief|refund)|repeal .*tariff|no (new )?tariffs|prevent(ing)? tariff|free trade agreement|trade (promotion|partnership|facilitation)|terminat.* (emergency|tariff)|protect(ing)? .* from tariffs", pole: -5}
+        - {pattern: "reciprocal (trade|tariff)|buy american|made in america|american made|reshor|revoke.* (permanent )?normal trade relations|end.* normal trade relations|anti-?dumping|countervailing|level(ing)? the playing field|fair trade|leveling|protect(ing)? american (steel|jobs|manufactur)|tariff (on|act)|section 232|section 301", pole: 5}
+
+  - id: war
+    label: "War & alliances"
+    minus: "Restraint"
+    plus: "Hawk"
+    compass: {social: 0.3}
+    yield_to: [israel]        # an Israel-only sentence in a foreign policy section belongs to Israel & Gaza
+    headings: ["foreign polic", "foreign affairs", "foreign relations", "international relations", "international affairs", "national security", defense, defence, military, "armed forces", nato, alliance, "war\\b", "wars\\b", china, chinese, taiwan, "hong kong", tibet, russia, russo, ukrain, iran, "north korea", korea, venezuela, cuba, syria, iraq, afghanistan, "saudi arabia", yemen, libya, turkey, "middle east", "indo-pacific", asia, europe, "latin america", africa, isolationis, interventionis]
+    sentences: ["foreign policy", nato, ukrain, russia, china, chinese, taiwan, iran, "north korea", "military (aid|action|force|intervention|spending|strike)", "defense (spending|budget)", "war powers", venezuela, cuba, syria, afghanistan, yemen, "saudi arabia"]
+    bills:
+      policy_areas: [International Affairs, Armed Forces and National Security]
+    subs:
+      - id: ukraine
+        member: keyword     # a title naming this topic counts, whatever the bill's policy area
+        label: "Ukraine, Russia & NATO"
+        keywords: [ukrain, russia, russo, putin, kremlin, crimea, nato, "north atlantic", "european allies", baltic]
+        bill_topic: "Ukraine, Russia and NATO"
+        bill_rules:
+          - {pattern: "(prohibit|limit|halt|end|stop|no|pause|restrict|suspend).{0,40}(aid|assistance|funds?|funding|support).{0,30}ukraine|ukraine.{0,40}(inspector general|oversight|audit|accountability|transparency)|(inspector general|oversight|audit|accountability|transparency).{0,40}ukraine|withdraw.{0,30}(nato|north atlantic)|not one more|peace (in|for) ukraine", pole: -6}
+          - {pattern: "ukrain|russia|kremlin|putin|crimea|nato|north atlantic|nord stream|navalny|magnitsky|baltic", pole: 6}
+      - id: china
+        member: keyword     # a title naming this topic counts, whatever the bill's policy area
+        label: "China & Taiwan"
+        keywords: [china, chinese, "people's republic", beijing, taiwan, "hong kong", uyghur, xinjiang, tibet, "indo-pacific", "south china sea", "communist party", "\\bccp\\b", "\\bprc\\b", huawei, tiktok]
+        bill_topic: "China and Taiwan"
+        bill_rules:
+          - {pattern: "repeal.{0,30}(tiktok|ban)|extend.{0,30}tiktok|tiktok.{0,30}(deadline|extension)|(cooperat|dialogue|exchange|engagement).{0,40}(china|chinese)|(china|chinese).{0,40}(cooperation|dialogue|exchange)", pole: -5}
+          - {pattern: "china|chinese|people's republic|beijing|taiwan|hong kong|uyghur|uighur|xinjiang|tibet|indo-pacific|south china sea|communist party|\\bccp\\b|\\bprc\\b|huawei|zte|tiktok|foreign adversar|confucius", pole: 6}
+      - id: mideast
+        member: keyword     # a title naming this topic counts, whatever the bill's policy area
+        label: "Iran & Middle East"
+        keywords: [iran, "middle east", syria, iraq, yemen, "saudi", houthi, hezbollah, afghanistan, taliban, lebanon, libya, qatar, "islamic state", "\\bisis\\b", "\\birgc\\b"]
+        bill_topic: "Iran and the Middle East"
+        bill_rules:
+          - {pattern: "repeal.{0,60}(authorization|aumf)|war powers|unauthorized (war|hostilities)|(prevent|no|stop|prohibit).{0,30}war (with|against|in|on)|remov(e|al of|ing).{0,40}(armed forces|troops)|withdraw.{0,40}(troops|forces)|block.{0,30}(arms|sale)|arms sales? (oversight|accountability)|yemen war", pole: -6}
+          - {pattern: "sanction|irgc|hezbollah|houthi|terror|nuclear|missile|maximum pressure|accountab|counter|deterr|assad|taliban|islamic state|isis\\b|no (funds|taxpayer|sanctions relief|ransom)|block.{0,20}(funds|assets)|stop.{0,20}(funding|financing)", pole: 6}
+      - id: force
+        label: "Military force & budget"
+        keywords: ["war powers", "use of military force", aumf, "defense (spending|budget)", "military (spending|budget|force|action|intervention|strike)", pentagon, troops, "armed forces", venezuela, cuba, "north korea", isolationis, interventionis, "regime change", hawk, "peace through strength"]
+        bill_topic: "military force and the defense budget"
+        bill_rules:
+          - {pattern: "repeal.{0,60}(authorization|aumf)|war powers|aumf (repeal|sunset)|sunset.{0,40}(authorization|aumf)|unauthorized (war|hostilities|military)|(prevent|no|stop|prohibit).{0,30}(unconstitutional |unauthorized )?war|(cut|reduc|audit).{0,30}(pentagon|defense (budget|spending)|military spending)|people over pentagon|national security powers|end.{0,20}(endless|forever) wars?", pole: -6}
+          - {pattern: "peace through strength|(increase|boost|rebuild|restor).{0,30}(defense|military|navy|fleet|readiness)|shipbuilding|missile defense|golden dome|nuclear (modernization|deterren)|(sanction|stop|counter|accountab|freedom|democracy|liberty|terror|regime).{0,60}(north korea|venezuela|maduro|cuba|castro|nicaragua)|(north korea|venezuela|maduro|cuba|castro|nicaragua).{0,60}(sanction|accountab|freedom|democracy|liberty|terror|regime)", pole: 6}
+
+  - id: israel
+    label: "Israel & Gaza"
+    inline: "Israel & Gaza"       # how the label reads mid-sentence (default: first letter lower-cased)
+    minus: "Condition or limit aid"
+    plus: "Back Israel"
+    headings: [israel, gaza, hamas, "(?<!east )palestin", "west bank", zionis, "\\bbds\\b", jerusalem]
+    sentences: [israel, gaza, hamas, "(?<!east )palestin", "west bank", netanyahu, zionis, "\\bbds\\b", "two-state"]
+    bills:
+      topic: "Israel and Gaza"
+      member: keyword
+      title: [israel, gaza, hamas, "(?<!east )palestin", "west bank", "iron dome", unrwa, "\\bbds\\b", "boycott, divestment", jerusalem, "abraham accords", "october 7"]
+      rules:
+        - {pattern: "(block|prohibit|condition|restrict|limit|suspend|halt|stop).{0,50}(arms|weapons|bombs|military (aid|assistance)|sale|transfer|funds).{0,40}israel|disapprov.{0,90}(sale|export|transfer|license).{0,70}israel|ceasefire|palestinian (children|rights|statehood)|recogni[sz].{0,20}palestin|humanitarian (aid|assistance|access).{0,30}gaza|gaza.{0,30}humanitarian|restor.{0,20}unrwa|unrwa.{0,40}restor|two-state|settler|west bank violence|human rights.{0,40}israel|block the bombs|end.{0,20}(occupation|blockade)", pole: -6}
+        # Backing Israel has to be said in the title; a bill that only names Israel or Gaza counts without a direction.
+        - {pattern: "iron dome|anti-?bds|boycott|united states-israel|u\\.s\\.-israel|israel.{0,30}(security|defense|relations|partnership|cooperation|supplemental)|abraham accords|stand(ing)? with israel|hamas.{0,60}(sanction|terror|accountab|financ|prevention)|unrwa.{0,40}(defund|accountab|prohibit|terminat)|jerusalem embassy|october 7|hostage", pole: 6}
+
+  - id: labor
+    label: "Labor & corporate power"
+    minus: "Unions and antitrust"
+    plus: "Business-friendly"
+    compass: {econ: 1.0}
+    headings: [labor, labour, union, worker, "minimum wage", wage, antitrust, monopol, "corporate power", "big business", "wall street", "right-to-work", "workers' rights", regulation]
+    sentences: ["labor union", "trade union", unioniz, "collective bargaining", "right-to-work", "minimum wage", "living wage", antitrust, monopol, "pro act", "paid (family|sick|parental) leave", "stock buyback", "wall street", "workers' rights", "(labor|workers'?|union|teachers'?|writers'?|general) strike", "on strike", "picket"]
+    bills:
+      topic: "labor and corporate power"
+      policy_areas: [Labor and Employment]
+      title: [antitrust, monopol, merger, "price gouging", "stock buyback", "wall street", "noncompete", "right to organize", "minimum wage", "raise the wage", "collective bargaining", "right[- ]to[- ]work"]
+      rules:
+        - {pattern: "right to organize|pro act|raise the wage|minimum wage (increase|fairness)|living wage|paid (family|sick|leave)|collective bargaining|workers.? (rights|freedom|bill of rights)|warehouse worker|striking workers|no tax breaks for union busting|antitrust|monopol|price gouging|stock buyback|break up|merger (filing|review|moratorium)|competition and antitrust|noncompete|workforce mobility|accountable capitalism|ending corporate greed|overtime|misclassif|thirty-two hour|faster labor contracts", pole: -5}
+        - {pattern: "right[- ]to[- ]work|employee rights act|save local business|joint employer|independent contractor|modern worker|regulat(ory|ion) (relief|reform|accountability|reduction)|reins act|red tape|small business (regulatory|relief)|union (transparency|accountability)|paycheck protection for workers|worker.? (choice|freedom) act|unfunded mandates", pole: 5}
+
+  - id: social
+    label: "Religion, gender & schools"
+    tooltip: "Policy positions, not personal faith."
+    minus: "LGBTQ rights, public schools"
+    plus: "Traditional values, school choice"
+    compass: {social: 0.8}
+    headings: [lgbt, "same-sex", "gay rights", transgender, gender, "religious (freedom|liberty)", "separation of church", "social issues", "social polic", "culture war", "woke", "critical race", "diversity", "\\bdei\\b", "school", education, universit, "higher education", curriculum, "parental rights", marriage]
+    sentences: [lgbt, "same-sex marriage", "gay marriage", transgender, "gender identity", "gender-affirming", "religious (freedom|liberty)", "school choice", voucher, "charter school", "public school", "school prayer", "critical race theory", "diversity, equity", "\\bdei\\b", "parental rights", "department of education", "title ix", "drag", "conversion therapy"]
+    bills:
+      topic: "religion, gender and schools"
+      skip: "international|global|abroad|foreign|worldwide"
+      policy_areas: [Education]
+      title: ["religious (freedom|liberty)", transgender, "gender", "women's sports", "women and girls in sports", lgbt, "equality act", marriage, "school choice", "parents", "curriculum", "critical race", "\\bdei\\b", "diversity, equity", "title ix", "conscience", "drag", "school prayer"]
+      rules:
+        - {pattern: "equality act|respect for marriage|lgbtq?|transgender (bill of rights|rights)|gender[- ]affirming care (access|protection)|do no harm act|student (loan|debt) (relief|cancel|forgiv)|college for all|debt[- ]free college|free (community )?college|public school|teacher (pay|salary)|pell grant|universal (pre-?k|school meals)|keep our pact|safe schools improvement|title ix take responsibility|books? ban", pole: -5}
+        - {pattern: "school choice|educational choice|education freedom|voucher|charter school|parents.? bill of rights|parental rights|women and girls in sports|women.s sports|gender (transition|ideology)|chemical castration|critical race|\\bdei\\b|dismantle dei|woke|religious (freedom|liberty|exemption)|conscience protection|first amendment defense|defense of marriage|school prayer|abolish.{0,20}department of education|terminate the department of education|drag|biological", pole: 5}
+
+  - id: democracy
+    label: "Democracy & civil liberties"
+    minus: "Open access, limits on surveillance"
+    plus: "Stricter rules, security powers"
+    compass: {social: 0.7}
+    headings: [democracy, "election (law|reform|integrity|security|administration|denial)", "elections$", voting, "voter", "campaign finance", ethics, judiciary, "supreme court", "january 6", "2020 presidential election", "stock trading", surveillance, "civil libert", "civil rights", privacy, "patriot act", "\\bfisa\\b", "free speech", "freedom of speech", "first amendment", filibuster, "electoral college", "executive power", impeach, gerrymander, redistrict]
+    sentences: ["voting rights", "voter id", "voter fraud", "election integrity", "campaign finance", "citizens united", gerrymander, "2020 election", "january 6", "electoral college", "supreme court", "stock trading", surveillance, "patriot act", "\\bfisa\\b", "civil liberties", filibuster, "election was stolen", "certif"]
+    bills:
+      policy_areas: ["Government Operations and Politics", "Civil Rights and Liberties, Minority Issues", "Congress", "Law"]
+    subs:
+      - id: elections
+        label: "Elections & voting"
+        keywords: [election, voting, voter, ballot, "campaign finance", "citizens united", gerrymander, redistrict, "electoral", "january 6", certif, "stock trading", ethics, "supreme court", filibuster, impeach]
+        bill_topic: "elections and voting"
+        bill_rules:
+          - {pattern: "save act|safeguard american voter|proof of citizenship|voter id|election (integrity|security and integrity)|citizen ballot|noncitizen|non-citizen|only citizens|foreign citizens from voting|preventing foreign|clean (voter|elections) rolls|voter roll|ballot harvest|same day|end (zuckerbucks|mail-in)|american confidence in elections|one citizen one vote|equal representation act", pole: 5}
+          - {pattern: "voting rights|freedom to vote|for the people|john (r\\. )?lewis|vote by mail|voter (registration|access|empowerment)|automatic voter|native american voting|disclose act|citizens united|we the people|democracy for all|gerrymander|redistricting (reform|transparency)|stock (trading|act)|ban congressional stock|ethics|supreme court (ethics|term limits|tenure)|judicial ethics|presidential (accountability|ethics)|protecting our democracy|electoral count reform|abolish.{0,20}electoral college|dc statehood|washington, d\\.c\\. admission", pole: -5}
+      - id: liberties
+        any_area: true      # a recognised title counts whatever the bill's policy area
+        label: "Surveillance & civil liberties"
+        keywords: [surveillance, "\\bfisa\\b", "patriot act", "civil libert", privacy, warrant, "free speech", "freedom of speech", "first amendment", "fourth amendment", "facial recognition", "civil asset", "habeas"]
+        bill_topic: "surveillance and civil liberties"
+        bill_rules:
+          - {pattern: "fourth amendment|not for sale|warrant (requirement|for)|government surveillance (reform|transparency)|surveillance (reform|accountability)|fisa (reform|accountability)|usa rights|repeal.{0,20}patriot act|facial recognition (and biometric)? ?(technology )?(moratorium|ban)|civil asset forfeiture|fair act|protect(ing)? (americans|our) (from|privacy)|safeguarding americans.? private|press act|free speech protection|habeas", pole: -5}
+          - {pattern: "reauthoriz.{0,40}(fisa|foreign intelligence|section 702|patriot)|reforming intelligence and securing america|lawful access|earn it|domestic terrorism (prevention|penalt)|antifa|riot|unmask|material support|flag (burning|desecration)|insurrection act", pole: 5}
+
+  - id: tech
+    label: "AI & tech"
+    inline: "AI & tech"
+    minus: "Regulate"
+    plus: "Light touch"
+    compass: {econ: 0.6}
+    text: false          # votes and bills only: no quotes, no text scoring
+    headings: []
+    sentences: []
+    bills:
+      topic: "AI and tech"
+      policy_areas: ["Science, Technology, Communications", "Commerce"]
+      title: ["artificial intelligence", "\\bai\\b", algorithm, "data privacy", "online privacy", "consumer privacy", "social media", "big tech", "online platform", "app store", "section 230", "internet", "kids online", "children.s online", chatbot, deepfake, "digital", "broadband", "net neutrality", "data broker", "cyber", "semiconductor", "quantum"]
+      rules:
+        - {pattern: "kids online safety|children and teens. online privacy|children.s online|protect(ing)? (kids|children|minors|teens) (online|on social media|from)|app store accountability|open app markets|american innovation and choice online|section 230 (repeal|sunset|reform)|sunset.{0,20}section 230|repeal.{0,20}section 230|algorithmic (accountability|justice|transparency)|ai (accountability|whistleblower|labeling|disclosure|risk|safety|liability|lead)|artificial intelligence (risk|safety|accountability|liability|civil rights|research, innovation, and accountability)|no fakes|deepfake|data (privacy|broker|protection)|privacy (rights|act)|digital (platform commission|consumer protection)|net neutrality|chatbot|guard act|social media (addiction|child protection)|platform accountability|break up big tech|do not track|facial recognition|banning surveillance advertising|take it down", pole: -5}
+        - {pattern: "moratorium on state|preempt.{0,40}(state|artificial intelligence)|regulatory sandbox|sandbox act|american artificial intelligence leadership|ai (leadership|innovation|dominance)|artificial intelligence (leadership|innovation)|light[- ]touch|unleash.{0,30}\\b(ai|artificial intelligence|innovation)\\b|permissionless|internet freedom|restoring internet freedom|free speech (online|protection)|censorship|stop (the )?censorship|deregulat|spectrum (pipeline|auction)|crypto|digital asset|blockchain|genius act|clarity act|stablecoin", pole: 5}

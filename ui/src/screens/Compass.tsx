@@ -9,7 +9,7 @@ import { QuadrantChart } from "../components/QuadrantChart";
 import { Dialog } from "../components/Dialog";
 import { Markdown } from "../components/Markdown";
 
-const signed = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`);
+const signed = (v: number | null | undefined) => (v == null ? "n/a" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`);
 
 export function CompassScreen({ pick, onPick, onOpen, version }: { pick: string | null; onPick: (id: string) => void; onOpen: (id: string) => void; version?: string }) {
   const { data, error, reload } = useApi<CompassResponse>("compass", () => api.compass(), { version });
@@ -31,14 +31,14 @@ export function CompassScreen({ pick, onPick, onOpen, version }: { pick: string 
   return (
     <div className="page">
       <div className="kicker">Compass</div>
-      <h1 className="headline page-headline" style={{ fontSize: 40 }}>Where each candidate sits. <span className="tail">An estimate from their stated positions and votes.</span></h1>
+      <h1 className="headline page-headline" style={{ fontSize: 40 }}>Where each candidate sits, <span className="tail">estimated from their public positions and votes.</span></h1>
       <dl className="compass-intro">
-        <dt>Left ↔ Right</dt><dd>Economics. Left wants a bigger government role (higher taxes on the rich, public programs);
-          right wants markets and lower taxes.</dd>
-        <dt>Up ↕ Down</dt><dd>Personal freedom. Up (authoritarian) favors state power and order; down (libertarian) favors
-          individual liberty and limits on government.</dd>
-        <dt>For reference</dt><dd>Each quadrant names well-known historical figures who are usually placed there, to give a
-          feel for the extremes. Today's candidates sit much nearer the middle.</dd>
+        <dt>Left ↔ Right</dt><dd>Economic policy. Left favors a larger role for government (higher taxes on top earners, broader public programs);
+          right favors freer markets and lower taxes.</dd>
+        <dt>Up ↕ Down</dt><dd>Personal freedom. Up (authoritarian) favors stronger government authority and order; down (libertarian) favors
+          individual liberty and limits on state power.</dd>
+        <dt>For reference</dt><dd>Each corner names well-known historical figures to show the outer edges of the map. Modern American
+          candidates sit much closer to the center.</dd>
       </dl>
     <div className="compass">
       <div className="compass-chart">
@@ -57,8 +57,8 @@ export function CompassScreen({ pick, onPick, onOpen, version }: { pick: string 
           </Skeleton>
         )}
         {data && pts.length === 0 && (
-          <p className="muted">{data.building ? "Placing candidates: their positions are being read from Wikipedia now. Dots appear here as each one is done."
-            : "No one in this view has enough scored positions to place yet."}</p>
+          <p className="muted">{data.building ? "Reading candidate positions from Wikipedia. Dots will appear here as each profile finishes."
+            : "No candidates in this view have enough scored positions to place yet."}</p>
         )}
         {data && pts.length > 0 && !!data.building && <p className="muted small sans">Still placing {data.building} more…</p>}
         {sel && (
@@ -72,12 +72,12 @@ export function CompassScreen({ pick, onPick, onOpen, version }: { pick: string 
             </div>
             <p className="compass-why">{sel.why}</p>
             <p className="muted small sans">Based on {sel.n_scored} scored issue{sel.n_scored === 1 ? "" : "s"}
-              {sel.voteview_dim1 != null && <>, blended with their congressional voting record (DW-NOMINATE {sel.voteview_dim1.toFixed(2)})</>}.</p>
+              {sel.voteview_dim1 != null && <>, blended with their congressional voting record (Voteview score {sel.voteview_dim1.toFixed(2)}, from −1 liberal to +1 conservative)</>}.</p>
             <button className="btn" onClick={() => onOpen(sel.id)}>Open {sel.name.split(" ").slice(-1)[0]}'s profile</button>
           </div>
         )}
-        <p className="footnote compass-foot">Each dot is the average of a candidate's issue scores on a published rubric, cross-checked against
-          voting records where they exist. The soft ring shows uncertainty: bigger means a thinner record. Positions are estimates.{" "}
+        <p className="footnote compass-foot">Each dot averages a candidate's issue scores using our published scoring guide, checked against
+          congressional voting records where available. The soft ring shows uncertainty: a wider ring means fewer scored positions. All placements are estimates.{" "}
           <button className="linkbtn" onClick={() => setRubric(true)} disabled={!data}>How dots are placed</button></p>
       </aside>
       </div>

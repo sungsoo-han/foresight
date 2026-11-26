@@ -94,6 +94,12 @@ def shrink_for(cfg: dict, on: date) -> float:
 
 def sigma_for(cfg: dict, on: date) -> float:
     sim = cfg["simulation"]
+    curve = cfg.get("sigma_curve")
+    if curve:
+        # Fitted on 538's poll averages (docs/BACKTEST.md, calibration gate): the variance of the final margin
+        # around today's reading grows linearly with the days left. Held flat beyond the days the archive covers.
+        days = min(max(0, (_d(sim["election_day"]) - on).days), int(curve.get("max_days", 250)))
+        return float(np.sqrt(curve["at_election_day"] ** 2 + curve["per_day"] * days))
     start, end = _d(sim["sigma_start_date"]), _d(sim["election_day"])
     if on >= end:
         return float(sim["sigma_election_day"])

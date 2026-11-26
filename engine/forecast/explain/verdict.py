@@ -1,6 +1,6 @@
 """The one-line verdict on a profile, built from the candidate's own numbers by fixed rules (no AI):
 
-1. where they stand — front-runner / leads their party / contender / within reach / long shot — with their chance,
+1. where they stand (front-runner, party leader, contender, within reach, or long shot), with their chance,
    their place in their party, and who they trail or lead;
 2. a qualifier when one applies (sitting VP, little-known front-runner, new name from the markets);
 3. at most one "what's happening": a real move over the last month, a news-coverage surge, or markets and polls
@@ -40,10 +40,15 @@ def _history(cid: str, today: Optional[str]) -> Optional[tuple[float, float, str
     return first["p_pres_median"], last["p_pres_median"], first["date"]
 
 
-def _buzz(cid: str, field: list[str]) -> tuple[bool, Optional[float]]:
-    """(leads the field in news coverage this week, this week ÷ last week)."""
-    rows = store.q("SELECT candidate_id, date, value FROM gdelt_buzz WHERE date >= ?",
-                   ((date.today() - timedelta(days=14)).isoformat(),))
+def _buzz(cid: str, field: list[str]) -> tuple[bool, Optional[float], str]:
+    """(leads the field in attention this week, this week ÷ last week, source). Wikipedia pageviews when we have
+    them for this candidate, else GDELT news volume."""
+    since = (date.today() - timedelta(days=14)).isoformat()
+    src = "pageviews"
+    rows = store.q("SELECT candidate_id, date, views AS value FROM pageviews WHERE date >= ?", (since,))
+    if not any(r["candidate_id"] == cid for r in rows):
+        src = "gdelt"
+        rows = store.q("SELECT candidate_id, date, value FROM gdelt_buzz WHERE date >= ?", (since,))
     cut = (date.today() - timedelta(days=7)).isoformat()
     week: dict[str, list[float]] = {}
     prev: dict[str, list[float]] = {}
@@ -54,11 +59,11 @@ def _buzz(cid: str, field: list[str]) -> tuple[bool, Optional[float]]:
     mean = lambda v: sum(v) / len(v) if v else None   # noqa: E731
     mine = mean(week.get(cid, []))
     if mine is None:
-        return False, None
+        return False, None, src
     others = [mean(week[c]) for c in field if c != cid and week.get(c)]
     leads = bool(others) and len(others) >= 3 and mine > max(others)
     before = mean(prev.get(cid, []))
-    return leads, (mine / before if before else None)
+    return leads, (mine / before if before else None), src
 
 
 def _month(iso: str) -> str:
@@ -123,11 +128,12 @@ def verdict(cid: str, inputs: dict, details: dict, ref_date: Optional[str] = Non
         elif a - b >= 0.005 and b <= a / 1.4:
             happening = fill(T["falling"], a=_pct(a), b=_pct(b), since=_month(since))
     if not happening:
-        leads, ratio = _buzz(cid, list(allc))
+        leads, ratio, src = _buzz(cid, list(allc))
+        sfx = "_pv" if src == "pageviews" and "buzz_surge_pv" in T else ""
         if ratio is not None and ratio >= 2:
-            happening = fill(T["buzz_surge"], x=f"{ratio:.0f}" if ratio >= 3 else f"{ratio:.1f}")
+            happening = fill(T["buzz_surge" + sfx], x=f"{ratio:.0f}" if ratio >= 3 else f"{ratio:.1f}")
         elif leads and p >= 0.02:
-            happening = T["buzz_leader"]
+            happening = T["buzz_leader" + sfx]
     if not happening:
         m, pr = det.get("market_rank_in_party"), det.get("poll_rank_in_party")
         if m and pr and pr - m >= 3:

@@ -18,8 +18,8 @@ export function PartyBar({ party }: { party: PartyOdds }) {
         <span className="partybar-r" />
       </div>
       <div className="muted sans small partybar-caption">
-        Which party wins · model range {pctNum(party.D.lo)}–{pct(party.D.hi)} for Democrats
-        {mk != null && <>, markets {pct(mk)}</>}
+        Which party wins · likely range {pctNum(party.D.lo)}–{pct(party.D.hi)} for Democrats
+        {mk != null && <>, betting markets {pct(mk)}</>}
       </div>
     </div>
   );

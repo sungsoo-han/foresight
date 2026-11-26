@@ -32,13 +32,13 @@ export function Sidebar({ view, onView, sources, notices, onManual, onNotices, o
       </div>
       <div className="sources">
         <div className="label">Data sources</div>
-        {ready && sources.length === 0 && <div className="muted sans small">No refresh yet</div>}
+        {ready && sources.length === 0 && <div className="muted sans small">Not refreshed yet</div>}
         {sources.map((s) => <SourceDot key={s.id} s={s} job={refreshing ? job?.sources[s.id] : undefined} />)}
         <div className="sources-actions">
           {!READ_ONLY && failed.length > 0 && (
             <button className="linkbtn sans small" disabled={refreshing} onClick={() => onRetry(failed.map((s) => s.id))}
               title={failed.map((s) => `${s.label}: ${s.last_error}`).join("\n")}>
-              Retry {failed.length === 1 ? "the 1 source" : `the ${failed.length} sources`} that didn't finish
+              Retry {failed.length === 1 ? "1 unfinished source" : `${failed.length} unfinished sources`}
             </button>
           )}
           {!READ_ONLY && <button className="linkbtn sans small" onClick={onManual}>Manual data</button>}

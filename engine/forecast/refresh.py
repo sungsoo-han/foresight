@@ -19,11 +19,15 @@ from .clean import validate as V
 from .config_loader import settings, sources_cfg
 from .db import content, store
 from .scrapers import (ddhq, fec, fred, gdelt, kalshi, polymarket, status, voteview, wiki_bios, wiki_polls)
+from .scrapers import market_micro, pageviews
+from .scrapers import bills
 from .scrapers.base import LayoutChanged, redact, save_failed
 from .scrapers.records import ScrapeResult
 
 MODEL_SOURCES = ["kalshi", "polymarket", "wiki_polls", "approval", "fred", "fec", "status"]
-DISPLAY_SOURCES = ["wiki_bios", "voteview", "gdelt"]
+# market_depth and pageviews feed the model (time-weighted prices, ranges, name recognition) but change slowly, so
+# the forecast never waits for them: each model run reads their latest stored values.
+DISPLAY_SOURCES = ["wiki_bios", "voteview", "gdelt", "market_depth", "pageviews", "bills"]
 ALL_SOURCES = MODEL_SOURCES + DISPLAY_SOURCES + ["ddhq"]
 
 
@@ -77,6 +81,13 @@ def source_enabled(sid: str) -> bool:
 def is_due(sid: str, force: bool, now: Optional[datetime] = None) -> bool:
     if not source_enabled(sid):
         return False
+    if sid == "bills":
+        # Bills are looked up by the member numbers Voteview supplies. Until those exist there is nothing to read,
+        # even on a forced refresh (where both would otherwise start side by side).
+        from . import evidence
+        evidence.ensure_schema()
+        if not store.q1("SELECT 1 FROM voteview_icpsr LIMIT 1"):
+            return False
     if force:
         return True
     scfg = settings()["sources"].get(sid, {})
@@ -90,6 +101,10 @@ def is_due(sid: str, force: bool, now: Optional[datetime] = None) -> bool:
     # Voteview rows saved before chamber percentiles existed: fetch once more to fill them in.
     if sid == "voteview" and store.q1("SELECT 1 FROM voteview WHERE chamber_pct IS NULL LIMIT 1"):
         return True
+    if sid in ("voteview", "bills") and _evidence_backfill_due(sid, now):
+        return True
+    if sid == "bills" and not store.q1("SELECT 1 FROM member_bills_state LIMIT 1"):
+        return False              # nothing to read until Voteview has supplied the member list (checked hourly above)
     st = store.get_state(sid)
     last = store.parse_iso(st.get("last_success"))
     now = now or datetime.now(timezone.utc)
@@ -283,12 +298,128 @@ def store_bios(sid: str, res: ScrapeResult) -> tuple[int, list[str]]:
     return len(res.records), []
 
 
-def store_voteview(sid: str, res: ScrapeResult) -> tuple[int, list[str]]:
+def _evidence_backfill_due(sid: str, now: Optional[datetime] = None) -> bool:
+    """Issue evidence that has never been filled in: member numbers and anchor votes (voteview), or bills once the
+    member numbers exist. Tried at most once an hour until it succeeds."""
+    from . import evidence
+    evidence.ensure_schema()
+    if not store.q1("SELECT 1 FROM voteview LIMIT 1"):
+        return False
+    if sid == "voteview":
+        missing = not store.q1("SELECT 1 FROM voteview_icpsr LIMIT 1") or not store.q1("SELECT 1 FROM anchor_votes_state LIMIT 1")
+    else:
+        missing = bool(store.q1("SELECT 1 FROM voteview_icpsr LIMIT 1")) and not store.q1("SELECT 1 FROM member_bills_state LIMIT 1")
+    st = store.get_state(sid)
+    tried = store.parse_iso(st.get("last_attempt"))
+    now = now or datetime.now(timezone.utc)
+    # A rate limit (HTTP 429) gets the same back-off as every other source, not the hourly retry.
+    wait_h = float(settings()["http"].get("rate_limit_backoff_hours", 6)) if "HTTP 429" in (st.get("last_error") or "") else 1.0
+    return missing and (tried is None or (now - tried) >= timedelta(hours=wait_h))
+
+
+def current_congress(now: Optional[datetime] = None) -> int:
+    now = now or datetime.now(timezone.utc)
+    return (now.year - 1789) // 2 + 1 - (1 if now.year % 2 == 1 and (now.month, now.day) < (1, 3) else 0)
+
+
+def _tracked_members() -> list[dict]:
+    """Tracked members of Congress with their Voteview number, per Congress and chamber."""
+    return [dict(r) for r in store.q("SELECT bioguide_id, congress, chamber, icpsr FROM voteview_icpsr")]
+
+
+def refresh_anchor_votes() -> list[str]:
+    """Read the Voteview vote files that are needed (see scrapers/voteview.py) and save how tracked members voted on
+    the anchor roll calls. Returns notes about anything that did not check out; failed files keep their last rows."""
+    state = {(r["congress"], r["chamber"]): r["roster_key"] for r in store.q("SELECT congress, chamber, roster_key FROM anchor_votes_state")}
+    got = voteview.scrape_anchor_votes(_tracked_members(), state, current_congress())
     t = store.now_iso()
     with store.tx() as con:
+        for d in got.done:        # replace that file's rows in one go, so a dropped anchor leaves nothing behind
+            con.execute("DELETE FROM anchor_votes_cast WHERE congress=? AND chamber=?", (d["congress"], d["chamber"]))
+            con.execute("INSERT OR REPLACE INTO anchor_votes_state(congress, chamber, roster_key, fetched_at) VALUES (?,?,?,?)",
+                        (d["congress"], d["chamber"], d["roster_key"], t))
+        con.executemany("INSERT OR REPLACE INTO anchor_votes_cast(bioguide_id, congress, chamber, rollnumber, vote_cast, vote_date, fetched_at)"
+                        " VALUES (?,?,?,?,?,?,?)",
+                        [(c["bioguide_id"], c["congress"], c["chamber"], c["rollnumber"], c["cast"], c["vote_date"], t) for c in got.cast])
+    return [f"Anchor votes: {p}" for p in got.problems]
+
+
+def scrape_bills() -> ScrapeResult:
+    from . import evidence
+    evidence.ensure_schema()
+    state = {(r["congress"], r["bill_type"]): dict(r) for r in store.q("SELECT congress, bill_type, roster_key, last_modified FROM member_bills_state")}
+    members = _tracked_members()
+    got = bills.fetch_member_bills(members, state, current_congress())
+    if got.problems and not got.files and not got.unchanged:
+        raise RuntimeError("Bill data could not be loaded (" + "; ".join(got.problems)[:200] + "). Showing the last saved bills.")
+    res = ScrapeResult(bills.SOURCE_ID, records=got.files, bytes=got.bytes, warnings=[f"Not loaded: {p}" for p in got.problems])
+    res.unchanged = not got.files and not got.problems
+    return res
+
+
+def store_bills(sid: str, res: ScrapeResult) -> tuple[int, list[str]]:
+    t = store.now_iso()
+    n = 0
+    with store.tx() as con:
+        for f in res.records:     # one zip = one Congress and bill type: swap its rows in a single transaction
+            con.execute("DELETE FROM member_bills WHERE congress=? AND bill_type=?", (f["congress"], f["bill_type"].upper()))
+            con.executemany("INSERT OR REPLACE INTO member_bills(bioguide_id, role, congress, bill_type, number, title, policy_area,"
+                            " introduced, latest_action, became_law, fetched_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                            [(r["bioguide_id"], r["role"], r["congress"], r["bill_type"], r["number"], r["title"], r["policy_area"],
+                              r["introduced"], r["latest_action"], r["became_law"], t) for r in f["rows"]])
+            con.execute("INSERT OR REPLACE INTO member_bills_state(congress, bill_type, roster_key, last_modified, bills, fetched_at)"
+                        " VALUES (?,?,?,?,?,?)", (f["congress"], f["bill_type"], f["roster_key"], f["last_modified"], f["bills"], t))
+            n += len(f["rows"])
+    return n, []
+
+
+def store_voteview(sid: str, res: ScrapeResult) -> tuple[int, list[str]]:
+    from . import evidence
+    evidence.ensure_schema()
+    t = store.now_iso()
+    with store.tx() as con:
+        con.executemany("INSERT OR REPLACE INTO voteview_icpsr(bioguide_id, congress, chamber, icpsr) VALUES (?,?,?,?)",
+                        [(r.bioguide_id, r.congress, r.chamber, r.icpsr) for r in res.records if r.icpsr is not None])
         con.executemany("INSERT OR REPLACE INTO voteview(bioguide_id, congress, chamber, nominate_dim1, nominate_dim2, fetched_at,"
                         " chamber_pct) VALUES (?,?,?,?,?,?,?)",
                         [(r.bioguide_id, r.congress, r.chamber, r.nominate_dim1, r.nominate_dim2, t, r.chamber_pct) for r in res.records])
+    try:                          # anchor roll calls for the issue evidence; a failure here never fails the scores above
+        notes = refresh_anchor_votes()
+    except Exception as e:
+        log.warning("anchor votes failed: %s", e)
+        notes = ["Anchor votes could not be updated; showing the last saved votes."]
+    return len(res.records), notes
+
+
+def store_market_micro(sid: str, res: ScrapeResult, reg: Registry, job_id: str) -> tuple[int, list[str]]:
+    """Order-book spread/depth and the 24-hour time-weighted price per contract (Workstream B1)."""
+    t = store.now_iso()
+    rows = []
+    for r in res.records:
+        party = cid = None
+        if r.market == "party":
+            party = V.party_from_label(r.raw_name)
+            if party is None:
+                continue
+        else:
+            cid = V.resolve_market_name(reg, r.venue, r.raw_name)
+        spread = (r.ask - r.bid) if r.bid is not None and r.ask is not None and r.ask >= r.bid else None
+        micro = None
+        if spread is not None and r.bid_size and r.ask_size:
+            micro = (r.bid * r.ask_size + r.ask * r.bid_size) / (r.bid_size + r.ask_size)
+        rows.append(dict(fetched_at=t, venue=r.venue, market=r.market, candidate_id=cid, party=party, raw_name=r.raw_name,
+                         contract=r.contract, bid=r.bid, ask=r.ask, spread=spread, bid_depth=r.bid_depth,
+                         ask_depth=r.ask_depth, microprice=micro, twap_24h=r.twap_24h, rv_daily=r.rv_daily,
+                         n_points=r.n_points, last_point_at=r.last_point_at, job_id=job_id))
+    store.insert_many("market_micro", rows)
+    return len(rows), res.warnings
+
+
+def store_pageviews(sid: str, res: ScrapeResult) -> tuple[int, list[str]]:
+    t = store.now_iso()
+    with store.tx() as con:
+        con.executemany("INSERT OR REPLACE INTO pageviews(candidate_id, date, views, title, fetched_at) VALUES (?,?,?,?,?)",
+                        [(r.candidate_id, r.date, r.views, r.title, t) for r in res.records])
     return len(res.records), []
 
 
@@ -394,6 +525,13 @@ def run_source(sid: str, reg: Registry, force: bool, job_id: str) -> tuple[str, 
             ids.sort(key=lambda i: age.get(i) or "")
             n = int(settings()["sources"]["gdelt"].get("per_refresh", 3))
             res = gdelt.scrape([reg.get(i) for i in ids[:n]])
+        elif sid == "market_depth":
+            res = market_micro.scrape()
+        elif sid == "pageviews":
+            seen = {r["candidate_id"]: r["t"] for r in store.q("SELECT candidate_id, MAX(fetched_at) AS t FROM pageviews GROUP BY candidate_id")}
+            res = pageviews.scrape(sorted((c for c in reg if c.active), key=lambda c: seen.get(c.id) or ""))
+        elif sid == "bills":
+            res = scrape_bills()
         elif sid == "ddhq":
             res = ddhq.scrape()
         else:
@@ -411,7 +549,7 @@ def run_source(sid: str, reg: Registry, force: bool, job_id: str) -> tuple[str, 
             for title, info in res.meta.get("pages", {}).items():
                 if V.layout_guard(info["records"], info.get("previous")):
                     raise LayoutChanged(f"{title}: {info['records']} rows (was {info.get('previous')})")
-        elif sid not in ("status", "fec", "gdelt") and V.layout_guard(len(res.records), st.get("last_records")):
+        elif sid not in ("status", "fec", "gdelt", "market_depth", "pageviews", "bills") and V.layout_guard(len(res.records), st.get("last_records")):
             raise LayoutChanged(f"{len(res.records)} records (was {st.get('last_records')})")
 
         if sid in ("kalshi", "polymarket"):
@@ -432,9 +570,15 @@ def run_source(sid: str, reg: Registry, force: bool, job_id: str) -> tuple[str, 
             n, flags = store_voteview(sid, res)
         elif sid == "gdelt":
             n, flags = store_gdelt(sid, res)
+        elif sid == "market_depth":
+            n, flags = store_market_micro(sid, res, reg, job_id)
+        elif sid == "pageviews":
+            n, flags = store_pageviews(sid, res)
+        elif sid == "bills":
+            n, flags = store_bills(sid, res)
         else:
             n, flags = 0, []
-        note = "; ".join(res.warnings + flags)[:400] or None
+        note = "; ".join(dict.fromkeys(res.warnings + flags))[:400] or None
         store.put_state(sid, last_success=store.now_iso(), last_attempt=started, last_error=None, consecutive_failures=0,
                         last_records=len(res.records), flag="amber" if flags else None, note=note,
                         meta=res.meta or st.get("meta", {}))
