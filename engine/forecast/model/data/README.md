@@ -51,3 +51,45 @@ Judgment calls and caveats:
 - The zeros for 2016 Trump and Carson are real zeros (no qualifying endorsements), not missing data.
 
 No blanks.
+
+## Calibration set (Quant v2, Phase 1)
+
+Built once by `scripts/build_calibration_data.py` (polite fetching through the engine: at least 3 seconds between
+requests to a host, 10 seconds for Wikimedia, a generic User-Agent) and scored by `python -m forecast.model.calibrate`,
+which writes the "Calibration gate" section of `docs/BACKTEST.md`.
+
+### FiveThirtyEight poll averages (CC BY 4.0)
+
+Source: FiveThirtyEight, https://github.com/fivethirtyeight/data/tree/master/polls, licensed under the Creative
+Commons Attribution 4.0 International licence (https://creativecommons.org/licenses/by/4.0/). FiveThirtyEight
+closed in March 2025. The 1968-2016 general-election averages, the 1980-2016 primary averages and the 2020/2024
+primary averages come from its GitHub archive. The 2020 and 2024 general-election averages come from the Wayback
+Machine copy of its projects site (`presidential_general_averages.csv`, captured Nov 6, 2024). Changes made here:
+national rows only, one reading a week, columns trimmed, and the actual result added from `general_history.csv`.
+
+| File | What it holds |
+|---|---|
+| `538_general_national.csv` | 15 cycles, 1968-2024. Weekly national D and R averages (`pct_estimate`, or `pct_trend_adjusted` where that is the only value), counting back from Election Day to about 250 days out (where the archive starts), with the two-party result and the winner. For 2024, the Democratic line is Biden until 538 switched to Harris. |
+| `538_primary_national.csv` | 16 nomination races without an incumbent running (1980 R to 2024 R). Weekly national averages for every candidate 538 tracked, before the first contest, and whether they won the nomination. Most races start about 3 months before the first contest; 2020 D and 2024 R start about a year out. |
+| `538_primary_races.csv` | Each race's first contest (the earliest state contest date in 538's file; Iowa for 2020 and 2024) and its nominee. |
+
+### Wikipedia pageviews (CC0)
+
+Source: Wikimedia REST API (`/metrics/pageviews/per-article`, English Wikipedia, all access, human users), data
+released under CC0. Per-article data starts July 1, 2015, so only the 2016 D, 2016 R, 2020 D and 2024 R races have it.
+
+| File | What it holds |
+|---|---|
+| `pageviews_history.csv` | Daily views for each candidate in those four races, from 70 days before 538's first reading to the first contest. Article titles were written out by hand (the historical record), summing old titles where an article was renamed. |
+| `pageviews_titles.csv` | The titles used per candidate (blank if none was found). |
+| `pageviews_name_recognition.csv` | The candidates with a sourced in-party "no opinion" share in `config/manual_inputs.yaml` (Economist/YouGov), with their median daily views over the 60 days before that poll. Used to map views to name recognition. |
+
+### Settled election markets (Polymarket public API)
+
+`settled_markets_polymarket.csv`: closed Polymarket election events (Gamma API, Elections tag) that were mutually
+exclusive, had at least 3 outcomes and $2M+ in volume, resolved to exactly one winner, and closed between July 2023
+and November 2026 (the 60 largest by volume). Per event, the outcomes with at least $20,000 (or 0.5% of the event's)
+volume, up to 10, plus the winner. Prices come from the public CLOB `/prices-history` endpoint: daily closes 7, 14,
+30 and 90 days before the event closed, and for 7 and 14 days also the latest hourly price and the 24-hour
+time-weighted average. `cycle` is 2024 for events that closed before Feb 2025, else 2026. Outcomes that had
+already resolved "No" before a reading are recorded at 0.

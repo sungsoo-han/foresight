@@ -147,16 +147,46 @@ class Bullet(BaseModel):
     input_id: Optional[str] = None
 
 
+EvidenceKind = Literal["voting_record", "sponsored_bill", "cosponsored_bill", "stated_plan", "reported", "inferred"]
+
+
+class Evidence(BaseModel):
+    """One piece of evidence for a stance: a verbatim quote, or a fixed sentence built from structured data."""
+    kind: EvidenceKind
+    text: str
+    source: str = ""                  # "Voteview", "Congress.gov", "Wikipedia", or an official site's host name
+    url: Optional[str] = None
+    date: Optional[str] = None
+    pole: Optional[float] = None      # −10 … +10 on the issue's own scale; None = shown but not scored
+    sub: Optional[str] = None         # sub-score label ("China & Taiwan"), where the issue has them
+
+
+class SubScore(BaseModel):
+    id: str
+    label: str
+    score: float
+    source: str                       # votes | bills | text
+
+
 class Stance(BaseModel):
     issue_id: str
     issue_label: str
     stance: str
     plan: list[str] = Field(default_factory=list)
-    confidence: Literal["stated_plan", "voting_record", "inferred", "reported"] = "inferred"
+    confidence: EvidenceKind = "inferred"          # the strongest kind of evidence behind this stance
     links: list[str] = Field(default_factory=list)
     as_of: Optional[str] = None
     econ_score: Optional[float] = None
     social_score: Optional[float] = None
+    evidence: list[Evidence] = Field(default_factory=list)       # up to 3, strongest first
+    counts: dict[str, int] = Field(default_factory=dict)         # all evidence found, by kind
+    pole: Optional[float] = None                                 # −10 (minus pole) … +10 (plus pole)
+    pole_minus: str = ""
+    pole_plus: str = ""
+    subs: list[SubScore] = Field(default_factory=list)
+    score_source: Optional[str] = None                           # votes | bills | text
+    no_record: bool = False                                      # never served in Congress: no voting record to draw on
+    shown: bool = True                                           # passes the admission test for this candidate's party
 
 
 class Endorsement(BaseModel):
@@ -220,6 +250,7 @@ class Profile(BaseModel):
     compass: Optional[CompassPoint] = None
     history: list[HistoryPoint] = Field(default_factory=list)
     buzz: list[float] = Field(default_factory=list)
+    buzz_source: Optional[str] = None      # "pageviews" (Wikipedia) or "gdelt" (news volume, fallback)
     sources: list[dict] = Field(default_factory=list)
     last_reviewed: Optional[str] = None
     draft: bool = True

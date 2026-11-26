@@ -21,7 +21,7 @@ from . import core
 from .inputs import gather
 from .weights import GEN_KEYS, NOM_KEYS
 
-MODEL_VERSION = "1.0.0"
+MODEL_VERSION = "1.1.0"   # Quant v2 Phase 1: calibrated σ, market depth, pageviews
 NOM_GROUPS = NOM_KEYS
 GEN_GROUPS = {"fundamentals": "fundamentals", "mood": "mood", "party_market": "market_D", "h2h": "h2h"}
 
@@ -65,7 +65,7 @@ def _swap(base: dict, new: dict, group: str) -> dict:
     x = copy.deepcopy(base)
     if group in NOM_GROUPS:
         field = core.NOM_INPUT[group]
-        extra = {"market": ["market_raw", "market_half_spread"], "endorsements": ["endorsement_count", "top_endorser"],
+        extra = {"market": ["market_raw", "market_half_spread", "market_rv"], "endorsements": ["endorsement_count", "top_endorser"],
                  "favorability": ["name_recognition", "unfavorable"], "structural": ["structural_flags"]}.get(group, [])
         for party in ("D", "R"):
             for cid, v in new["nomination"][party]["candidates"].items():
@@ -78,6 +78,7 @@ def _swap(base: dict, new: dict, group: str) -> dict:
         x["general"][key] = copy.deepcopy(new["general"].get(key))
         if key == "market_D":
             x["general"]["market_half_spread"] = new["general"].get("market_half_spread")
+            x["general"]["market_rv"] = new["general"].get("market_rv")
     return x
 
 
@@ -159,9 +160,9 @@ def _move_text(g: str, cid: str, party: str, old: dict, new: dict, part: float, 
     elif g == "roster":
         added = [new["candidates"][c]["short"] for c in new["candidates"] if c not in old["candidates"]]
         gone = [old["candidates"][c]["short"] for c in old["candidates"] if c not in new["candidates"]]
-        bits = ([f"{', '.join(added)} joined the race math"] if added else []) + ([f"{', '.join(gone)} left it"] if gone else [])
+        bits = ([f"{', '.join(added)} joined the forecast"] if added else []) + ([f"{', '.join(gone)} left the forecast"] if gone else [])
         out = fill(t["roster"], names="; ".join(bits)) if bits else None
-    return out or f"Mostly from {g.replace('_', ' ')} ({up})."
+    return out or f"Driven mostly by {g.replace('_', ' ')} ({up})."
 
 
 # ───────────────────────── forecast payload ─────────────────────────
@@ -169,7 +170,7 @@ def _move_text(g: str, cid: str, party: str, old: dict, new: dict, part: float, 
 def headline(board: list[S.BoardRow]) -> tuple[str, str]:
     T = templates()["headline"]
     if not board:
-        return "No forecast yet,", "while the first numbers load."
+        return "No forecast yet,", "loading the first numbers."
     a = board[0]
     b = board[1] if len(board) > 1 else None
     ctx = {"leader": a.name, "lo": pct_txt(a.p_pres.lo), "hi": pct_txt(a.p_pres.hi), "leader_hi": a.p_pres.hi,
@@ -247,7 +248,7 @@ def build(inputs: dict, cfg: dict, prev: Optional[dict], timings: dict) -> tuple
                    for j, k in enumerate(GEN_KEYS) if c.weights_gen[0, j] > 0.0005]
     gm = inputs["general"]
     move_note = ("Changes since the previous refresh." if moves else templates()["moves"]["none"]) if prev else \
-        "First model run: changes appear after the next refresh."
+        "First forecast run. Changes will appear here after the next refresh."
     f = S.Forecast(
         created_at=now.replace(microsecond=0).isoformat().replace("+00:00", "Z"), as_of_date=inputs["as_of"],
         model_version=MODEL_VERSION, weights_version=str(cfg["version"]), headline_lead=lead, headline_tail=tail,

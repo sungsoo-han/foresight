@@ -114,7 +114,7 @@ export default function App() {
       if (e instanceof EngineDown) {
         // Only call the engine down if it really doesn't answer.
         const ok = await api.health().then(() => true).catch(() => false);
-        if (ok) setRefreshError("Lost track of the refresh; it may still finish in the background.");
+        if (ok) setRefreshError("Lost contact with the refresh, though it may still finish in the background.");
         else setEngineDown(true);
       } else setRefreshError(String((e as Error).message ?? e));
       setJob((j) => (j ? { ...j, done: true } : j));     // never leave a stale "running" list on screen
@@ -189,8 +189,8 @@ export default function App() {
   if (!forecast && loadError && !launching) return <EngineDownScreen message={loadError} onRetry={() => { setLoadError(null); load(); }} />;
   if (engineDown && !forecast && !launching) return <EngineDownScreen onRetry={async () => { await api.restartEngine().catch(() => {}); setTimeout(load, 1500); }} />;
 
-  const updatedLabel = refreshing ? "Pulling markets, polls, economy…"
-    : checking ? "Checking for newer numbers…"
+  const updatedLabel = refreshing ? "Updating markets, polls, and economy…"
+    : checking ? "Checking for updates…"
     : forecast && !forecast.is_seed ? `Updated ${agoText(forecast.created_at)}`
     : !forecast ? ""
     : READ_ONLY ? "Waiting for the first numbers" : "Not refreshed yet";
@@ -206,8 +206,8 @@ export default function App() {
         <Sidebar onRetry={(ids) => refresh(false, ids)} refreshing={refreshing} job={job} ready={!!forecast} view={view} onView={(v) => { if (v === "candidates") setCand(null); setView(v); }} sources={forecast?.sources ?? []} notices={forecast?.notices ?? []}
           onManual={() => setPanel("manual")} onNotices={() => setPanel("notices")} />
         <main className="content" ref={contentRef}>
-          {engineDown && <div className="banner sans" role="status">The engine stopped responding. Showing the last numbers. <button className="linkbtn" onClick={() => api.restartEngine().then(() => setTimeout(load, 1500)).catch((e) => setRefreshError(String(e)))}>Restart engine</button></div>}
-          {refreshError && <div className="banner sans" role="status"><span>Refresh problem: {refreshError}</span> <button className="linkbtn" onClick={() => setRefreshError(null)}>Dismiss</button></div>}
+          {engineDown && <div className="banner sans" role="status">The forecast engine stopped responding. Showing your last saved numbers. <button className="linkbtn" onClick={() => api.restartEngine().then(() => setTimeout(load, 1500)).catch((e) => setRefreshError(String(e)))}>Restart engine</button></div>}
+          {refreshError && <div className="banner sans" role="status"><span>Could not finish refreshing: {refreshError}</span> <button className="linkbtn" onClick={() => setRefreshError(null)}>Dismiss</button></div>}
           <div className="view" key={pageKey}>
             {view === "forecast" && <ForecastScreen forecast={forecast} job={job} dataVersion={dataVersion} onOpen={openCandidate} onRetry={(ids) => refresh(false, ids)} />}
             {view === "candidates" && <CandidatesScreen forecast={forecast} id={cand} onOpen={openCandidate} onCompass={openCompass} onIssue={openIssue} />}
@@ -235,7 +235,7 @@ function EngineDownScreen({ onRetry, message }: { onRetry: () => void; message?:
     <div className="app">
       <div className="center-msg view">
         <h1 className="headline" style={{ fontSize: 36 }}>The forecast engine isn’t running. <span className="tail">Your saved numbers are safe.</span></h1>
-        <p className="muted">{message ?? "It may still be starting, or it stopped unexpectedly."}</p>
+        <p className="muted">{message ?? "It may still be starting up, or it may have stopped unexpectedly."}</p>
         <button className="btn" onClick={onRetry}>Restart engine</button>
         {!message && <p className="muted sans small waiting"><span className="dot waiting-dot" aria-hidden /> Checking again every few seconds</p>}
       </div>

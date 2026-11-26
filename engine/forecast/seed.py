@@ -38,5 +38,5 @@ def seed_forecast() -> S.Forecast:
         party=S.PartyOdds(D=S.Range(median=d, lo=d, hi=d), R=S.Range(median=1 - d, lo=1 - d, hi=1 - d),
                           third_party=0.01, market_D=d),
         board=rows, someone_else=S.Range(median=other, lo=other, hi=other),
-        move_note="Seed snapshot from Nov 25, 2026. Press Refresh for live numbers.",
+        move_note="Starting snapshot. Press Refresh to load live numbers.",
     )

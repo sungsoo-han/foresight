@@ -66,6 +66,81 @@ Every deviation from `docs/SPEC.md`, and every **VERIFY** item resolved, with th
     right away whenever a tracked candidate has no profile. Quality is honest-but-imperfect: quotes can be off-topic
     and rule scores can misread a sentence; every stance is tagged "Inferred"/"Voting record" and links to its source.
 
+## Quant v2, Phase 1: calibration (Workstream B, Nov 26, 2026)
+
+28. **Calibration gate.** Every fitted or new-data value was scored against the hand-set value it would replace on
+    leave-one-cycle-out Brier score and log loss (`python -m forecast.model.calibrate`, results in docs/BACKTEST.md).
+    It replaces the old value only if it wins on both, and a stated broken premise (for example a mapping with no
+    real fit) blocks adoption even when the scores look better. Outcome: **nothing passed, so every hand-set value stays.** The fitted σ curve won on 538's
+    poll averages but lost on the model's own June reading; softmax k (fitted 1.65), the long-shot exponent (fitted
+    0.95) and the 24-hour time-weighted price all lost out of sample; pageview-based name recognition scored better
+    only by sharpening the poll signal and was blocked because pageviews don't track surveyed recognition (r² 0.005).
+    The switches stay in weights.yaml (`market_twap`, an optional `sigma_curve`) so a later pass that wins can turn
+    them on without code changes.
+29. **Calibration data bundled once, offline** (`scripts/build_calibration_data.py`, `engine/forecast/model/data/`):
+    538 poll averages (CC BY 4.0, attribution in the data README; the 2020 and 2024 general averages come from the
+    Wayback Machine because 538's projects site is gone), historical Wikipedia pageviews (CC0) and settled
+    Polymarket election markets. Wikipedia's search API rate-limited the first build, so the article titles of past
+    candidates are written out by hand in the script.
+30. **Politeness.** The Kalshi and Polymarket API gap rose from 1 s to 3 s, like every other host. Wikimedia's
+    pageviews API returned HTTP 429 at 3 s spacing for a client without contact details in its User-Agent, so
+    wikimedia.org gets 10 s, and a pageviews run that hits the limit keeps what it has and resumes with the
+    candidates it missed on the next run.
+31. **New source "Market depth"** (hourly, display group markets): order books and a week of hourly prices for
+    nomination and party contracts priced at 1% or more (3 Kalshi events: 1 event call, then batched order books and
+    batched candlesticks; Polymarket: 1 order-book and 1 price-history call per contract). Stored per contract:
+    spread, depth within 20% of the best price (at least 1 cent), depth-weighted mid, 24-hour time-weighted price
+    and realised daily volatility. Volatility widens market noise in the ranges when it exceeds half the spread +
+    2 points. Spread/depth weighting of the venue blend was **not** adopted: order books are not archived, so it can't
+    be backtested, and the gate needs a backtest.
+32. **New source "Wikipedia pageviews"** (daily): drives the profile attention chart and the attention line in the
+    verdict, and widens a candidate's ranges (poll and market noise × 1.5) when the 7-day average is at least 2.5× the
+    60-day median. It does **not** replace the 0.6 name-recognition default (see BACKTEST.md).
+33. **GDELT demoted:** checked daily instead of every 2 hours, shown only where pageviews are missing.
+34. **Migrations 020 and 021** (market_micro, pageviews). The runner keeps one version number, so a database
+    already migrated to 021 would skip a 01x file added later; both workstreams' files land together in a real
+    install, and both new tables use `CREATE TABLE IF NOT EXISTS`.
+35. **Issues live in config** (`content/issues.yaml`, Quant v2 workstream A): 14 issues, each with its own −10 to +10
+    scale between two named ends, heading and sentence keywords, compass weights and bill rules. `foreign` became
+    `war` (War & alliances) and `education` folded into `social`; the old ids still resolve. Nothing in code names
+    an issue or a candidate.
+36. **Evidence, strongest first:** roll-call votes (Voteview) → sponsored and cosponsored bills → official-site
+    quotes → Wikipedia quotes. Up to three items show per candidate and issue, each tagged by where it came from
+    (the tag is the source, not a guess about the sentence). A score from votes replaces one from bills, and bills
+    replace text. War & alliances and Democracy & civil liberties keep sub-scores; the issue score is the plain
+    mean of the sub-scores that exist.
+37. **Anchor votes** (`content/anchor_votes.yaml`): 130 single-subject roll calls from the 113th to 119th
+    Congresses, every one checked against Voteview's per-Congress files by date, bill and tally
+    (`scripts/verify_anchor_votes.py`; the app repeats the check on every read and drops a row that fails).
+    Omnibus packages are out (the 2024 Senate aid package, the 2022 and 2025 reconciliation bills). House
+    amendment votes are out too, because Voteview gives them no description to check against. Two votes are shown
+    but not scored (the 2023 debt-limit deal and USMCA) because both ends of the scale voted the same way.
+38. **Bills come from GovInfo's bulk BILLSTATUS files, not the Congress.gov API.** Same Library of Congress
+    records, no key. The shared demo key allowed about 10 Congress.gov requests an hour, which would have taken
+    weeks to cover 15 members. 16 zip files (116th to 119th Congress, bills and joint resolutions) are read once,
+    then only the current Congress weekly with If-Modified-Since. `bills.fetch_member_bills` is the one entry point,
+    so another backend can be swapped in. A bill counts for an issue only when its title is recognised; a policy
+    area alone is not enough (it filed veterans' bills under War and every health bill under Health care).
+39. **Wikipedia extraction (profile version 3):** sections bring their subsections, country headings map to
+    issues, related articles are found through Wikipedia's search by title pattern, and every sentence is ranked
+    before the best are kept. A sentence must be about the candidate, and one that names someone else first is
+    dropped. Personal-life and religion sections are never quoted.
+40. **Wikipedia allows 10 requests a minute per IP** for a client whose User-Agent has no contact details (200
+    with a contact URL or email). The app keeps its generic User-Agent, so en.wikipedia.org now gets a 7 s gap. A
+    first rebuild of 34 profiles took 11 minutes and resumes after a rate limit. Adding a contact address to the
+    User-Agent is the owner's call. The shared HTTP session also refuses cookies now: Wikipedia sets tracking
+    cookies and answers with `Vary: Cookie`, so cached API pages never matched again and every run re-fetched them
+    (a cached rebuild went from 19 minutes to 3 seconds).
+41. **Compass:** an issue moves the dot by a fixed share of its score (weights in `issues.yaml`). When a
+    member's DW-NOMINATE score is blended in, issues scored from votes count half on the economic axis, so the
+    same roll calls are not counted at full weight twice. Trade has no economic-axis score any more: one scale
+    cannot score both free trade and tariffs as right-leaning.
+42. **Admission test:** an issue is listed for a party when at least 3 of its tracked candidates have a scored
+    position and the scores span at least 1 point. On the profile page an issue that fails still shows if that
+    candidate has evidence on it.
+43. **Migration 010** (issue evidence tables) is all `CREATE TABLE IF NOT EXISTS`, and `evidence.ensure_schema()`
+    runs it again at first use, so a database already past version 10 still gets the tables.
+
 ## Later items (not v1)
 
 - Dark mode (tokens are ready for it).

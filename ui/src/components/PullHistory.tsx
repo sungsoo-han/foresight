@@ -46,14 +46,14 @@ export function PullHistory({ version, shortName }: { version?: string; shortNam
   const rows = all ? list : list.slice(0, VISIBLE);
   return (
     <section className="panel side-panel pulls" aria-labelledby="pulls-h">
-      <h2 id="pulls-h" className="side-title">Recent pulls</h2>
+      <h2 id="pulls-h" className="side-title">Update history</h2>
       {!data && !error && (
-        <Skeleton label="Loading the pull history">
+        <Skeleton label="Loading update history">
           {[0, 1, 2].map((i) => <span key={i} className="pull"><Bone w="70%" h={11} /><Bone w="90%" h={14} /></span>)}
         </Skeleton>
       )}
-      {!data && error && <p className="muted small">The pull history isn’t available right now. <button className="linkbtn" onClick={reload}>Try again</button></p>}
-      {data && list.length === 0 && <p className="muted small">No pulls yet. Each refresh will be logged here.</p>}
+      {!data && error && <p className="muted small">Update history isn’t available right now. <button className="linkbtn" onClick={reload}>Try again</button></p>}
+      {data && list.length === 0 && <p className="muted small">No updates yet. Each refresh will appear here.</p>}
       {rows.length > 0 && (
         <ol className="pull-list">
           {rows.map((e) => e.kind === "pull"
@@ -66,7 +66,7 @@ export function PullHistory({ version, shortName }: { version?: string; shortNam
           {all ? "Show fewer" : `Show ${list.length - VISIBLE} more`}
         </button>
       )}
-      <p className="muted small">Every refresh is logged here, so you can see how often each source delivers. Per-source reliability is in Methodology.</p>
+      <p className="muted small">Every refresh is recorded here. You can check each source's track record in Methodology.</p>
     </section>
   );
 }
@@ -80,7 +80,7 @@ function PullRow({ p, shortName }: { p: Pull; shortName: (name: string) => strin
       <div className="pull-head sans">
         <time dateTime={at(p)}>{when(at(p))}</time>
         <span className="pull-kind">
-          {n ? `${p.ok.length} of ${n} ${n === 1 ? "source" : "sources"}` : "Nothing was due"}
+          {n ? `${p.ok.length} of ${n} ${n === 1 ? "source" : "sources"} updated` : "Everything was up to date"}
           {p.duration_s != null && p.duration_s >= 1 ? ` · ${p.duration_s < 90 ? `${Math.round(p.duration_s)} s` : `${Math.round(p.duration_s / 60)} min`}` : ""}
         </span>
       </div>
@@ -95,7 +95,7 @@ function PullRow({ p, shortName }: { p: Pull; shortName: (name: string) => strin
           )}
         </div>
       )}
-      {p.failed.length > 0 && <div className="pull-failed sans" title={errors}>No answer from {p.failed.join(", ")}</div>}
+      {p.failed.length > 0 && <div className="pull-failed sans" title={errors}>No reply from {p.failed.join(", ")}</div>}
     </li>
   );
 }
@@ -103,7 +103,7 @@ function PullRow({ p, shortName }: { p: Pull; shortName: (name: string) => strin
 /** Recalculations between pulls, folded into one small muted entry: "Recalculated ×3", with the latest result. */
 function RecalcRow({ p, count, shortName }: { p: Pull; count: number; shortName: (name: string) => string }) {
   return (
-    <li className="pull pull-recalc sans" title="The forecast was recalculated from data already on hand, without fetching anything (for example after a notice was accepted or manual numbers were entered).">
+    <li className="pull pull-recalc sans" title="Recalculated from saved data without fetching new sources, such as after accepting a notice or entering manual numbers.">
       <div className="pull-head">
         <time dateTime={at(p)}>{when(at(p))}</time>
         <span className="pull-kind">Recalculated{count > 1 ? ` ×${count}` : ""}</span>

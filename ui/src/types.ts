@@ -44,11 +44,19 @@ export interface CandidateBasic {
   has_profile: boolean;
 }
 export interface Bullet { text: string; input_id?: string | null }
+export type EvidenceKind = "voting_record" | "sponsored_bill" | "cosponsored_bill" | "stated_plan" | "reported" | "inferred";
+/** One piece of evidence: a verbatim quote, or a fixed sentence built from votes or bills. */
+export interface Evidence { kind: EvidenceKind; text: string; source: string; url?: string | null; date?: string | null; pole?: number | null; sub?: string | null }
+export interface SubScore { id: string; label: string; score: number; source: string }
 export interface Stance {
   issue_id: string; issue_label: string; stance: string; plan: string[];
-  confidence: "stated_plan" | "voting_record" | "inferred" | "reported"; links: string[]; as_of?: string | null;
+  confidence: EvidenceKind; links: string[]; as_of?: string | null;
   econ_score?: number | null; social_score?: number | null;
+  evidence: Evidence[]; counts: Record<string, number>; pole?: number | null; pole_minus: string; pole_plus: string;
+  subs: SubScore[]; score_source?: string | null; no_record: boolean; shown: boolean;
 }
+/** An issue pill. `parties` lists the parties it passes the admission test for (enough scored candidates who differ). */
+export interface IssueInfo { id: string; label: string; inline?: string; parties: string[]; minus: string; plus: string; tooltip?: string }
 export interface Endorsement { endorser: string; endorser_type: string; date?: string | null; source_url?: string | null; points: number }
 export interface HistoryPoint { date: string; p_pres_median?: number | null; p_pres_lo?: number | null; p_pres_hi?: number | null; p_nom?: number | null; market_avg?: number | null }
 export interface CompassPoint {
@@ -59,14 +67,14 @@ export interface Profile {
   basic: CandidateBasic; verdict: string; intro?: string | null; bio?: string | null; wiki_extract?: string | null; wiki_url?: string | null;
   record?: string | null; why_win: Bullet[]; why_lose: Bullet[]; beliefs: string[]; signature_fights: string[];
   path_to_win?: string | null; biggest_weakness?: string | null; stats: Record<string, number | null>;
-  endorsements: Endorsement[]; stances: Stance[]; compass?: CompassPoint | null; history: HistoryPoint[]; buzz: number[];
+  endorsements: Endorsement[]; stances: Stance[]; compass?: CompassPoint | null; history: HistoryPoint[]; buzz: number[]; buzz_source?: "pageviews" | "gdelt" | null;
   sources: { label: string; url: string }[]; last_reviewed?: string | null; draft: boolean; profile_written: boolean;
   origin?: "automated" | "reviewed" | null;
   data_points?: DataPoint[];
 }
 export interface IssueRow { id: string; name: string; party: string; party_name: string; p_pres?: Range | null; rank?: number | null; stance?: Stance | null; signals?: string | null }
 export interface DataPoint { kind: string; label: string; text: string; source: string; url?: string | null }
-export interface IssueResponse { issue_id: string; issue_label: string; issues: { id: string; label: string }[]; rows: IssueRow[] }
+export interface IssueResponse { issue_id: string; issue_label: string; issues: IssueInfo[]; rows: IssueRow[] }
 export interface CompassResponse { points: CompassPoint[]; rubric_md: string; building?: number }
 export interface ManualInput {
   input_type: "in_party_fav" | "party_fav_gap" | "top_issue_trust_gap" | "party_id_gap" | "generic_ballot" | "approval";

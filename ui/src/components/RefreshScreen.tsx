@@ -8,7 +8,7 @@ import { jobProgress } from "../motion";
 
 type Row = { id: string; label: string; state: string; frac: number; note: string; indeterminate?: boolean };
 
-const ORDER = ["kalshi", "polymarket", "wiki_polls", "approval", "fred", "fec", "status", "ddhq", "wiki_bios", "voteview", "gdelt"];
+const ORDER = ["kalshi", "polymarket", "market_depth", "wiki_polls", "approval", "fred", "fec", "status", "ddhq", "pageviews", "wiki_bios", "voteview", "bills", "gdelt"];
 
 function secs(iso?: string, now = Date.now()) {
   return iso ? Math.max(0, (now - Date.parse(iso)) / 1000) : 0;
@@ -19,14 +19,14 @@ function sourceRow(job: RefreshProgress, id: string, now: number): Row {
   const label = job.labels?.[id] ?? id;
   const expected = job.expected_s?.[id] ?? 8;
   if (state === "ok") return { id, label, state, frac: 1, note: "Done" };
-  if (state === "stale") return { id, label, state, frac: 1, note: "Unchanged, kept last data" };
-  if (state === "failed") return { id, label, state, frac: 1, note: "Didn't finish, kept last data" };
+  if (state === "stale") return { id, label, state, frac: 1, note: "Unchanged since last check" };
+  if (state === "failed") return { id, label, state, frac: 1, note: "Did not finish, using last saved data" };
   if (state === "skipped") return { id, label, state, frac: 1, note: "Already up to date" };
   if (state === "running") {
     const t = secs(job.began?.[id], now);
     // eases towards 92% over roughly the usual duration, then creeps; never reaches the end on its own
     const frac = Math.min(0.92, 1 - Math.exp(-1.6 * t / expected));
-    return { id, label, state, frac: Math.max(0.05, frac), note: t > expected * 2.5 ? `Pulling… slower than usual (${Math.round(t)} s)` : "Pulling…" };
+    return { id, label, state, frac: Math.max(0.05, frac), note: t > expected * 2.5 ? `Still working… slower than usual (${Math.round(t)} s)` : "Updating…" };
   }
   return { id, label, state: "pending", frac: 0, note: "Waiting" };
 }
@@ -59,12 +59,12 @@ export function RefreshScreen({ job, open, onHide }: { job: RefreshProgress | nu
   const model: Row = {
     id: "model", label: "Forecast · 1,000 simulated elections", state: job.model ?? "pending",
     frac: job.model === "ok" || job.model === "skipped" ? 1 : job.model === "running" ? 0.6 : 0,
-    note: job.model === "ok" ? "Done" : job.model === "skipped" ? "No new inputs, unchanged" : job.model === "running" ? "Simulating…" : "Waits for markets, polls and economy",
+    note: job.model === "ok" ? "Done" : job.model === "skipped" ? "No new data, unchanged" : job.model === "running" ? "Running simulations…" : "Waiting on markets, polls, and economy",
     indeterminate: job.model === "running",
   };
   const bg: Row[] = Object.entries(job.background ?? {}).filter(([, [, total]]) => total > 0).map(([k, [done, total]]) => ({
     id: k, label: k === "profiles" ? "Candidate profiles" : "Portraits", state: done >= total ? "ok" : "running",
-    frac: done / total, note: `${done} of ${total}${done >= total ? "" : " · continues in the background"}`,
+    frac: done / total, note: `${done} of ${total}${done >= total ? "" : " · finishing in the background"}`,
   }));
   const p = jobProgress(job);
   const overall = job.done ? 1 : Math.min(0.98, (active.reduce((s, r) => s + r.frac, 0) + model.frac) / (active.length + 1 || 1));
@@ -76,9 +76,9 @@ export function RefreshScreen({ job, open, onHide }: { job: RefreshProgress | nu
         <div className="rs-head">
           <div>
             <div className="kicker">{job.done ? "Refreshed" : "Refreshing"}</div>
-            <h2 className="headline rs-title">{job.done ? "All caught up." : "Pulling in the latest."}
-              <span className="tail">{job.done ? (failed ? `${failed} source${failed === 1 ? "" : "s"} kept the last good data.` : "The board is up to date.")
-                : "Each source is read politely, a few seconds apart."}</span></h2>
+            <h2 className="headline rs-title">{job.done ? "All caught up." : "Updating the forecast."}
+              <span className="tail">{job.done ? (failed ? `${failed} ${failed === 1 ? "source" : "sources"} kept earlier saved data.` : "The board is up to date.")
+                : "Checking each source carefully, a few seconds apart."}</span></h2>
           </div>
           <button className="btn rs-hide" onClick={onHide}>{job.done ? "Close" : "Hide"}</button>
         </div>
@@ -93,7 +93,7 @@ export function RefreshScreen({ job, open, onHide }: { job: RefreshProgress | nu
           <Bar r={model} />
           {bg.map((r) => <Bar key={r.id} r={r} />)}
         </ul>
-        {upToDate.length > 0 && <p className="rs-foot sans small muted">Already up to date, not pulled again: {upToDate.join(", ")}.</p>}
+        {upToDate.length > 0 && <p className="rs-foot sans small muted">Already up to date: {upToDate.join(", ")}.</p>}
       </div>
     </div>
   );

@@ -166,11 +166,15 @@ def run(inputs: dict, cfg: dict, R: int = 1, seed: int = 0, noise: bool = False,
         if noise:
             pv = cols["polls"]
             neff = np.array([C[i]["poll"]["n_eff_sample"] if C[i]["poll"] else 600.0 for i in pid])
-            sd = np.sqrt(np.clip(pv * (100 - pv), 0, None) / neff + 4.0)
+            # A Wikipedia attention spike (sudden news) makes today's polls and prices less settled: widen both.
+            spike = np.array([float(C[i].get("attention_widen") or 1.0) for i in pid])
+            sd = np.sqrt(np.clip(pv * (100 - pv), 0, None) / neff + 4.0) * spike
             cols["polls"] = pv + rng.standard_normal(pv.shape) * np.nan_to_num(sd)
             mk = cols["market"]
             hs = np.array([C[i]["market_half_spread"] or 0.0 for i in pid])
-            cols["market"] = np.clip(mk + rng.standard_normal(mk.shape) * (hs + 0.02), 0.001, 0.999)
+            # Ranges widen with realised volatility: a day's typical price swing, when it exceeds spread + 2 points.
+            rv = np.array([float(C[i].get("market_rv") or 0.0) for i in pid])
+            cols["market"] = np.clip(mk + rng.standard_normal(mk.shape) * np.maximum(hs + 0.02, rv) * spike, 0.001, 0.999)
             cols["favorability"] = cols["favorability"] + rng.standard_normal((R, len(pid))) * 4.0
             ev = cols["early_states"]
             en = np.array([C[i].get("early_states_n") or 600.0 for i in pid])
@@ -178,7 +182,8 @@ def run(inputs: dict, cfg: dict, R: int = 1, seed: int = 0, noise: bool = False,
         Z = {kk: zscores(v) for kk, v in _transform(cols).items()}
         if on < _d(cfg["name_recognition_fade_date"]):
             r = np.array([C[i]["name_recognition"] if C[i]["name_recognition"] is not None else cfg["name_recognition_default"] for i in pid])
-            Z["polls"] = Z["polls"] * (0.4 + 0.6 * r)[None, :]
+            floor = float(cfg.get("name_recognition_floor", 0.4))
+            Z["polls"] = Z["polls"] * (floor + (1 - floor) * r)[None, :]
         base = interpolate(nomination_anchors(cfg, _d(pin.get("first_contest"))), on)
         W = _weights_matrix(base, NOM_KEYS, available, R, cap, wrng, conc)
         W_nom[party] = W
@@ -219,7 +224,8 @@ def run(inputs: dict, cfg: dict, R: int = 1, seed: int = 0, noise: bool = False,
     if g.get("market_D") is not None:
         p = np.full(R, g["market_D"])
         if noise:
-            p = np.clip(p + rng.standard_normal(R) * ((g.get("market_half_spread") or 0) + 0.02), 0.001, 0.999)
+            sd = max((g.get("market_half_spread") or 0) + 0.02, g.get("market_rv") or 0.0)
+            p = np.clip(p + rng.standard_normal(R) * sd, 0.001, 0.999)
         m["market"] = sims.implied_margin(per_run(p)).reshape(R)
     m["base"] = np.zeros(R)
     # Head-to-heads (G5): matchups weighted by P(nom_D) × P(nom_R)

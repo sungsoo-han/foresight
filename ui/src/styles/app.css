@@ -319,7 +319,7 @@
 .tip-i { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; margin-left: 3px; border-radius: 50%;
   border: 1px solid currentColor; font-size: 9px; line-height: 1; vertical-align: 1px; }
 
-/* profile: "In the data" — what each source says, one line per source */
+/* profile: "In the data" (what each source says, one line per source) */
 .data-points { margin: 22px 0 6px; padding-top: 16px; border-top: 1px solid var(--line); }
 .data-points .label { margin: 0 0 10px; }
 .data-points ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -337,3 +337,38 @@
 .report-btn { display: inline-flex; align-items: center; gap: 6px; }
 .report-msg { color: var(--ok); max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .report-msg.is-error { color: var(--warn); }
+
+/* issue evidence: up to three items per stance, each with its own tag and source link */
+.evidence { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.evidence-item { display: flex; flex-direction: column; gap: 4px; line-height: 1.5; }
+.evidence-quote { color: var(--ink-2); }
+.evidence-fact { color: var(--ink); }
+.evidence-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.evidence-foot { margin-top: 2px; font-size: 11.5px; color: var(--ink-4); }
+.stance-note { margin: 0 0 12px; }
+/* where a score sits between an issue's two poles */
+.stance-scale { display: flex; flex-direction: column; gap: 5px; margin-bottom: 4px; }
+.stance-scale.compact { align-items: flex-end; margin-bottom: 0; }
+.pole { display: flex; align-items: center; gap: 8px; font-family: var(--sans); font-size: 11px; color: var(--ink-3); line-height: 1.2; }
+.pole-end { white-space: nowrap; }
+.pole-end:empty { display: none; }
+.pole-label { width: 150px; flex: none; color: var(--ink-3); }
+.pole-track { position: relative; flex: none; width: 96px; height: 9px; }
+.pole-track::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; border-top: 1px solid var(--line-strong); }
+.pole-mid { position: absolute; left: 50%; top: 1px; height: 7px; border-left: 1px solid var(--line-strong); }
+.pole-dot { position: absolute; top: 1px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--ink-2); }
+.pole-subs { display: flex; flex-direction: column; gap: 3px; }
+.pole-subs .pole-dot { background: var(--ink-3); width: 5px; height: 5px; margin-left: -2.5px; top: 2px; }
+.pole-basis { font-size: 11px; color: var(--ink-4); }
+/* profile page: the scale sits in the right-hand column, track on top with the two ends named underneath */
+.stance-scale.compact { align-items: stretch; width: 100%; }
+.stance-scale.compact > .pole { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; }
+.stance-scale.compact > .pole .pole-track { grid-column: 1 / -1; grid-row: 1; width: 100%; }
+.stance-scale.compact > .pole .pole-end { white-space: normal; font-size: 10.5px; }
+.stance-scale.compact > .pole .pole-end:last-child { text-align: right; }
+.stance-scale.compact .pole-subs .pole { justify-content: space-between; }
+.stance-scale.compact .pole-subs .pole-label { width: auto; flex: 1; font-size: 10.5px; }
+.stance-scale.compact .pole-subs .pole-track { width: 72px; }
+.stance-row > .stance-scale { align-self: start; padding-top: 6px; }
+@media (min-width: 1001px) { .stance-row { grid-template-columns: 170px minmax(0, 1fr) 220px; align-items: start; } }
+@media (max-width: 1000px) { .stance-scale.compact { max-width: 320px; } }

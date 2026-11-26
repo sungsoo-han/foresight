@@ -5,9 +5,9 @@ http:
   timeout_s: 15
   retries: [2, 6, 18]          # backoff seconds on network errors / 5xx
   min_gap_s_default: 3.0       # >= 3 s between requests to the same host
-  min_gap_s_api: 1.0           # Kalshi / Polymarket APIs
+  min_gap_s_api: 3.0           # Kalshi / Polymarket APIs (3 s like every other host; Quant v2 politeness rule)
   api_hosts: [api.elections.kalshi.com, gamma-api.polymarket.com]
-  host_gaps: {api.gdeltproject.org: 6.0, www.wikidata.org: 8.0, query.wikidata.org: 3.0}   # GDELT asks for one request per 5 s
+  host_gaps: {api.gdeltproject.org: 6.0, www.wikidata.org: 8.0, query.wikidata.org: 3.0, wikimedia.org: 10.0, en.wikipedia.org: 7.0}   # GDELT asks for one request per 5 s
   rate_limit_backoff_hours: 6              # after an HTTP 429, wait this long before trying that source again
   workers: 6
 auto_refresh_minutes: 15
@@ -22,7 +22,10 @@ sources:
   status:      {label: Running status, group: economy, refresh_min: 1440}
   wiki_bios:   {label: Bios & profiles, group: content, refresh_min: 10080}   # also builds the automated profiles
   voteview:    {label: Voteview,       group: content, refresh_min: 43200, freshness: [46080, 86400]}  # monthly source: green 32 d
-  gdelt:       {label: GDELT buzz,     group: economy, refresh_min: 120, per_refresh: 3}  # rotates: 3 candidates per run
+  gdelt:       {label: GDELT news,     group: economy, refresh_min: 1440, per_refresh: 3}  # rotates: 3 candidates per run; demoted to daily (pageviews measure attention now)
+  market_depth: {label: Market depth,  group: markets, refresh_min: 60, freshness: [180, 1440]}   # order books and hourly price history
+  pageviews:   {label: Wikipedia pageviews, group: economy, refresh_min: 1440, freshness: [2880, 7200]}
+  bills:       {label: "Bills (Congress.gov)", group: content, refresh_min: 10080}   # sponsored and cosponsored bills, weekly
   manual:      {label: Manual inputs,  group: manual,  refresh_min: null}
   ddhq:        {label: Decision Desk HQ, group: polls, refresh_min: 360}
 freshness:      # minutes: green below first, amber below second, red otherwise

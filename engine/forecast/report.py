@@ -70,7 +70,7 @@ def _styles() -> dict[str, ParagraphStyle]:
 
 def _p(v: Optional[float]) -> str:
     t = pct_txt(v)
-    return "—" if t is None else ("under 1%" if t == "<1" else f"{t}%")
+    return "n/a" if t is None else ("under 1%" if t == "<1" else f"{t}%")
 
 
 def _range(r: S.Range) -> str:
@@ -104,9 +104,9 @@ def _bottom_line(f: S.Forecast) -> str:
     if p >= 0.5:
         call = f"<b>{top.name}</b> is the favorite to be the next president, winning in {_p(p)} of simulated elections."
     elif p >= 0.3:
-        call = f"<b>{top.name}</b> is the most likely next president, but far from certain: about {_p(p)}, roughly 1 in {one_in}."
+        call = f"<b>{top.name}</b> is the most likely next president, though far from certain: about {_p(p)}, or roughly 1 in {one_in}."
     else:
-        call = (f"<b>{top.name}</b> is the single most likely next president, but nobody is a favorite yet: {top.short} wins "
+        call = (f"<b>{top.name}</b> has the highest chance of any single candidate, though no one is a favorite yet: {top.short} wins "
                 f"about 1 in {one_in} simulated elections, and someone else wins the other {one_in - 1}.")
     if second:
         gap = top.p_pres.median - second.p_pres.median
@@ -114,8 +114,8 @@ def _bottom_line(f: S.Forecast) -> str:
         call += f" {second.name} is {close} at {_p(second.p_pres.median)}."
     pD, pR = f.party.D.median, f.party.R.median
     lead_party = "Democrats" if pD >= pR else "Republicans"
-    call += (f" By party, {lead_party} are ahead: Democrats {_p(pD)}, Republicans {_p(pR)}"
-             f"{f', a third-party candidate {_p(f.party.third_party)}' if f.party.third_party else ''}.")
+    call += (f" By party, {lead_party} hold the edge: Democrats {_p(pD)}, Republicans {_p(pR)}"
+             f"{f', and a third-party candidate {_p(f.party.third_party)}' if f.party.third_party else ''}.")
     return call
 
 
@@ -149,8 +149,10 @@ def _range_bar(r: S.Range, party: str, width: float = 1.35 * inch, scale: Option
 
 
 def _move_txt(delta: Optional[float]) -> str:
-    if delta is None or abs(delta) < 0.0005:
-        return "—"
+    if delta is None:
+        return "n/a"
+    if abs(delta) < 0.0005:
+        return "0.0"
     return f"{'+' if delta > 0 else '−'}{abs(delta) * 100:.1f}"
 
 
@@ -196,8 +198,8 @@ def build_pdf(f: S.Forecast, party_leaders: list[tuple[S.BoardRow, str, list[str
 
     # ── the top 10 ──
     s.append(Paragraph("The top ten", st["h2"]))
-    s.append(Paragraph("Chance to win the presidency: the dot is the middle estimate, the band is the likely range (the middle "
-                       "80% of 1,000 simulated elections). Change is in points since the last reference date.", st["small"]))
+    s.append(Paragraph("Chance to win the presidency: the dot marks the middle estimate, and the band shows the likely range (the middle "
+                       "80% of 1,000 simulated elections). Change is measured in percentage points since the reference date.", st["small"]))
     s.append(Spacer(1, 6))
     scale = max(0.1, min(1.0, max((r.p_pres.hi for r in f.board), default=0.3) * 1.1))
     rows = [[Paragraph("", st["cell"]), Paragraph("<font name='SansBold'>Candidate</font>", st["cell"]),
@@ -242,7 +244,7 @@ def build_pdf(f: S.Forecast, party_leaders: list[tuple[S.BoardRow, str, list[str
             block += [Paragraph(x, st["bullet"], bulletText="+") for x in win]
         if lose:
             block.append(Paragraph("WHY THEY COULD LOSE", st["label"]))
-            block += [Paragraph(x, st["bullet"], bulletText="–") for x in lose]
+            block += [Paragraph(x, st["bullet"], bulletText="−") for x in lose]
         s.append(KeepTogether(block))
 
     # ── what moved ──
@@ -256,19 +258,19 @@ def build_pdf(f: S.Forecast, party_leaders: list[tuple[S.BoardRow, str, list[str
     # ── method and data ──
     s.append(Paragraph("How this forecast works", st["h2"]))
     s.append(Paragraph(
-        "The chance to become president is the chance to win the party's nomination times the chance that party wins the "
-        "general election with them as nominee. Nomination odds blend national primary polls, betting markets (capped at "
-        f"{f.market_cap * 100:.0f}% of the weight), endorsements, favorability within the party and early-state polling; the "
-        "general election blends economic fundamentals, approval, party mood and head-to-head polls. The model then runs 1,000 "
-        "simulated elections, and the ranges above are the middle 80% of those runs.", st["body"]))
+        "Each candidate's chance to win the presidency is their chance of winning the party nomination multiplied by the "
+        "chance their party wins the general election with them as nominee. Nomination odds blend national primary polls, "
+        f"betting markets (capped at {f.market_cap * 100:.0f}%), endorsements, own-party favorability, and early-state polls. "
+        "The general-election forecast blends presidential approval, economic data, national party mood, and head-to-head "
+        "polls. The model runs 1,000 simulated elections, and the ranges above show the middle 80% of those outcomes.", st["body"]))
     src = [x for x in f.sources if x.last_success]
     if src:
         s.append(Paragraph("DATA IN THIS REPORT", st["label"]))
         s.append(Paragraph(" · ".join(f"{x.label} ({_date_words(x.last_success)})" for x in src), st["small"]))
     s.append(Spacer(1, 10))
-    s.append(Paragraph(f"Generated by {f.app_name} on {generated.strftime('%B')} {generated.day}, {generated.year}. "
-                       "A probabilistic estimate from public data, written by fixed rules from the model's numbers; "
-                       "it is not a prediction of certainty.", st["small"]))
+    s.append(Paragraph(f"Prepared by {f.app_name} on {generated.strftime('%B')} {generated.day}, {generated.year}. "
+                       "These numbers are a probabilistic estimate built from public data and fixed rules, "
+                       "not a guarantee of the outcome.", st["small"]))
 
     doc.build(s)
     return buf.getvalue()

@@ -1,22 +1,22 @@
 // Display rules (spec 5.1): whole numbers at 10%+, one decimal below 10%, "<1%" below 1%.
 export function pct(p: number | null | undefined, withSign = true): string {
-  if (p == null || Number.isNaN(p)) return "—";
+  if (p == null || Number.isNaN(p)) return "n/a";
   const v = p * 100;
   const s = v < 1 ? "<1" : v < 10 ? v.toFixed(1) : Math.round(v).toString();
   return withSign ? `${s}%` : s;
 }
 export function pctNum(p: number | null | undefined): string { return pct(p, false); }
 export function rangeTxt(r: { lo: number; hi: number } | null | undefined): string {
-  if (!r) return "—";
+  if (!r) return "n/a";
   return `${pctNum(r.lo)}–${pct(r.hi)}`;
 }
 export function rangeWords(r: { lo: number; hi: number }): string { return `${pctNum(r.lo)} to ${pct(r.hi)}`; }
 export function points(d: number | null | undefined): string {
-  if (d == null) return "—";
+  if (d == null) return "n/a";
   const v = Math.abs(d * 100);
   return v < 0.05 ? "0.0" : v.toFixed(1);
 }
-export function share(v: number | null | undefined): string { return v == null ? "—" : `${v.toFixed(1)}%`; }
+export function share(v: number | null | undefined): string { return v == null ? "n/a" : `${v.toFixed(1)}%`; }
 export function ago(iso: string | null | undefined, now = Date.now()): string {
   if (!iso) return "never";
   const s = Math.max(0, (now - new Date(iso).getTime()) / 1000);
@@ -33,12 +33,12 @@ export function agoText(iso: string | null | undefined, now = Date.now()): strin
   return a === "just now" || a === "never" ? a : `${a} ago`;
 }
 export function shortDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "n/a";
   const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 export function longDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "n/a";
   const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }

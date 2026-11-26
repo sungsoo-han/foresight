@@ -715,6 +715,12 @@ About 200 words total. **Every factual claim needs a source link.** The agent wr
 
 ### 9.2 Issues (fixed list of 12)
 
+> **Superseded by Quant v2 (Nov 26, 2026).** The issue list now lives in `engine/forecast/content/issues.yaml` (14
+> issues; `foreign` became `war`, `education` folded into `social`, and `israel` and `labor` are new). Each stance
+> carries up to three pieces of evidence (roll-call votes, bills, official-site quotes, Wikipedia quotes) and a score
+> on that issue's own scale. See `docs/RUBRIC.md`, `docs/DECISIONS.md` and `docs/reviews/coverage-v2.md`. The
+> hand-written format below still works for reviewed profiles.
+
 `tax` Taxes & spending · `health` Health care · `immigration` Immigration · `abortion` Abortion · `climate` Climate & energy · `guns` Guns · `trade` Trade & tariffs · `foreign` Foreign policy · `tech` AI & tech · `crime` Crime & policing · `education` Education · `democracy` Democracy & institutions.
 
 Per candidate per issue (`content/stances/<id>.yaml`):

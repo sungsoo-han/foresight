@@ -154,9 +154,14 @@ def main() -> None:
     cfg = weights_cfg()
     g, _ = general(cfg)
     n = nomination(cfg)
+    # Keep the calibration-gate section (written by calibrate.py) when rewriting the sanity check.
+    from .calibrate import END, START
+    old = OUT.read_text() if OUT.exists() else ""
+    gate = old[old.index(START):old.index(END) + len(END)] if START in old and END in old else ""
     OUT.write_text("# Backtest sanity check\n\n"
                    "Spec section 11: a sanity check, **not** a fit. The weights stay as set by judgment; this only flags anything "
-                   "absurd. Data and sources: `engine/forecast/model/data/` (see its README).\n\n" + g + "\n\n" + n + "\n")
+                   "absurd. Data and sources: `engine/forecast/model/data/` (see its README).\n\n" + g + "\n\n" + n + "\n"
+                   + ("\n" + gate + "\n" if gate else ""))
     print(f"wrote {OUT}")
 
 

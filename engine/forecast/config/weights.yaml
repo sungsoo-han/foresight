@@ -1,9 +1,26 @@
-version: 2026-11-26
+version: 2026-11-26.2
 market_cap: 0.20
 longshot_exponent: 1.15
 softmax_k: 1.6
 name_recognition_default: 0.6
 name_recognition_fade_date: 2028-01-01
+# Polls count × (floor + (1 − floor) × name recognition) until the fade date. Name recognition comes from a sourced
+# survey (Manual data), else the default above.
+name_recognition_floor: 0.4
+# Quant v2 Phase 1 calibration gate (docs/BACKTEST.md, "Calibration gate"): a fitted or new-data value replaces a
+# hand-set one only if it beats it on leave-one-cycle-out Brier score and log loss. Results as of Nov 26, 2026:
+#  - σ by days to Election Day: the fitted curve won on 538's poll averages but lost on the model's own June
+#    reading, so the hand-set simulation.sigma_* stay. (A `sigma_curve: {at_election_day, per_day, max_days}` entry
+#    would switch the fitted curve on.)
+#  - softmax_k: fitted 1.65 lost out of sample; 1.6 stays.
+#  - Long-shot exponent: fitted 0.95 lost out of sample; 1.15 stays.
+#  - 24-hour time-weighted market price: lost to the latest price, so it stays off.
+#  - Pageview-based name recognition: not adopted (pageviews don't track surveyed recognition, r² 0.005).
+market_twap: false            # 24-hour time-weighted price in place of the latest quote (market_depth source)
+# Ranges only (never the central number): a Wikipedia attention spike (7-day average views at least 2.5× the
+# 60-day median) widens that candidate's poll and market noise by 1.5×; realised market volatility widens market
+# noise when it is larger than half the spread + 2 points.
+ranges: {attention_spike_ratio: 2.5, attention_spike_widen: 1.5}
 nomination:
   anchors:
     - date: 2026-11-01

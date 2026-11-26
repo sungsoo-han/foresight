@@ -7,6 +7,7 @@ import re
 import threading
 import time
 from datetime import datetime, timezone
+from http.cookiejar import DefaultCookiePolicy
 from typing import Any, Optional
 from urllib.parse import urlparse
 
@@ -74,6 +75,9 @@ def _session() -> requests_cache.CachedSession:
                 allowable_codes=(200,), stale_if_error=False,
             )
             s.headers["User-Agent"] = settings()["user_agent"]
+            # No cookies, ever. Wikipedia answers with "Vary: Cookie" and sets tracking cookies, so a session that
+            # kept them never matched its own cached pages again and re-fetched everything on every run.
+            s.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
             _sessions[key] = s
         return s
 

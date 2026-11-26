@@ -1,87 +1,101 @@
-# Shown on the Settings screen: what each source gives us, how it's used, and why it was chosen.
+# Shown on the Methodology screen: what each source provides, how it's used, and why it was chosen.
 # `feeds` names the model signal(s) it drives; `toggle: false` means the source can't be switched off.
-order: [kalshi, polymarket, wiki_polls, approval, manual, fred, fec, status, wiki_bios, voteview, gdelt, ddhq]
+order: [kalshi, polymarket, market_depth, wiki_polls, approval, manual, fred, fec, status, pageviews, wiki_bios, voteview, bills, gdelt, ddhq]
 sources:
   kalshi:
-    provides: "Prices for the presidency, the party winner and both parties' nominations."
-    feeds: "Nomination markets (20% cap) and the party-winner market; shown beside the model on the leaderboard."
-    method: "Kalshi's free public market-data API. No account or key."
-    why: "A US-regulated exchange with real money at stake. Markets react to news within minutes and, more than 100 days out, beat raw polls most of the time. Paired with Polymarket so neither venue's quirks dominate."
+    provides: "Market prices for the presidency, the winning party, and both parties' nominations."
+    feeds: "Nomination markets (capped at 20%) and the party-winner market. Presidency prices are shown beside the model for comparison only."
+    method: "Kalshi's free public market-data API, with no account or key needed."
+    why: "A US-regulated prediction exchange with real money at stake. Markets react to news within minutes and often beat early polls more than 100 days out. Paired with Polymarket so neither site's quirks dominate."
     cost: Free
     url: https://kalshi.com
   polymarket:
-    provides: "The same four markets, from the largest prediction market by volume."
-    feeds: "Blended with Kalshi by trading volume, after trimming the long-shot bias."
-    method: "Polymarket's free Gamma API. No account or key."
-    why: "Deepest trading volume, so its prices are hard to push around. A gap of more than 5 points between Kalshi and Polymarket is shown as a warning, never as a direction."
+    provides: "The same four election markets from the largest prediction market by trading volume."
+    feeds: "Blended with Kalshi by trading volume after adjusting for the tendency of markets to overprice long shots."
+    method: "Polymarket's free public API, with no account or key needed."
+    why: "Heavy trading volume makes its prices harder to push around. If Kalshi and Polymarket differ by more than 5 points on a candidate, ForeSight shows a warning rather than picking one."
     cost: Free
     url: https://polymarket.com
+  market_depth:
+    provides: "Order books and the past week of hourly prices for every nomination and party-winner contract priced at 1% or more on Kalshi and Polymarket."
+    feeds: "How wide each candidate's range is. When a price has been swinging more than its bid-ask spread suggests, that candidate's range widens. The spread, the money resting near the best price, and the 24-hour average price are saved with every check."
+    method: "The same free public APIs as the price feeds (Kalshi's order book and hourly price endpoints, Polymarket's order book and price history), checked once an hour, 3 seconds apart."
+    why: "A single quote can be thin or pushed around for a moment. The order book shows how much money stands behind a price, and the price history shows how jumpy it has been. Markets still never carry more than 20% of the forecast."
+    cost: Free
+    url: https://docs.polymarket.com
   wiki_polls:
-    provides: "National and early-state primary polls, and head-to-head general-election polls."
-    feeds: "National primary polls (30% before the primaries, 25% once they start), early states (5% → 25%), head-to-heads (0% until the conventions → 75% in the final two weeks)."
-    method: "Wikipedia's poll tables, read with pandas; our own weighted average (pollster quality, sample size, recency, likely voters first, no flooding by one pollster)."
-    why: "Wikipedia's editors list nearly every public poll with its source, free and in one place. Averaging them ourselves avoids scraping RealClearPolling (brittle, and its terms forbid it) and lets us correct for each pollster's known lean."
+    provides: "National primary polls, early-state polls, and general-election head-to-head polls."
+    feeds: "National primary polls (30% before primaries, 25% once voting starts), early states (5% rising to 25%), and head-to-head matchups (0% until conventions, rising to 75% in the final two weeks)."
+    method: "Reads Wikipedia's poll tables and builds our own weighted average, factoring in pollster quality, sample size, recency, and likely voters while keeping any single pollster from flooding the average."
+    why: "Wikipedia editors compile nearly every public poll with links to the originals, free and in one place. Averaging them ourselves avoids scraping sites whose terms forbid it and lets us adjust for each pollster's known lean."
     cost: Free
     url: https://en.wikipedia.org/wiki/Opinion_poll
   approval:
-    provides: "The sitting president's job approval."
-    feeds: "Fundamentals (with the economy): 30% of the party race until the conventions, fading to 5% by election day."
-    method: "Our average of the national approval polls on Wikipedia, 14-day half-life."
-    why: "Presidential approval is the single strongest fundamentals predictor of whether the president's party keeps the White House. We average many pollsters rather than rely on any single one (Gallup, the longest-running series, ended its presidential approval polling in 2026)."
+    provides: "The sitting president's job approval rating."
+    feeds: "Fundamentals (alongside the economy): 30% of the party race until the conventions, fading to 5% by Election Day."
+    method: "Our weighted average of national approval polls on Wikipedia, where polls lose half their weight every 14 days."
+    why: "Presidential approval is one of the strongest historical clues to whether the sitting president's party keeps the White House. Averaging many pollsters avoids relying on any single survey (Gallup ended its long-running approval poll in 2026)."
     cost: Free
     url: https://en.wikipedia.org/wiki/United_States_presidential_approval_rating
   manual:
-    provides: "Favorability within each candidate's own party, party favorability gap, trust on the top issue, party ID, generic ballot."
-    feeds: "In-party favorability (15% of the nomination model before the primaries) and national party mood (30% of the party race until the conventions)."
-    method: "Entered by hand in the Manual data form, with a date and a source link for every number."
-    why: "No free, stable API publishes these. They matter: favorability shows a candidate's ceiling within their party, and the gaps between the parties capture national mood. A red dot means they're older than 3 weeks; they still count, with doubled uncertainty."
+    provides: "Candidate favorability within their own party, the favorability gap between the two parties, which party voters trust on the top issue, party identification, and the generic congressional ballot."
+    feeds: "Own-party favorability (15% of the nomination forecast before primaries) and national party mood (30% of the party race until conventions)."
+    method: "Entered by hand in the Manual data form, with a date and source link for every entry."
+    why: "No free, reliable data feed publishes these numbers, yet they matter: favorability shows a candidate's ceiling inside their party, and party gaps capture the national mood. A red dot means an entry is over 3 weeks old; it still counts, but with wider uncertainty."
     cost: Your time, weekly
     toggle: false
   fred:
-    provides: "Real GDP growth and real disposable income per person."
-    feeds: "Fundamentals (with approval)."
-    method: "FRED's free API with a free key; without a key, the DBnomics mirror of the same BEA data."
-    why: "The official Bureau of Economic Analysis series, with revisions tracked. Unemployment, inflation and sentiment were left out: they overlap with GDP, income and approval."
+    provides: "Inflation-adjusted GDP growth and disposable income per person."
+    feeds: "Fundamentals, alongside presidential approval."
+    method: "The Federal Reserve's FRED API with a free key, or DBnomics' public mirror of the same Bureau of Economic Analysis data if no key is set."
+    why: "Uses the official Bureau of Economic Analysis figures and tracks revisions. Unemployment, inflation, and consumer sentiment are left out because they overlap heavily with GDP, income, and approval."
     cost: Free (optional free key)
     url: https://fred.stlouisfed.org/series/A191RL1Q225SBEA
   fec:
-    provides: "Who has filed to run, cash on hand and small-donor money."
-    feeds: "Small donors and cash (5% of the nomination model) and 'declared' status proposals."
-    method: "The official openFEC API, one request at a time (free key; the shared demo key works but is slow). Checked weekly until a tracked candidate files, then daily."
-    why: "The legal record of who is running and how much they've raised. Money adds little once polls and endorsements are counted, so it gets a small weight; before someone files, it counts as unknown, not zero."
+    provides: "Official campaign filings, cash on hand, and small-donor fundraising."
+    feeds: "Small donors and cash (5% of the nomination forecast) and alerts when a tracked candidate formally declares."
+    method: "The Federal Election Commission's public API. Checked weekly until a tracked candidate files, then daily."
+    why: "The official legal record of who has entered the race and how much they have raised. Fundraising adds only a little once polls and endorsements are counted, so it carries a small weight; before someone files, it is treated as unknown rather than zero."
     cost: Free (optional free key)
     url: https://api.open.fec.gov/developers/
   status:
-    provides: "Who has declared, withdrawn or declined."
-    feeds: "Who is in the race math. Changes are proposals you accept in Notices; nothing changes on its own."
-    method: "Wikipedia's primaries pages for the current cycle ('Candidates' sections) plus FEC filings."
-    why: "Status changes are rare but decisive, so they are never automatic: a person must accept each one."
+    provides: "Who has declared, declined, or withdrawn from the race."
+    feeds: "Determines who stays in the forecast math. Every change appears as a proposal in Notices so nothing changes without your approval."
+    method: "Checks Wikipedia's primary pages for the current cycle alongside FEC filings."
+    why: "A candidate entering or leaving reshapes the whole race, so status changes always wait for human confirmation."
     cost: Free
     url: https://www.fec.gov/data/candidates/president/
   wiki_bios:
-    provides: "Each candidate's whole profile: portrait, summary, current role and offices held, and their positions on the 12 issues."
-    feeds: "Profiles, Issues and the Compass (display). It never feeds the forecast."
-    method: "Built automatically, with no AI: the candidate's Wikipedia page and Wikidata entry are found by search and checks; the summary and every stance are quoted word for word from Wikipedia (each links to the passage); offices come from Wikidata; compass scores come from published keyword rules. Weekly, and straight away for any new name."
-    why: "Profiles must never depend on an AI model. Quoting sources by fixed rules keeps every word checkable, and a new candidate gets a full profile within a refresh."
+    provides: "Each candidate's portrait, short summary, current role, offices held, and quoted positions on the issues."
+    feeds: "Profiles, Issues, and the Compass. Never feeds the forecast math."
+    method: "Assembled automatically without AI. It finds each candidate's Wikipedia and Wikidata pages, plus related articles such as \"Political positions of\" and \"Governorship of\" pages, and quotes the sentences that best state each position, word for word with a link. Sections and their subsections are read together, and country headings such as China or Israel are filed under the right issue. Where a candidate lists an official website, its issues page is quoted the same way. Updates weekly and whenever a new candidate appears."
+    why: "Keeps profiles transparent and free of AI. Quoting public sources by fixed rules means every sentence can be checked, and new candidates get a profile right away."
     cost: Free
     url: https://www.wikidata.org
   voteview:
-    provides: "DW-NOMINATE scores: where members of Congress actually vote."
-    feeds: "The compass's economic axis for (former) members of Congress, blended half and half with the issue rubric."
-    method: "Voteview's free members file, refreshed monthly."
-    why: "The standard academic measure of voting ideology, a check on scoring by statements alone."
+    provides: "How members of Congress actually vote: an overall voting score (DW-NOMINATE) and their votes on about 130 chosen roll calls."
+    feeds: "Issues, profiles, and the Compass. Each chosen roll call is about one subject, such as Ukraine aid, a war powers resolution, or an arms sale, so a yes or no shows where a member stands. Votes outrank quoted statements when an issue is scored. The overall score is blended half and half with the issue scores on the compass's economic axis."
+    method: "Voteview's free public files, read monthly. Every roll call on the list is checked against Voteview's own date, bill number, and tally before a vote is used. Package bills that bundle several subjects are left out."
+    why: "The standard academic record of congressional votes. A vote is harder to spin than a statement."
     cost: Free
     url: https://voteview.com
+  bills:
+    provides: "Bills each member of Congress sponsored or cosponsored since 2019, with the bill's title and subject."
+    feeds: "Issues and profiles, as lines such as \"Sponsored 14 bills on China and Taiwan, including…\". Sponsored bills set an issue's score when there are no votes on it."
+    method: "The Library of Congress bill records behind Congress.gov, downloaded in bulk from GovInfo with no key. Checked weekly. A bill counts only when its title clearly fits the issue, and ceremonial bills are skipped. If the download fails, the last saved bills stay in place."
+    why: "What someone chooses to write and sign their name to shows their priorities, including on subjects that rarely reach a floor vote."
+    cost: Free
+    url: https://www.govinfo.gov/bulkdata/BILLSTATUS
   gdelt:
-    provides: "News volume (\"buzz\") over 30 days."
-    feeds: "Display only. It never feeds the forecast."
-    method: "GDELT's free DOC API, three candidates per refresh in rotation through the top 10 (one request every 6 s), with a 6-hour back-off when it rate-limits."
-    why: "Attention is not support, so it's context, not a signal."
+    provides: "30-day trend of how often each candidate is mentioned in news coverage."
+    feeds: "A backup attention chart on profiles when Wikipedia pageviews are missing. Never feeds the forecast."
+    method: "GDELT's free news-monitoring API, once a day, three top-10 candidates at a time in rotation, pausing for 6 hours if rate-limited."
+    why: "Media attention is not the same as voter support, so it is only background. Wikipedia pageviews now cover every candidate daily and more reliably, so GDELT is checked less often and kept as a backup."
     cost: Free
     url: https://www.gdeltproject.org
   ddhq:
     provides: "Decision Desk HQ polling averages and race calls."
-    feeds: "A comparison line only, if switched on."
-    method: "Their account-based API. Off by default."
-    why: "High quality, but it needs a paid key; the app does everything without it."
+    feeds: "Shown for comparison only when enabled."
+    method: "Decision Desk HQ's paid API. Switched off by default."
+    why: "A respected source, but it requires a paid key and ForeSight works fully without it."
     cost: Paid key

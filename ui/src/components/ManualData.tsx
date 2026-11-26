@@ -6,12 +6,12 @@ import { siteName } from "../links";
 import { SourceLink } from "./SourceLink";
 
 const TYPES: { id: ManualInput["input_type"]; label: string; help: string }[] = [
-  { id: "in_party_fav", label: "In-party favorability", help: "One candidate: % favorable, % unfavorable and % haven't heard enough, among their own party's voters (YouGov/Economist crosstabs, Emerson, Pew)." },
-  { id: "party_fav_gap", label: "Party favorability gap", help: "Democratic party net favorability minus Republican party net favorability (Pew, YouGov, NBC, Quinnipiac)." },
-  { id: "top_issue_trust_gap", label: "Party trusted on top issue", help: "% trusting Democrats minus % trusting Republicans on the issue voters rank first (YouGov, AP-NORC)." },
-  { id: "party_id_gap", label: "Party ID with leaners", help: "Democrats + lean Democratic minus Republicans + lean Republican (Pew NPORS)." },
-  { id: "generic_ballot", label: "Generic congressional ballot", help: "Democratic minus Republican margin, in points." },
-  { id: "approval", label: "Presidential approval (backup)", help: "Only if Wikipedia's approval table goes stale: % approve and % disapprove." },
+  { id: "in_party_fav", label: "In-party favorability", help: "For one candidate: % favorable, % unfavorable, and % who haven't heard enough to say, among voters in their own party (such as YouGov/Economist, Emerson, or Pew)." },
+  { id: "party_fav_gap", label: "Party favorability gap", help: "Democratic net favorability minus Republican net favorability, in points (such as Pew, YouGov, NBC, or Quinnipiac)." },
+  { id: "top_issue_trust_gap", label: "Party trusted on top issue", help: "% trusting Democrats minus % trusting Republicans on voters' top issue (such as YouGov or AP-NORC)." },
+  { id: "party_id_gap", label: "Party identification (with leaners)", help: "Democrats and Democratic leaners minus Republicans and Republican leaners, in points (such as Pew NPORS)." },
+  { id: "generic_ballot", label: "Generic congressional ballot", help: "Democratic share minus Republican share in national congressional ballot polls, in points." },
+  { id: "approval", label: "Presidential approval (backup)", help: "Backup only if Wikipedia's approval table stops updating: % approve and % disapprove." },
 ];
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -41,7 +41,7 @@ export function ManualData({ onSaved }: { onSaved: () => void }) {
         favorable: num("favorable"), unfavorable: num("unfavorable"), no_opinion: num("no_opinion"),
         approve: num("approve"), disapprove: num("disapprove"), as_of_date: form.as_of_date, source_url: form.source_url,
       });
-      setMsg("Saved. It counts from the next refresh.");
+      setMsg("Saved. This will be included on the next refresh.");
       setForm({ as_of_date: today(), source_url: "" });
       setEntries(await api.manual());
       onSaved();
@@ -56,7 +56,7 @@ export function ManualData({ onSaved }: { onSaved: () => void }) {
   return (
     <div className="manual">
       <form onSubmit={save} className="form">
-        <label className="field"><span className="label">What</span>
+        <label className="field"><span className="label">Metric</span>
           <select value={type} onChange={(e) => { setType(e.target.value as ManualInput["input_type"]); setForm({ as_of_date: form.as_of_date, source_url: form.source_url }); }}>
             {TYPES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
           </select>
@@ -97,12 +97,12 @@ export function ManualData({ onSaved }: { onSaved: () => void }) {
       </form>
       <div className="manual-list">
         <div className="label">Entered so far</div>
-        {entries.length === 0 && <p className="muted small">Nothing yet. Until you add numbers, favorability and party mood count as neutral.</p>}
+        {entries.length === 0 && <p className="muted small">No entries yet. Until you add numbers here, favorability and national party mood are treated as neutral.</p>}
         <ul>
           {entries.slice(0, 30).map((e, i) => (
             <li key={i} className="small">
               <span className="sans">{TYPES.find((x) => x.id === e.input_type)?.label}</span>
-              {e.candidate_id ? ` · ${e.candidate_id}` : ""} · {e.value ?? (e.favorable != null ? `${e.favorable}/${e.unfavorable}/${e.no_opinion ?? "–"}` : `${e.approve}/${e.disapprove}`)}
+              {e.candidate_id ? ` · ${e.candidate_id}` : ""} · {e.value ?? (e.favorable != null ? `${e.favorable}/${e.unfavorable}/${e.no_opinion ?? "n/a"}` : `${e.approve}/${e.disapprove}`)}
               {" · "}{longDate(e.as_of_date)} · <SourceLink href={e.source_url}>{siteName(e.source_url)}</SourceLink>
             </li>
           ))}

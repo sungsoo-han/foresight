@@ -5,7 +5,7 @@
 #             top_issue_trust_gap (value: % trust D - % trust R on top issue)
 #             party_id_gap (value: D+lean - R+lean)
 #             generic_ballot (value: D - R margin)
-#             approval (approve, disapprove) — backup if Wikipedia table goes stale
+#             approval (approve, disapprove): backup if Wikipedia table goes stale
 # Seeded Nov 25, 2026 by the builder from sourced polls (docs/manual_inputs_research.yaml); Samuel keeps these
 # up to date with the Manual data form.
 entries:
