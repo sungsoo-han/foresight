@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 import requests
 import requests_cache
 
-from ..config_loader import settings
+from ..config_loader import api_key, settings
 from ..paths import cache_dir
 
 
@@ -74,7 +74,7 @@ def _session() -> requests_cache.CachedSession:
                 str(cache_dir() / "http_cache"), backend="sqlite", expire_after=0,
                 allowable_codes=(200,), stale_if_error=False,
             )
-            s.headers["User-Agent"] = settings()["user_agent"]
+            s.headers["User-Agent"] = user_agent()
             # No cookies, ever. Wikipedia answers with "Vary: Cookie" and sets tracking cookies, so a session that
             # kept them never matched its own cached pages again and re-fetched everything on every run.
             s.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
@@ -82,10 +82,25 @@ def _session() -> requests_cache.CachedSession:
         return s
 
 
+def contact() -> Optional[str]:
+    """Optional contact (URL or email) for the User-Agent, from FORESIGHT_CONTACT in the env or keys.env, never the repo.
+    Wikimedia allows far more requests per minute from clients that name a contact."""
+    c = (api_key("FORESIGHT_CONTACT") or "").strip()
+    return c or None
+
+
+def user_agent() -> str:
+    ua = settings()["user_agent"]
+    c = contact()
+    return f"{ua[:-1]}; {c})" if c and ua.endswith(")") else (f"{ua} ({c})" if c else ua)
+
+
 def min_gap(host: str) -> float:
     h = settings()["http"]
     if host in h.get("api_hosts", []):
         return float(h["min_gap_s_api"])
+    if contact() and host in h.get("host_gaps_with_contact", {}):
+        return float(h["host_gaps_with_contact"][host])
     return float(h.get("host_gaps", {}).get(host, h["min_gap_s_default"]))
 
 
