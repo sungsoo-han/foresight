@@ -16,7 +16,7 @@ import logging
 import re
 import threading
 import time
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
 
@@ -32,7 +32,8 @@ WD = "https://www.wikidata.org/w/api.php"
 SOURCE = "wiki_bios"
 SWING = {"Arizona", "Georgia", "Michigan", "Nevada", "North Carolina", "Pennsylvania", "Wisconsin"}
 PARTY_QID = {"Q29552": "D", "Q29468": "R"}
-HUMAN, POLITICIAN = "Q5", "Q82955"
+HUMAN, POLITICIAN, US_QID = "Q5", "Q82955", "Q30"
+UNMATCHED_TTL = timedelta(days=7)
 PROFILE_VERSION = 3          # bump when extraction/scoring changes: older stored profiles are rebuilt automatically
 _BUILD_LOCK = threading.Lock()
 
@@ -107,12 +108,12 @@ def _q(b: dict, k: str) -> Optional[str]:
 
 def facts_for(qids: list[str]) -> dict[str, dict]:
     """Everything the profiles need from Wikidata, for all candidates at once."""
-    blank = lambda: {"P31": [], "P106": [], "P102": [], "P1157": [], "P856": [], "elections": {}, "label": "", "desc": "", "p39": []}  # noqa: E731
+    blank = lambda: {"P31": [], "P106": [], "P102": [], "P1157": [], "P856": [], "P27": [], "P570": [], "elections": {}, "label": "", "desc": "", "p39": []}  # noqa: E731
     out: dict[str, dict] = {q: blank() for q in qids}
     for i in range(0, len(qids), 80):
         chunk = qids[i:i + 80]
         values = " ".join(f"wd:{q}" for q in chunk)
-        unions = " UNION ".join(f'{{ ?item wdt:{pp} ?val . BIND("{pp}" AS ?prop) }}' for pp in ("P31", "P106", "P102", "P1157", "P3602", "P856"))
+        unions = " UNION ".join(f'{{ ?item wdt:{pp} ?val . BIND("{pp}" AS ?prop) }}' for pp in ("P31", "P106", "P102", "P1157", "P3602", "P856", "P27", "P570"))
         for b in _sparql(f"""SELECT ?item ?prop ?val ?valLabel ?itemLabel ?itemDescription WHERE {{
               VALUES ?item {{ {values} }} {unions}
               SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }} }}"""):
@@ -162,17 +163,25 @@ def qids_for_titles(titles: list[str]) -> dict[str, str]:
 
 # ───────────────────────── identity ─────────────────────────
 
-def _accept(c: Candidate, title: str, qid: str, f: dict, seeded: bool) -> bool:
+def _accept(c: Candidate, title: str, qid: str, f: dict, seeded: bool, *, allow_nonpolitical: bool = False) -> bool:
     if HUMAN not in f["P31"]:
         return False
     if seeded:
         return True
-    political = POLITICIAN in f["P106"] or f["p39"] or f["elections"]
+    political = bool(POLITICIAN in f["P106"] or f["p39"] or f["elections"])
     raw = f["label"] if f["label"] and not re.fullmatch(r"Q\d+", f["label"]) else title.replace("_", " ")
     label = re.sub(r"\s*\(.*?\)\s*$", "", raw)        # "John McEntee (political aide)" → "John McEntee"
-    name_ok = normalize_name(label).split()[-1:] == normalize_name(c.name).split()[-1:]
+    lp, cp = normalize_name(label).split(), normalize_name(c.name).split()
     parties = {PARTY_QID[p] for p in f["P102"] if p in PARTY_QID}
-    return bool(name_ok and political and (not parties or c.party in parties))
+    if parties and c.party not in parties:
+        return False
+    if political:
+        return bool(lp and cp and lp[-1] == cp[-1])
+    if not allow_nonpolitical or f.get("P570"):
+        return False
+    full_name_ok = bool(lp and cp and (lp == cp or (len(lp) >= 2 and len(cp) >= 2 and lp[0] == cp[0] and lp[-1] == cp[-1])))
+    american = c.party in parties or US_QID in f.get("P27", []) or bool(re.search(r"\b(american|u\.s\.|united states)\b", f.get("desc") or "", re.I))
+    return full_name_ok and american
 
 
 def _store_identity(c: Candidate, title: str, qid: str, f: dict, seeded: bool) -> dict:
@@ -184,11 +193,28 @@ def _store_identity(c: Candidate, title: str, qid: str, f: dict, seeded: bool) -
     return row
 
 
+def _store_unmatched_identity(c: Candidate) -> None:
+    with store.tx() as con:
+        con.execute("INSERT OR REPLACE INTO identities VALUES (?,?,?,?,?,?)",
+                    (c.id, None, None, None, "unmatched", store.now_iso()))
+
+
+def _is_recently_unmatched(row: Any, now: Optional[datetime] = None) -> bool:
+    if row["wikidata_id"] or row["confidence"] != "unmatched":
+        return False
+    checked = store.parse_iso(row["checked_at"])
+    if checked is None:
+        return False
+    return ((now or datetime.now(timezone.utc)) - checked) < UNMATCHED_TTL
+
+
 def resolve_identity(c: Candidate) -> Optional[dict]:
     """Find one candidate's Wikipedia page and Wikidata item (used for new names during the bios step)."""
     cached = store.q1("SELECT * FROM identities WHERE candidate_id=?", (c.id,))
     if cached and cached["wikidata_id"]:
         return dict(cached)
+    if cached and not c.wikipedia_title and _is_recently_unmatched(cached):
+        return None
     return resolve_identities([c]).get(c.id)
 
 
@@ -196,8 +222,10 @@ def resolve_identities(cands: list[Candidate]) -> dict[str, dict]:
     """Identities for many candidates with a handful of requests: one batch of Wikipedia page → Wikidata ids, a
     Wikipedia search only for names without a page, then one batched Wikidata facts query to check them."""
     out: dict[str, dict] = {}
-    known = {r["candidate_id"]: dict(r) for r in store.q("SELECT * FROM identities WHERE wikidata_id IS NOT NULL")}
-    todo = [c for c in cands if c.id not in known]
+    rows = store.q("SELECT * FROM identities")
+    known = {r["candidate_id"]: dict(r) for r in rows if r["wikidata_id"]}
+    unmatched = {r["candidate_id"] for r in rows if _is_recently_unmatched(r)}
+    todo = [c for c in cands if c.id not in known and (c.wikipedia_title or c.id not in unmatched)]
     out.update({c.id: known[c.id] for c in cands if c.id in known})
     if not todo:
         return out
@@ -212,11 +240,18 @@ def resolve_identities(cands: list[Candidate]) -> dict[str, dict]:
     facts = facts_for(list(dict.fromkeys(t2q.values())))
     for c in todo:
         seeded = bool(c.wikipedia_title)
-        for t in options[c.id]:
-            q = t2q.get(t)
-            if q and q in facts and _accept(c, t, q, facts[q], seeded):
-                out[c.id] = _store_identity(c, t, q, facts[q], seeded)
+        matched = False
+        for allow_nonpolitical in ((False,) if seeded else (False, True)):
+            for t in options[c.id]:
+                q = t2q.get(t)
+                if q and q in facts and _accept(c, t, q, facts[q], seeded, allow_nonpolitical=allow_nonpolitical):
+                    out[c.id] = _store_identity(c, t, q, facts[q], seeded)
+                    matched = True
+                    break
+            if matched:
                 break
+        if not matched:
+            _store_unmatched_identity(c)
     return out
 
 
@@ -569,11 +604,21 @@ def refresh_all(cands: list[Candidate]) -> int:
         _BUILD_LOCK.release()
 
 
+def is_building() -> bool:
+    """True while a background thread is actively building automated profiles."""
+    return _BUILD_LOCK.locked()
+
+
 def stale(cands: list[Candidate]) -> list[Candidate]:
-    """Candidates with no automated profile, or one built by an older version of the rules."""
+    """Candidates with no automated profile, or one built by an older version of the rules
+    (excluding names whose recent identity lookup found no match)."""
     have = {r["candidate_id"]: r["json"] for r in store.q("SELECT candidate_id, json FROM auto_profiles")}
+    unmatched = {r["candidate_id"] for r in store.q("SELECT * FROM identities WHERE wikidata_id IS NULL")
+                 if _is_recently_unmatched(r)}
     out = []
     for c in cands:
+        if c.id in unmatched and not c.wikipedia_title:
+            continue
         j = have.get(c.id)
         if j is None or json.loads(j).get("version", 1) < PROFILE_VERSION:
             out.append(c)

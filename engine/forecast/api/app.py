@@ -256,8 +256,9 @@ def create_app(schedule: bool = False) -> FastAPI:
                                 cand.id in board)
             if p.x is not None and p.y is not None:
                 pts.append(p)
-        from ..autoprofile import stale
-        return S.CompassResponse(points=pts, rubric_md=P.rubric_md(), building=len(stale(list(content.current_registry()))))
+        from ..autoprofile import is_building, stale
+        building = len(stale(list(content.current_registry()))) if is_building() else 0
+        return S.CompassResponse(points=pts, rubric_md=P.rubric_md(), building=building)
 
     @app.get("/api/pulls", response_model=list[S.Pull])
     def pulls(limit: int = Query(30, ge=1, le=500)) -> list[S.Pull]:
