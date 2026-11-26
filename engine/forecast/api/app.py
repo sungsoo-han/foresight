@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 from pathlib import Path
@@ -432,5 +433,19 @@ def create_app(schedule: bool = False) -> FastAPI:
                 raise HTTPException(404, "Photo is being prepared", headers={"Retry-After": "5", "Cache-Control": "no-store"})
             raise HTTPException(404, "No photo", headers={"Cache-Control": "no-store"})
         return FileResponse(p, media_type="image/jpeg", headers={"Cache-Control": "max-age=86400"})
+
+    static_env = os.environ.get("FORECAST_STATIC_DIR")
+    if static_env:
+        static_root = Path(static_env).resolve()
+        index_html = static_root / "index.html"
+        if index_html.is_file():
+            @app.get("/{full_path:path}")
+            def spa(full_path: str):
+                if full_path.startswith("api/") or full_path == "api":
+                    raise HTTPException(404, "Not found")
+                target = (static_root / full_path).resolve()
+                if full_path and target.is_file() and static_root in target.parents:
+                    return FileResponse(target)
+                return FileResponse(index_html)
 
     return app

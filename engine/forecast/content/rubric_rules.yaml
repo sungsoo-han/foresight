@@ -10,35 +10,37 @@
 #
 # Votes and bills outrank these rules: a score from roll calls replaces a score from text, and a score from sponsored
 # bills replaces one from text when there are no votes. AI & tech has no text rules at all (votes and bills only).
-negations: ["oppos", "against", "reject", "criticiz", "criticis", "condemn", "voted no", "repeal", "end the", "ending",
+negations: ["oppos", "against", "reject", "criticiz", "criticis(?!m)", "critic of", "opponent of", "condemn", "voted no", "repeal", "end the", "ending",
             "to end\\b", "ended", "questioned", "doubt", "skeptic", "sceptic", "deny", "denies", "denied", "dismiss", "abolish",
-            "overturn", "eliminat", "scrap", "dismantle", "defund", "veto", "block", "refus", "not support",
-            "no longer", "would not", "will not", "did not", "does not", "declined", "moratorium", "roll back",
-            "rolled back", "withdr", "pull out", "pulled out", "rescind", "revok", "walk back", "walked back",
+            "overturn", "eliminat", "scrap", "dismantle", "defund", "veto", "block", "refus", "not support", "not in favor",
+            "no intention", "no longer", "would not", "will not", "did not", "does not", "declined", "moratorium", "roll back",
+            "rolled back", "withdr", "withhold", "pull out", "pulled out", "rescind", "revok", "walk back", "walked back",
             "walking back", "backed away", "back away", "abandon", "dropped", "revers", "distanc", "stopped", "halt",
-            "anti-", "cancel", "disagree", "undermin"]
+            "cancel", "disagree", "undermin"]
 # Words after the match that turn it around ("military action against Iran … would be a mistake").
-negations_after: ["mistake", "bad idea", "a disaster", "catastroph", "would be wrong", "immoral", "unjust", "did not deter",
-                  "does not deter", "does not work", "has failed", "have failed"]
+negations_after: ["mistake", "bad idea", "a disaster", "would be wrong", "immoral", "unjust", "did not deter",
+                  "does not deter", "does not work", "has failed", "have failed", "raise prices", "cost-of-living",
+                  "harming ", "class [1-4] misdemeanor"]
 rules:
   tax:        # minus: tax the top, protect benefits · plus: cut taxes and spending
     - {pattern: "wealth tax|billionaires?.? tax|tax(es)? on (the )?(wealthy|rich|billionaires|millionaires|ultra-wealthy|wealthiest)|(raise|raising|higher|increase|increasing) taxes on (the )?(wealthy|rich|corporations|top)", pole: -5}
-    - {pattern: "(raise|raising|increase|increasing) (the )?(corporate|top|income|capital gains) tax|tax increases?", pole: -4, neg: ["from", "instead of", "rather than", "without", "avoid"]}
+    - {pattern: "(raise|raising|increase|increasing) (the )?(corporate|top|income|capital gains) tax|tax increases?", pole: -4, neg: ["from", "instead of", "rather than", "without", "avoid", "no "]}
     - {pattern: "(expand|expanding|protect|protecting|strengthen|strengthening) (social security|medicare)|(expand|expanding|increase|increasing|larger|bigger) (the )?(child tax credit|earned income tax credit)", pole: -3}
     - {pattern: "flat tax|abolish(ing)? the (irs|income tax)|eliminat\\w* (the )?(state |federal )?income tax|fair ?tax", pole: 8, flip: false}
     - {pattern: "tax cuts?|cut(ting)? taxes|lower(ing)? taxes|tax relief|tax cuts and jobs act", pole: 4}
     - {pattern: "balanced[- ]budget|spending cuts?|cut(ting)? (federal |government )?spending|reduc\\w+ (federal |government )?spending|fiscal(ly)? conservati|rais\\w+ the retirement age|privatiz\\w+ social security|entitlement reform|spending caps?", pole: 4}
   health:     # minus: bigger public role · plus: market-based, repeal the ACA
-    - {pattern: "medicare for all|single[- ]payer|government-run health|universal health ?care|universal coverage", pole: -7}
+    - {pattern: "medicare for all|single[- ]payer|government-run health|universal health ?care|universal coverage", pole: -7, neg_pole: 2}
     - {pattern: "public option|medicare buy-in|(expand|expanding|expanded|expansion of) medicaid|medicaid expansion", pole: -4}
-    - {pattern: "repeal\\w* (of )?(the )?(affordable care act|obamacare|aca\\b|patient protection)|repeal and replace", pole: 6}
+    - {pattern: "repeal\\w* (of )?(the )?(affordable care act|obamacare|aca\\b|patient protection)|repeal and replace", pole: 6, neg_pole: -3}
     - {pattern: "affordable care act|obamacare|\\baca\\b|insulin|drug prices|prescription drug|negotiate .{0,30}prices", pole: -3}
     - {pattern: "health savings accounts?|market-based|free[- ]market (health|approach)|block[- ]grant\\w*|work requirements", pole: 4}
   immigration:   # minus: legal pathways · plus: enforcement first
-    - {pattern: "(abolish\\w*|defund\\w*) (ice|immigration and customs enforcement)", pole: -7, flip: false}
+    - {pattern: "(abolish\\w*|defund\\w*) (ice|immigration and customs enforcement)", pole: -7, neg_pole: 2}
     - {pattern: "(end|ending|ended|eliminat\\w+|abolish\\w*|revok\\w+) (of )?(automatic )?birthright citizenship", pole: 6}
     - {pattern: "(ban|bans|banned|banning|oppos\\w+|against|crack\\w* down on|defund\\w*|end|ending|penaliz\\w+|prohibit\\w*)\\W+(\\w+\\W+){0,3}?sanctuary|anti-\\W*sanctuary", pole: 4, flip: false}
     - {pattern: "mass deportations?|(support\\w*|favor\\w*|call\\w* for|pledg\\w*|promis\\w*|vow\\w*|carry out|launch\\w*|expand\\w*|increas\\w*|speed\\w* up|step\\w* up) .{0,40}deport\\w*|deport\\w* (all|every|millions|illegal|undocumented|criminal)", pole: 6}
+    - {pattern: "(oppos\\w*|opponent of|against|stop\\w*|combat\\w*|curb\\w*|end\\w*) .{0,20}illegal immigration", pole: 3, flip: false}
     - {pattern: "border wall|build(ing)? (the|a) wall|secur\\w+ the border|border security|(stricter|tougher|strict) (immigration )?enforcement|illegal immigration|remain in mexico|title 42", pole: 3}
     - {pattern: "path(way)? to citizenship|dreamers|\\bdaca\\b|dream act|comprehensive immigration reform|legal status|amnesty", pole: -3}
     - {pattern: "(id|identification) cards? for undocumented|(health ?care|medi-cal|medicaid|coverage|eligibility|driver'?s licenses?|in-state tuition|benefits) (to|for) undocumented|sanctuary (city|cities|state)|birthright citizenship|(expand|expanding|increase|increasing) legal immigration|refugee (admissions|resettlement)|welcom\\w+ (refugees|immigrants)", pole: -4}
@@ -47,7 +49,8 @@ rules:
     - {pattern: "overturn\\w* (of )?roe|roe .{0,20}(was )?overturned", pole: 6}
     - {pattern: "(pro-life|anti-abortion)(?! (groups?|activists?|organi[sz]ations?|movement|advocates?|protesters?|lobby|leaders?|voters?|laws?|bills?|legislation|crisis|centers?|clinics?|pregnancy))|opposes abortion|opposed to abortion|opposition to abortion|against abortion|life begins at conception|sanctity of life", pole: 5, flip: false}
     - {pattern: "(leave|left|leaving|return\\w*) .{0,30}to the states|states (should|to) decide", pole: 2}
-    - {pattern: "cover\\w* abortion|abortion (procedures|care|providers|services|pills?)|codif\\w+ roe|abortion rights|reproductive (rights|freedom)|pro-choice|right to (an )?abortion|access to abortion|abortion access|protect\\w* abortion|women's health protection act", pole: -5}
+    - {pattern: "(prevent\\w*|block\\w*|stop\\w*) .{0,45}(restrict\\w*|ban\\w*|outlaw\\w*) .{0,20}abortion", pole: -5, flip: false}
+    - {pattern: "cover\\w* abortion|abortion (procedures|care|providers|services|pills?)|codif\\w+ roe|abortion rights|reproductive (rights|freedom)|pro-choice|right to (an )?abortion|access to abortion|abortion access|protect\\w* abortion|women's health protection act", pole: -5, neg: ["ban", "restrict", "prohibit", "block", "defund", "veto", "limit"]}
     - {pattern: "roe v\\.? wade", pole: -3}
   guns:          # minus: gun limits · plus: gun rights
     - {pattern: "(\\bf|\\bd)[- ]?(rating|grade) from the (nra|national rifle association)", pole: -6, flip: false}
@@ -55,19 +58,20 @@ rules:
     - {pattern: "assault[- ]weapons? ban|ban(s|ned|ning)? (on )?(assault|semi-?automatic)|gun control|background checks|red[- ]flag|gun safety|gun violence prevention|high-capacity magazines?|ghost guns|waiting periods?|stricter gun|gun restrictions|bump stocks", pole: -6, neg: ["eliminat", "repeal", "lift", "loosen", "relax", "roll back", "disagree"]}
     - {pattern: "(?<!twenty-)second amendment|gun rights|right to (keep and )?bear arms|concealed carry|constitutional carry|permitless carry|stand[- ]your[- ]ground|gun owners", pole: 6}
   crime:         # minus: reform, less incarceration · plus: tougher enforcement
-    - {pattern: "defund\\w* (the )?police", pole: -6}
+    - {pattern: "defund\\w* (the )?police", pole: -6, neg_pole: 2}
     - {pattern: "deploy\\w* (the )?national guard|tough on crime|law and order|death penalty|capital punishment|mandatory minimums?|three[- ]strikes|(stiffer|harsher|tougher|longer) (penalties|sentences|sentencing)|truth in sentencing", pole: 5}
-    - {pattern: "criminal justice reform|(end|ending|eliminat\\w+) (of )?cash bail|bail reform|mass incarceration|reduc\\w+ incarceration|sentencing reform|police reform|decriminaliz\\w+|legaliz\\w+ (of )?(recreational )?(marijuana|cannabis)|expung\\w+|clemency|commut\\w+", pole: -4, neg: ["roll back", "repeal"]}
-    - {pattern: "marijuana|cannabis", pole: -3, neg: ["voted against", "oppos"]}
+    - {pattern: "(?<!no mention of )criminal justice reform|(end|ending|eliminat\\w+) (of )?cash bail|bail reform|mass incarceration|reduc\\w+ incarceration|sentencing reform|police reform|decriminaliz\\w+|legaliz\\w+ (of )?(recreational )?(marijuana|cannabis)|expung\\w+|clemency|commut\\w+", pole: -4, neg: ["roll back", "repeal"]}
+    - {pattern: "marijuana|cannabis", pole: -3, neg: ["voted against", "oppos", "recriminaliz", "misdemeanor", "felony"]}
     - {pattern: "(more|additional|hire|hiring|fund\\w*) (police|officers|law enforcement)|back the blue|support\\w* (for )?(the )?(police|law enforcement)", pole: 3}
   climate:       # minus: cut emissions · plus: expand oil and gas
-    - {pattern: "green new deal", pole: -7}
-    - {pattern: "(ban|bans|banned|banning|phase out|phasing out|moratorium on) (on )?(new )?(fracking|offshore drilling|oil|gas|fossil)|net[- ]zero|carbon (tax|pricing|neutral\\w*)|100% (clean|renewable)", pole: -5, flip: false}
-    - {pattern: "(withdr\\w+|leav\\w+|exit\\w*|cancel\\w*) (from )?the paris|climate (change )?(is )?(a )?hoax|global warming (is|was) (a hoax|created)|(doubt\\w*|question\\w*|den\\w+|skeptic\\w*|reject\\w*) .{0,60}(climate change|global warming|scientific consensus|climate science)", pole: 6, flip: false}
-    - {pattern: "drill\\w*|fracking|fossil fuels?|oil and gas|\\bcoal\\b|pipelines?|energy (independence|dominance)|\\blng\\b|natural gas", pole: 4,
+    - {pattern: "green new deal", pole: -7, neg_pole: 2}
+    - {pattern: "(withdr\\w+|leav\\w+|exit\\w*|cancel\\w*) .{0,25}(from )?the paris|climate (change )?(is )?(a )?hoax|global warming (is|was) (a hoax|created)|\\b(doubt\\w*|question\\w*|den(?:y|ies|ied|ying|ial|ier\\w*)|skeptic\\w*|reject\\w*|downplay\\w*|does not know what causes) .{0,60}(climate change|global warming|scientific consensus|climate science|greenhouse gas emissions)|global warming will have .{0,20}positive", pole: 6, flip: false}
+    - {pattern: "(ban|bans|banned|banning|phase out|phasing out|moratorium on) (on )?(new )?(fracking|offshore drilling|oil|gas|fossil)|100% (clean|renewable)", pole: -5, flip: false}
+    - {pattern: "net[- ]zero|carbon (tax|pricing|neutral\\w*)", pole: -5, neg: ["would not", "leav", "exit", "oppos", "against", "repeal", "block"]}
+    - {pattern: "drill\\w*|fracking|fossil fuels?|oil and gas|\\bcoal\\b|pipelines?(?! and hazardous)|energy (independence|dominance)|\\blng\\b|natural gas", pole: 4,
        neg: ["tighten", "oversight", "restrict", "limit", "ban", "phase", "buffer", "regulat", "reduc", "curb", "away from", "stop", "less", "cut", "divest", "sue", "lawsuit", "transition", "replace", "clean up", "tax on", "clos", "shut", "block", "revok", "oppos"]}
     - {pattern: "climate change|global warming|renewable|clean energy|emissions|inflation reduction act|paris (climate )?(agreement|accord)|solar|wind (power|energy)|electric vehicles?", pole: -4,
-       neg: ["rescind", "repeal", "roll back", "withdraw", "scrap", "dismantl", "eliminat", "against", "oppos", "stupid", "hoax"]}
+       neg: ["rescind", "repeal", "roll back", "withdraw", "scrap", "dismantl", "eliminat", "against", "oppos", "block", "stupid", "hoax", "does not know", "downplay"]}
   trade:         # minus: free trade · plus: tariffs and protection
     - {pattern: "tariffs?|protectionis\\w+|trade war|buy american|economic nationalis\\w+", pole: 6, window: 30}
     - {pattern: "free[- ]trade|trans-pacific partnership|\\btpp\\b|trade liberali[sz]ation", pole: -6, window: 30}
@@ -76,27 +80,34 @@ rules:
     - {pattern: "(condemn\\w*|oppos\\w*|critici[sz]\\w*|denounc\\w*) .{0,70}(strikes?|attacks?|bombing|war) (on|against|with|in) (iran|yemen|syria|iraq|venezuela|cuba)|better relations (with|between)|de-?escalat\\w+|divorce is not an option", pole: -5, flip: false}
     - {pattern: "withdr\\w+ .{0,30}(troops|forces)|(cut|cutting|reduc\\w+) (the )?(defense|military|pentagon) (budget|spending)|war powers", pole: -6, neg: ["table", "tabling", "tabled"]}
     - {pattern: "(cut|cutting|end|ending|halt|halting|stop|stopping|oppos\\w+|against|block\\w*|skeptic\\w*|critic\\w*|limit\\w*) .{0,50}(aid|funding|assistance|support|weapons) (to|for) ukraine|(oppos\\w+|against|skeptic\\w*|critic\\w+) .{0,40}(military (aid|intervention|action|involvement)|intervention|the (iraq|afghanistan) war|war in (iraq|afghanistan))|(question\\w*|oppos\\w*|skeptic\\w*|critic\\w*|doubt\\w*) .{0,50}(involvement|engagement|aid|support) (in|to|for) (ukraine|crimea|the war|nato|syria|iraq|afghanistan)", pole: -6, flip: false}
-    - {pattern: "human rights (abuses|violations|record)|genocide|forced labor|adversar\\w+|(national security|security|military|greatest|biggest|existential|geopolitical|serious) threat|threat (to|posed|from)|hawk\\w*|hard[- ]?line\\w*|deterr\\w+|peace through strength|maximum pressure|regime change|banned from entering|authoritarian|dictator\\w*|aggression", pole: 6, flip: false}
+    - {pattern: "hawk\\w*|hard[- ]?line\\w*|peace through strength|maximum pressure|regime change", pole: 6}
+    - {pattern: "human rights (abuses|violations|record)|genocide|forced labor|adversar\\w+|(national security|security|military|greatest|biggest|existential|geopolitical|serious) threat|threat (to|posed|from)|deterr\\w+|banned from entering|aggression", pole: 6, flip: false}
     - {pattern: "sanction\\w*|(military|lethal|security) (aid|assistance|support)|arm(s|ing) (to|for|sales to)|(support\\w*|defend\\w*|stand\\w* with|back\\w*|commit\\w* to|strengthen\\w*) (for |of )?(the )?(ukrain\\w+|taiwan\\w*|nato|hong kong|alliance)|military (action|strikes?|force|intervention) (against|in|on)|increas\\w+ (in )?(defense|military) spending|strong(er)? (military|national defense)|interventionis\\w*", pole: 5}
   israel:        # minus: condition or limit aid · plus: back Israel
-    - {pattern: "(condition\\w*|restrict\\w*|limit\\w*|suspend\\w*|halt\\w*|cut\\w*|end\\w*|block\\w*|withhold\\w*|stop\\w*|reconsider\\w*) .{0,50}(aid|arms|weapons|military (aid|assistance)|sales?|transfers?) .{0,30}(to|for) israel|arms embargo|(call\\w*|demand\\w*|urg\\w*|push\\w*) (for )?(an? )?(immediate |permanent )?cease-?fire|palestinian (rights|statehood|state)|recogni[sz]\\w+ (of )?(a )?palestin\\w+|critic\\w+ (of )?(israel|netanyahu)|humanitarian (crisis|catastrophe)|genocide", pole: -6, window: 25}
-    - {pattern: "(support\\w*|stand\\w* with|defend\\w*|back\\w*|ally of)(\\s+\\w+){0,2}\\s*israel|pro-israel(?! (lobby|groups?|organi[sz]ations?|donors?|pac\\b))|staunch|unwavering|ironclad|israel's right to (exist|defend)|right to defend itself|iron dome|embassy to jerusalem|recogni[sz]\\w+ jerusalem|anti-?bds|(against|oppos\\w+|ban\\w*) (the )?(bds|boycott)", pole: 6}
+    - {pattern: "unconditional (aid|support) (to|for) israel|refus\\w+ to (acknowledge|call|recognize).{0,25}genocide", pole: 6, flip: false}
+    - {pattern: "(condition\\w*|restrict\\w*|limit\\w*|suspend\\w*|halt\\w*|cut\\w*|end\\w*|block\\w*|withhold\\w*|stop\\w*|reconsider\\w*) .{0,50}(aid|arms|weapons|funding|military (aid|assistance|funding)|sales?|transfers?) .{0,30}(to|for) israel|arms embargo|(call\\w*|demand\\w*|urg\\w*|push\\w*) (for )?(an? )?(immediate |permanent )?cease-?fire|palestinian (rights|statehood|state)|recogni[sz]\\w+ (of )?(a )?palestin\\w+", pole: -6, window: 40}
+    - {pattern: "(oppos\\w*|critici[sz]\\w*) (the )?(u\\.s\\.? |united states |american |unconditional |further |additional |ongoing |continued |all )?(military |weapons |arms |defense )?(aid|arms|weapons|funding|assistance|sales?|transfers?) (to|for) israel", pole: -6, window: 25}
+    - {pattern: "critic\\w* (of )?(israel|netanyahu)", pole: -6, flip: false}
+    - {pattern: "(support\\w*|stand\\w* with|defend\\w*|back\\w*|ally of)(\\s+\\w+){0,2}\\s*israel|pro-israel(?! (?:[a-z]+ ){0,2}(?:lobby|groups?|organi[sz]ations?|donors?|pac\\b))|staunch|unwavering|ironclad|israel's right to (exist|defend)|right to defend itself|iron dome|embassy to jerusalem|recogni[sz]\\w+ jerusalem|anti-?bds|(against|oppos\\w+|ban\\w*) (the )?(bds|boycott)", pole: 6}
+    - {pattern: "humanitarian (crisis|catastrophe)|genocide", pole: -6, flip: false}
   labor:         # minus: unions and antitrust · plus: business-friendly
     - {pattern: "right[- ]to[- ]work", pole: 6}
-    - {pattern: "pro act|protecting the right to organize|collective bargaining|labor unions?|trade unions?|unioniz\\w+|organized labor|striking workers|picket line|workers' rights|union members", pole: -5, neg: ["ban", "restrict", "strip", "curb", "limit", "weaken"]}
-    - {pattern: "(raise|raising|increase|increasing|higher|\\$15|\\$17) .{0,30}minimum wage|minimum wage (increase|hike)|living wage|paid (family|sick|parental) leave|antitrust|break(ing)? up|monopol\\w+|price gouging|stock buybacks?|corporate greed", pole: -4}
+    - {pattern: "pro act|protecting the right to organize|collective bargaining|labor unions?|trade unions?|unioniz\\w+|organized labor|striking workers|picket line|workers' rights|union members", pole: -5, neg: ["ban", "restrict", "strip", "curb", "limit", "weaken", "stop"]}
+    - {pattern: "(raise|raising|increase|increasing|higher|\\$15|\\$17) .{0,30}minimum wage|minimum wage (increase|hike)|living wage|paid (family|sick|parental) leave|anti-?monopol\\w*|antitrust|break(ing)? up|monopol\\w+|price gouging|stock buybacks?|corporate greed", pole: -4}
     - {pattern: "deregulat\\w*|(cut|cutting|reduc\\w+) regulations?|red tape|business-friendly|pro-business", pole: 4}
   social:        # minus: LGBTQ rights, public schools · plus: traditional values, school choice
     - {pattern: "marriage is between (a|one) man and (a|one) woman|between a man and a woman|(ban|bans|banned|banning|restrict\\w*|prohibit\\w*|bar|bars|barred|barring|criminali[sz]\\w+|outlaw\\w*) .{0,50}(transgender|gender[- ]affirming|drag|critical race theory|\\bdei\\b|diversity, equity|books|pronouns)|gender[- ]affirming care .{0,50}(a (federal )?crime|illegal|a felony)|don't say gay|parental rights in education|bathroom bill|biological (sex|males?|women)|traditional (marriage|values|family)|school prayer|ten commandments|anti-woke|defense of marriage", pole: 5}
-    - {pattern: "same-sex marriage|gay marriage|marriage equality|lgbtq?\\+? rights|gay rights|transgender rights|gender-affirming care|equality act|respect for marriage act|conversion therapy", pole: -5, neg: ["ban", "restrict", "prohibit", "bar ", "oppos", "against", "rolled back"]}
+    - {pattern: "(ban\\w*|prohibit\\w*|outlaw\\w*|end\\w*) .{0,25}conversion therapy", pole: -5, flip: false}
+    - {pattern: "same-sex marriage|gay marriage|marriage equality|lgbtq?\\+? rights|gay rights|transgender rights|gender-affirming care|equality act|respect for marriage act", pole: -5, neg: ["ban", "restrict", "prohibit", "bar ", "oppos", "against", "rolled back"]}
     - {pattern: "(abolish\\w*|eliminat\\w*|clos\\w+|dismantl\\w*|shut\\w* down) (the )?(u\\.s\\. |federal )?department of education", pole: 6, flip: false}
-    - {pattern: "school choice|vouchers?|charter schools?|education savings accounts?|homeschool\\w*|religious (liberty|freedom)", pole: 4}
+    - {pattern: "school choice|vouchers?|charter schools?|education savings accounts?|homeschool\\w*|religious (liberty|freedom) (exemption|restoration|bill|law|act)", pole: 4}
     - {pattern: "(fund\\w*|funding for|invest\\w* in|support\\w* for|money for) public (schools|education)|teacher (pay|salaries)|teachers' unions?|universal (pre-?k|preschool|pre-kindergarten)|free school (meals|lunch)", pole: -3}
   democracy:     # minus: open access, limits on surveillance · plus: stricter rules, security powers
     - {pattern: "stolen election|election was stolen|(rigged|stolen) (the )?2020|overturn\\w* (the )?(results of the )?2020|2020 (presidential )?election (was )?(rigged|stolen|fraud\\w*)|object\\w* to (the )?(certif\\w+|counting)|refus\\w+ to certify|fake electors", pole: 7, sub: elections, neg: ["compared", "likened"]}
     - {pattern: "voter fraud|election integrity|rigged (election|outcome|system)", pole: 4, sub: elections, flip: false}
     - {pattern: "voter id|proof of citizenship|purg\\w+ (the )?voter rolls", pole: 4, sub: elections}
-    - {pattern: "voter suppression|citizens united|dark money|stock trading", pole: -4, sub: elections, flip: false}
+    - {pattern: "(combat\\w*|fight\\w*|oppos\\w*|against|condemn\\w*|critic\\w*|stop\\w*|end\\w*|prevent\\w*|address\\w*|calling (it |them )?) .{0,25}voter suppression|citizens united|dark money|stock trading", pole: -4, sub: elections, flip: false}
     - {pattern: "voting rights|automatic voter registration|vote[- ]by[- ]mail|mail-in voting|early voting|campaign finance reform|ethics reform|statehood", pole: -4, sub: elections}
+    - {pattern: "repeal\\w* .{0,20}(the )?(patriot act|fisa|section 702)", pole: -5, sub: liberties, flip: false}
     - {pattern: "(warrantless|mass|bulk|domestic|government) surveillance|patriot act|\\bfisa\\b|section 702|nsa (surveillance|spying|data collection)", pole: 5, sub: liberties}
     - {pattern: "civil liberties|privacy rights|right to privacy|fourth amendment|free speech|freedom of speech", pole: -4, sub: liberties}

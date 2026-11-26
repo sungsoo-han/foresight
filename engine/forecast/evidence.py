@@ -70,6 +70,47 @@ def rules() -> dict:
     return _rules_cache
 
 
+_CLAUSE_BREAK = re.compile(
+    r'[;:\u2014\u2013]|"\s*,\s*|'
+    r",\s*(?=(?:(?:and|but|while)\s+)?(?:(?:also|later|now|then|instead)\s+)?"
+    r"(?:(?:he|she|they|his|her|[a-z]+)\s+)?"
+    r"(?:signed|expanded|expanding|supported|supports|supporting|expressed|backed|backs|called|calling|voted|"
+    r"proposed|introduced|pushed|pledged|promised|vowed|favored|advocated|defended|stated|said|passed|enacted|"
+    r"increased|increasing|cut|cutting|repealed|repealing|opposed|opposing|criticized|rejected|vetoed|blocked|"
+    r"ended|ending|stopped|banned|lifted|abolished)\b)|"
+    r"\b(?:and|but|while)\s+(?=(?:(?:also|later|now)\s+)?"
+    r"(?:expressed|signed|supported|supports|supporting|backed|called|calling|voted|proposed|pushed|pledged|"
+    r"promised|favored|advocated|defended|defend|passed|enacted|increased|increasing|expanding|expanded)\b)|"
+    r"\bto\s+(?:better\s+)?(?=(?:defend|protect|pass|expand|support|strengthen)\b)"
+)
+_NEG_JOIN = re.compile(r"^[a-z]*\s*(?:,\s*(?:and|or)?\s*|\b(?:and|or)\s+)(?:also\s+)?(?:voted\s+)?$")
+
+
+def _clause_start(low: str, start: int, end: int) -> int:
+    """Start of the clause containing low[end:]: prevents negations in an earlier clause from bleeding across."""
+    cut = start
+    for sep in _CLAUSE_BREAK.finditer(low, start, end):
+        cut = max(cut, sep.end())
+    return cut
+
+
+def _count_negations(low: str, matches: list[re.Match]) -> int:
+    """Count distinct negation levels, collapsing coordinated synonyms like 'opposed and voted against' into one."""
+    if not matches:
+        return 0
+    ordered = sorted(matches, key=lambda x: x.start())
+    n = 1
+    prev = ordered[0]
+    for cur in ordered[1:]:
+        if cur.start() < prev.end() or _NEG_JOIN.match(low[prev.end():cur.start()]):
+            if cur.end() > prev.end():
+                prev = cur
+            continue
+        n += 1
+        prev = cur
+    return n
+
+
 def text_score(issue_id: str, text: str) -> tuple[Optional[float], Optional[str]]:
     """(score on the issue's own scale, sub-score id) for one quoted sentence: the first rule that matches, with its
     sign flipped by a negation nearby unless the rule turns that off. Negations match from the start of a word, so
@@ -82,17 +123,26 @@ def text_score(issue_id: str, text: str) -> tuple[Optional[float], Optional[str]
             continue
         pole = float(r["pole"])
         if r.get("flip", True):
-            # Negation words before the match: the general list within 80 characters (or the rule's own `window`),
-            # the rule's extra words within 140. Two negations cancel out ("opposed the bid to repeal…"), so the
-            # sign flips only on an odd count. A word such as "mistake" just after the match counts as one more.
-            near, far = max(0, m.start() - int(r.get("window", 80))), max(0, m.start() - 140)
-            hits = {near + x.start() for x in rs["neg"].finditer(low[near:m.start()])} if rs["neg"] else set()
-            # The rule's own words describe one restriction however many of them appear ("tighten oversight of"),
-            # so together they count once, and not at all where the general list already counted the same word.
-            own = {far + x.start() for x in r["neg_rx"].finditer(low[far:m.start()])} - hits if r["neg_rx"] else set()
-            n = len(hits) + (1 if own else 0) + (1 if rs["neg_after"] and rs["neg_after"].search(low[m.end():m.end() + 90]) else 0)
+            # Negation words before the match (within the same clause): the general list within 80 characters (or
+            # the rule's own `window`), the rule's extra words within 140. Two distinct negation levels cancel out
+            # ("opposed the bid to repeal…"), while coordinated synonyms ("opposed and voted against") count once.
+            near = _clause_start(low, max(0, m.start() - int(r.get("window", 80))), m.start())
+            far = _clause_start(low, max(0, m.start() - 140), m.start())
+            own_matches = list(r["neg_rx"].finditer(low, far, m.start())) if r["neg_rx"] else []
+            # If a rule-specific negation sits further back than `near`, scan general negations from there too so
+            # an intervening negation (e.g. "opposed Prop 8 … to reverse … same-sex marriage") isn't missed.
+            scan_from = min(near, own_matches[0].start()) if own_matches else near
+            hits = list(rs["neg"].finditer(low, scan_from, m.start())) if rs["neg"] else []
+            own_only = [x for x in own_matches if not any(x.start() < h.end() and h.start() < x.end() for h in hits)]
+            n = _count_negations(low, hits) + (1 if own_only else 0)
+            after_end = min(len(low), m.end() + 90)
+            for sep in re.finditer(r"[;:\u2014\u2013]", low[m.end():after_end]):
+                after_end = m.end() + sep.start()
+                break
+            if rs["neg_after"] and rs["neg_after"].search(low[m.end():after_end]):
+                n += 1
             if n % 2:
-                pole = -pole
+                pole = float(r["neg_pole"]) if "neg_pole" in r else -pole
         return pole, r.get("sub")
     return None, None
 

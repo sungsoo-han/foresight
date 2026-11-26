@@ -117,6 +117,51 @@ def test_text_rules_on_sentences_that_once_scored_backwards():
 def test_two_negations_cancel():
     s = evidence.text_score
     assert s("social", "Newsom opposed Proposition 8, the ballot initiative to reverse the ruling that there was a right to same-sex marriage.")[0] < 0
+    assert s("social", "During the 2008 election, Newsom opposed Proposition 8, the ballot initiative to reverse the Supreme Court of California ruling that there was a constitutional right to same-sex marriage.")[0] < 0
     assert s("health", "Buttigieg opposed Republican efforts to repeal the Affordable Care Act.")[0] < 0
+    assert s("democracy", "He has said that he does not oppose voter ID laws, but criticizes them when they discriminate against certain groups.")[0] > 0
     assert s("trade", "Trump withdrew the United States from the Trans-Pacific Partnership and initiated a trade war with China.")[0] != 0
     assert s("guns", "Trump has questioned the limits of the Twenty-second Amendment.") == (None, None)
+
+
+def test_clause_boundaries_compound_words_and_coordinated_negations():
+    """Real sentences from the 35-candidate text-scoring audit: clause leaks, anti- compounds, and synonym pairs."""
+    cases = [
+        ("israel", "He particularly opposes U.S. military aid to Israel, condemning Israel's genocide in Gaza and its starvation of the population there.", -1),
+        ("israel", 'In 2026, El-Sayed was widely described as "a fierce critic of Israel".', -1),
+        ("israel", "He has criticized U.S. military funding to Israel, AIPAC, and Israeli influence in U.S. politics.", -1),
+        ("israel", "Rubio condemned the October 7 attacks and expressed his support for Israel and its right to self-defense.", 1),
+        ("israel", "He refuses to acknowledge the genocide in Gaza, attempted to crush pro-Palestine protests, and still supports unconditional aid to Israel.", 1),
+        ("labor", "He supports strengthening enforcement of anti-monopoly laws, eliminating corporate tax breaks, and regulating billionaires to finance public infrastructure.", -1),
+        ("social", "El-Sayed has expressed support for constitutional protections for religious freedom under the First Amendment.", 0),
+        ("social", "In 2024, he signed an executive order to ban conversion therapy for minors.", -1),
+        ("social", "A former public school teacher, Talarico opposed and voted against vouchers for private schools.", -1),
+        ("social", "Hawley opposed and voted against the 2022 Respect for Marriage Act.", 1),
+        ("crime", 'He later said "I actually never, never called for defunding", and his Senate campaign has said he does not support defunding the police.', 1),
+        ("guns", 'As governor, Kemp has been called "staunchly" conservative, signing strict anti-abortion laws, expanding gun rights.', 1),
+        ("tax", "He rolled back environmental and business regulations, signed the Tax Cuts and Jobs Act, and appointed three Supreme Court justices.", 1),
+        ("climate", "They had scientists in their own company telling them that climate change and climate crisis was going to be catastrophic.", -1),
+        ("immigration", "Trump consistently advocates for deregulation, school choice, and opposes illegal immigration.", 1),
+        ("abortion", "In 2022, Talarico proposed a constitutional amendment that would prevent the Texas Legislature from further restricting abortion access.", -1),
+        ("abortion", 'Youngkin announced that he would sign "any bill" restricting abortion access in Virginia.', 1),
+        ("climate", "Buttigieg favors solar panel subsidies and a carbon tax and dividend policy to reduce greenhouse gas emissions.", -1),
+        ("climate", 'During his 2022 gubernatorial campaign, Moore criticized the Hogan administration for a "failure of executive leadership" on fighting climate change.', -1),
+        ("climate", "He called on the Pipeline and Hazardous Materials Safety Administration to revisit safety rules.", 0),
+        ("climate", "Haley has acknowledged that climate change is caused by human activity, but has rejected policies to decrease greenhouse gas emissions.", 1),
+        ("climate", "She has pledged, if elected, to again withdraw the U.S. from the Paris Agreement, revoke regulations restricting fossil fuel production.", 1),
+        ("trade", 'Beshear said the tariffs are "fueling a cost-of-living crisis" and harming signature Kentucky industries.', -1),
+        ("labor", "As governor, she sought to stop workers at South Carolina's Boeing plant from unionizing.", 1),
+        ("health", "Vance has said that he has no intention of repealing the Affordable Care Act (Obamacare).", -1),
+        ("democracy", "Kemp was accused by Democrats of voter suppression during the 2018 gubernatorial election.", 0),
+        ("democracy", "Massie is a critic of the PATRIOT Act and warrantless surveillance of Americans.", -1),
+        ("democracy", "In 2015, Massie introduced the Surveillance State Repeal Act, a bill that sought to repeal the PATRIOT Act.", -1),
+        ("war", "During the 2026 Iran war, Vance criticized conservative hawks in the US.", -1),
+        ("war", "Haley has faced criticism for her hawkish foreign policy positions.", 1),
+    ]
+    for issue_id, sentence, want in cases:
+        pole = evidence.text_score(issue_id, sentence)[0]
+        assert (0 if pole is None else (1 if pole > 0 else -1)) == want, (issue_id, sentence, pole)
+    # Asymmetric far-left opposition maps to moderate +2, not +6/+7.
+    assert evidence.text_score("crime", "His campaign has said he does not support defunding the police.")[0] == 2.0
+    assert evidence.text_score("health", "He does not support a single-payer health care system, such as Medicare for All.")[0] == 2.0
+    assert evidence.text_score("climate", "He is not in favor of the Green New Deal.")[0] == 2.0

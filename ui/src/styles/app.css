@@ -372,3 +372,64 @@
 .stance-row > .stance-scale { align-self: start; padding-top: 6px; }
 @media (min-width: 1001px) { .stance-row { grid-template-columns: 170px minmax(0, 1fr) 220px; align-items: start; } }
 @media (max-width: 1000px) { .stance-scale.compact { max-width: 320px; } }
+
+/* ── Phone layout (≤ 640 px) ── */
+@media (max-width: 640px) {
+  .app { height: 100dvh; }
+  .content { -webkit-overflow-scrolling: touch; overflow-x: hidden; }
+  .toolbar { padding: 0 12px; gap: 8px; }
+  .toolbar-title { font-size: 16px; }
+  .toolbar-refresh { min-width: auto; padding: 0 10px; }
+  .kbd { display: none; }
+  .sidebar { padding: 6px 8px; gap: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .sidebar::-webkit-scrollbar { display: none; }
+  .nav { white-space: nowrap; flex-shrink: 0; padding: 0 10px; height: 34px; font-size: 13px; gap: 6px; }
+  .banner { padding: 8px 14px; }
+  .page { padding: 18px 14px 36px; }
+  .page-headline, .forecast-headline { font-size: 28px !important; line-height: 1.16; }
+
+  /* Forecast board */
+  .forecast { gap: 24px; }
+  .forecast-top { flex-wrap: wrap; gap: 8px; }
+  .report-msg { max-width: 100%; white-space: normal; }
+  .board-row { grid-template-columns: 18px minmax(0, 1fr) 104px 42px; gap: 8px; padding: 10px 4px; font-size: 14px; }
+  .cand-name { font-size: 15px; }
+  .rangebar { gap: 6px; }
+  .rangebar-track { display: none; }
+  .rangebar-text { font-size: 15px; min-width: 0; width: 100%; }
+  .side-panel { min-width: 0; width: 100%; padding: 14px; }
+  .partybar-labels { font-size: 15px; }
+
+  /* Candidate profile */
+  .profile-head { flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 18px; }
+  .profile-head .portrait { width: 76px !important; height: 92px !important; }
+  .profile-id { min-width: 0; }
+  .profile-name { font-size: 32px !important; }
+  .profile-range { width: 100%; text-align: left; display: flex; align-items: baseline; gap: 10px; }
+  .profile-range-num { font-size: 34px; }
+  .verdict { font-size: 20px; }
+  .why { grid-template-columns: 1fr; gap: 18px; }
+  .endorse-list { columns: 1; }
+  .section-title { font-size: 22px; margin-top: 26px; }
+
+  /* Spectrum markers (both Issues and Profile): stack track above labels so long labels never overflow */
+  .stance-scale.compact { max-width: 100%; }
+  .stance-scale > .pole { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+  .stance-scale > .pole .pole-track { grid-column: 1 / -1; grid-row: 1; width: 100%; }
+  .stance-scale > .pole .pole-end { white-space: normal; font-size: 11px; }
+  .stance-scale > .pole .pole-end:last-child { text-align: right; }
+  .pole-subs .pole { justify-content: space-between; }
+  .pole-subs .pole-label { width: auto; flex: 1; font-size: 11px; }
+  .pole-subs .pole-track { width: 84px; }
+  .issue-signals { max-width: 100%; }
+
+  /* Compass */
+  .compass { gap: 20px; }
+  .compass-intro { grid-template-columns: 1fr; gap: 2px; }
+  .compass-intro dt { padding-top: 8px; }
+  .compass-side { min-width: 0; width: 100%; }
+
+  /* Tables & tooltips */
+  .md-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .has-tip::after { width: min(260px, calc(100vw - 28px)); }
+}
