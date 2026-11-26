@@ -26,7 +26,7 @@ function sourceRow(job: RefreshProgress, id: string, now: number): Row {
     const t = secs(job.began?.[id], now);
     // eases towards 92% over roughly the usual duration, then creeps; never reaches the end on its own
     const frac = Math.min(0.92, 1 - Math.exp(-1.6 * t / expected));
-    return { id, label, state, frac: Math.max(0.05, frac), note: t > expected * 2.5 ? `Still working… slower than usual (${Math.round(t)} s)` : "Updating…" };
+    return { id, label, state, frac: Math.max(0.05, frac), note: job.expected_s?.[id] != null && t > expected * 2.5 ? `Slower than usual (${Math.round(t)} s)` : "Updating…" };
   }
   return { id, label, state: "pending", frac: 0, note: "Waiting" };
 }

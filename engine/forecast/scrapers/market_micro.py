@@ -1,7 +1,8 @@
 """Market microstructure (Workstream B1): order books and hourly price history for the contracts the model reads.
 
 Kalshi: one event call, then batched order books and batched hourly candlesticks per event.
-Polymarket: one Gamma event call, then the CLOB order book (/book) and hourly history (/prices-history) per contract.
+Polymarket: one Gamma event call, then one batched CLOB order-book call (/books) per event, and the hourly history
+(/prices-history) per contract, cached for 6 hours (volatility over a week barely moves in an hour).
 Same public hosts as the price scrapers, no key. Only nomination and party-winner contracts priced at 1% or more
 are fetched (the presidency market never feeds the model), so a run stays small and polite."""
 from __future__ import annotations
@@ -9,11 +10,12 @@ from __future__ import annotations
 import json
 import math
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Optional
 
 from ..config_loader import sources_cfg
-from .base import get_json, to_float, to_prob
+from .base import get_json, post_json, to_float, to_prob
 from .records import MicroRecord, ScrapeResult
 
 SOURCE_ID = "market_depth"
@@ -24,6 +26,7 @@ MIN_PRICE = 0.01
 def band(best: float) -> float:
     return max(0.01, 0.2 * best)
 HISTORY_HOURS = 7 * 24
+HISTORY_CACHE_S = 6 * 3600
 
 
 def _iso(ts: float) -> str:
@@ -155,6 +158,7 @@ def scrape_polymarket(now: float) -> list[MicroRecord]:
             continue
         evs = get_json(f"{cfg['base']}/events", source_id=SOURCE_ID, params={"slug": slug})
         ev = (evs or [{}])[0] if isinstance(evs, list) else evs
+        picked = []
         for m in ev.get("markets") or []:
             if not m.get("active") or m.get("closed"):
                 continue
@@ -166,19 +170,24 @@ def scrape_polymarket(now: float) -> list[MicroRecord]:
                 continue
             if market != "party" and (ref or 0) < MIN_PRICE:
                 continue
-            book = get_json(f"{clob}/book", source_id=SOURCE_ID, params={"token_id": token})
+            picked.append((m, str(token)))
+        books: dict[str, dict] = {}
+        for i in range(0, len(picked), 50):
+            for b in post_json(f"{clob}/books", [{"token_id": t} for _, t in picked[i:i + 50]], source_id=SOURCE_ID) or []:
+                books[str(b.get("asset_id"))] = b
+        for m, token in picked:
+            book = books.get(token, {})
             bids, asks = _poly_levels(book.get("bids")), _poly_levels(book.get("asks"))
             best_bid = max((p for p, _ in bids), default=None)
             best_ask = min((p for p, _ in asks), default=None)
-            hist = get_json(f"{clob}/prices-history", source_id=SOURCE_ID,
+            hist = get_json(f"{clob}/prices-history", source_id=SOURCE_ID, cache_s=HISTORY_CACHE_S,
                             params={"market": token, "interval": "1w", "fidelity": 60})
             pts = [(float(h["t"]), to_prob(h.get("p"))) for h in hist.get("history") or []]
             summ = summarize(pts, now)
-            # Depth on the ask side: size resting within 5 cents above the best ask.
             ask_depth = sum(s for p, s in asks if p <= best_ask + band(best_ask) + 1e-9) if best_ask is not None else None
             out.append(MicroRecord(
                 venue="polymarket", market=market, raw_name=(m.get("groupItemTitle") or m.get("question") or "").strip(),
-                contract=str(token), bid=best_bid, ask=best_ask, bid_depth=depth(bids, best_bid), ask_depth=ask_depth,
+                contract=token, bid=best_bid, ask=best_ask, bid_depth=depth(bids, best_bid), ask_depth=ask_depth,
                 bid_size=next((s for p, s in bids if p == best_bid), None),
                 ask_size=next((s for p, s in asks if p == best_ask), None), **summ))
     return out
@@ -188,13 +197,16 @@ def scrape() -> ScrapeResult:
     res = ScrapeResult(SOURCE_ID)
     now = time.time()
     errors = []
-    for venue, fn in (("kalshi", scrape_kalshi), ("polymarket", scrape_polymarket)):
-        try:
-            recs = fn(now)
-            res.records.extend(recs)
-            res.meta[venue] = len(recs)
-        except Exception as e:  # one venue failing keeps the other's numbers
-            errors.append(f"{venue}: {type(e).__name__}")
+    venues = (("kalshi", scrape_kalshi), ("polymarket", scrape_polymarket))
+    with ThreadPoolExecutor(max_workers=2) as ex:      # different hosts: run side by side
+        futs = [(venue, ex.submit(fn, now)) for venue, fn in venues]
+        for venue, f in futs:
+            try:
+                recs = f.result()
+                res.records.extend(recs)
+                res.meta[venue] = len(recs)
+            except Exception as e:  # one venue failing keeps the other's numbers
+                errors.append(f"{venue}: {type(e).__name__}")
     if errors and not res.records:
         raise RuntimeError("; ".join(errors))
     res.warnings.extend(f"{e} failed" for e in errors)

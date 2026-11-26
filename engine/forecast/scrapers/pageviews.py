@@ -1,16 +1,15 @@
 """Wikipedia pageviews (Workstream B3): daily views of each tracked candidate's English Wikipedia article, from the
-Wikimedia REST API (public, no key, CC0 data). One request per candidate for the last 90 days.
+Wikipedia action API (prop=pageviews, public, no key, CC0 data): up to 50 candidates per request, last 60 days.
+The long history used for backtesting comes from the per-article REST API once, offline (scripts/build_calibration_data.py).
 
 Used two ways: a pageview-based name-recognition estimate where no survey number exists (only if it passes the
 backtest gate, see docs/BACKTEST.md), and attention spikes, which widen that candidate's forecast range."""
 from __future__ import annotations
 
 from datetime import date, timedelta
-from urllib.parse import quote
 
 from ..candidates import Candidate
-from ..config_loader import sources_cfg
-from .base import FetchError, get_json
+from .base import get_mediawiki
 from .records import PageviewRecord, ScrapeResult
 
 SOURCE_ID = "pageviews"
@@ -27,32 +26,35 @@ def parse(payload: dict, cid: str, title: str) -> list[PageviewRecord]:
     return out
 
 
+WP = "https://en.wikipedia.org/w/api.php"
+BATCH_DAYS = 60   # the most prop=pageviews returns
+
+
 def scrape(cands: list[Candidate], today: date | None = None) -> ScrapeResult:
-    """cands: oldest data first (refresh.py orders them), so a run cut short by a rate limit resumes where it stopped."""
-    today = today or date.today()
-    base = (sources_cfg().get("pageviews") or {}).get("base") or BASE
-    end, start = today - timedelta(days=1), today - timedelta(days=DAYS)
+    """One batched request per 50 candidates (instead of one per candidate)."""
     res = ScrapeResult(SOURCE_ID)
-    missing = []
-    for c in cands:
-        if not c.wikipedia_title:
-            missing.append(c.short or c.name)
-            continue
-        title = c.wikipedia_title.replace(" ", "_")
-        url = f"{base}/{quote(title, safe='')}/daily/{start:%Y%m%d}00/{end:%Y%m%d}00"
-        try:
-            payload = get_json(url, source_id=SOURCE_ID, cache_s=20 * 3600, retries=[])
-        except FetchError as e:
-            if e.status == 404:          # no views recorded under this exact title (e.g. a brand-new article)
+    missing = [c.short or c.name for c in cands if not c.wikipedia_title]
+    want = [(c, c.wikipedia_title.replace("_", " ")) for c in cands if c.wikipedia_title]
+    for i in range(0, len(want), 50):
+        chunk = want[i:i + 50]
+        d = get_mediawiki(WP, source_id=SOURCE_ID, cache_s=6 * 3600, params={
+            "action": "query", "prop": "pageviews", "pvipdays": BATCH_DAYS, "redirects": "1", "format": "json",
+            "formatversion": "2", "titles": "|".join(t for _, t in chunk)})
+        q = d.get("query") or {}
+        alias = {x["from"]: x["to"] for x in (q.get("normalized") or []) + (q.get("redirects") or [])}
+        pages = {p.get("title"): p for p in q.get("pages") or []}
+        for c, t in chunk:
+            final = t
+            for _ in range(3):
+                final = alias.get(final, final)
+            views = (pages.get(final) or {}).get("pageviews") or {}
+            recs = [PageviewRecord(candidate_id=c.id, date=day, views=int(v), title=t.replace(" ", "_"))
+                    for day, v in sorted(views.items()) if v is not None]
+            if recs:
+                res.records.extend(recs)
+            else:
                 missing.append(c.short or c.name)
-                continue
-            if e.status == 429 and res.records:
-                # Wikimedia's rate limit: keep what we have; the next run starts with the ones we missed.
-                res.warnings.append("Wikimedia asked us to slow down; the rest will load on the next refresh")
-                break
-            raise
-        res.records.extend(parse(payload, c.id, title))
     if missing:
-        res.warnings.append(f"No pageviews for {len(missing)} candidate(s) without a Wikipedia article: " + ", ".join(missing[:5]))
+        res.warnings.append(f"No pageviews for {len(missing)} candidate(s): " + ", ".join(missing[:5]))
     res.meta["candidates"] = len({r.candidate_id for r in res.records})
     return res
