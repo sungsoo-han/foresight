@@ -23,7 +23,7 @@ from typing import Any, Optional
 from . import issues as I
 from .candidates import Candidate, normalize_name
 from .db import store
-from .scrapers.base import get_json
+from .scrapers.base import get_json, get_mediawiki
 from .scrapers.wikitables import STATES
 
 log = logging.getLogger("foresight.autoprofile")
@@ -50,12 +50,12 @@ POSITION_PRETTY = {
 # ───────────────────────── fetch helpers (polite: shared per-host gap and cache) ─────────────────────────
 
 def _wp(params: dict, cache_s: float = 86400) -> dict:
-    return get_json(WP, source_id=SOURCE, cache_s=cache_s, params={"format": "json", "formatversion": "2", **params})
+    return get_mediawiki(WP, source_id=SOURCE, cache_s=cache_s, params={"format": "json", "formatversion": "2", **params})
 
 
 def _wd(params: dict, cache_s: float = 86400) -> dict:
     # Wikidata rate-limits bursts: one gentle retry, then give up on this person until the next weekly run.
-    return get_json(WD, source_id=SOURCE, cache_s=cache_s, retries=[10], params={"format": "json", **params})
+    return get_mediawiki(WD, source_id=SOURCE, cache_s=cache_s, retries=[10], params={"format": "json", **params})
 
 
 def _labels(qids: list[str]) -> dict[str, str]:
@@ -396,7 +396,7 @@ def _annotate(secs: list[dict], biography: bool) -> list[dict]:
             stack.pop()
         parent = stack[-1] if stack else None
         h = s["heading"]
-        skipped = bool(parent and parent["skip"]) or bool(h and skip.match(h)) or bool(biography and s["level"] == 1 and skip_bio.match(h))
+        skipped = bool(parent and parent["skip"]) or bool(h and any(skip.match(part.strip()) for part in re.split(r",| and ", h))) or bool(biography and s["level"] == 1 and skip_bio.match(h))
         own = {i.id: i.sub_for(h) for i in text_issues if h and i.headings is not None and i.headings.search(h)}
         if own:
             strong = own

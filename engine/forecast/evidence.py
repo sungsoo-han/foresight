@@ -34,14 +34,14 @@ KIND_LABEL = {"voting_record": "Voting record", "sponsored_bill": "Sponsored bil
               "stated_plan": "Stated plan", "reported": "Reported", "inferred": "Inferred"}
 SHOWN = 3                      # evidence items shown per candidate per issue
 MAX_QUOTES = 12                # quotes kept per issue for scoring
-_MIGRATION = Path(__file__).with_name("db") / "migrations" / "010_issue_evidence.sql"
+_MIGRATION = Path(__file__).with_name("db") / "migrations" / "022_issue_evidence.sql"
 _schema_ok: set[str] = set()
 _lock = threading.Lock()
 
 
 def ensure_schema() -> None:
-    """Create the evidence tables if a database skipped migration 010 (it can, when a later-numbered migration was
-    applied first). The file is all CREATE … IF NOT EXISTS, so running it again is harmless."""
+    """Create the evidence tables if a database somehow skipped migration 022 (it was briefly numbered 010, which a
+    database already past 010 would never run). The file is all CREATE … IF NOT EXISTS, so running it again is harmless."""
     from .paths import db_path
     key = str(db_path())
     if key in _schema_ok:
@@ -340,16 +340,19 @@ def _stamp(cid: str) -> tuple:
 def for_candidate(cid: str, bioguide: Optional[str], stances: Optional[dict] = None) -> dict[str, IssueEvidence]:
     """Evidence and score for every issue. `stances` is the automated profile's stored quotes (looked up if omitted)."""
     ensure_schema()
-    stamp = (_stamp(cid), bioguide)
+    from .paths import db_path
+    memo = stances is None          # only results built from the stored profile are cached
+    stamp = (str(db_path()), _stamp(cid), bioguide)
     hit = _memo.get(cid)
-    if stances is None and hit and hit[0] == stamp:
+    if memo and hit and hit[0] == stamp:
         return hit[1]
     if stances is None:
         r = store.q1("SELECT json FROM auto_profiles WHERE candidate_id=?", (cid,))
         stances = (json.loads(r["json"]).get("stances") if r else None) or {}
     votes, bills, quotes = vote_items(bioguide), bill_items(bioguide), quote_items(stances)
     out = {iss.id: assemble(iss, votes.get(iss.id, []) + bills.get(iss.id, []) + quotes.get(iss.id, [])) for iss in I.all_issues()}
-    _memo[cid] = (stamp, out)
+    if memo:
+        _memo[cid] = (stamp, out)
     return out
 
 

@@ -167,6 +167,21 @@ def get_json(url: str, **kw: Any) -> Any:
     return fetch(url, expect_json=True, **kw).json()
 
 
+def get_mediawiki(url: str, **kw: Any) -> Any:
+    """get_json for the MediaWiki/Wikidata action API, which reports errors (rate limits, bad titles) as HTTP 200
+    with an "error" object. Those are dropped from the cache and raised, so they never pass for real (empty) data."""
+    r = fetch(url, expect_json=True, **kw)
+    d = r.json()
+    if isinstance(d, dict) and d.get("error"):
+        try:
+            _session().cache.delete(requests=[r.request])
+        except Exception:      # noqa: BLE001  (an uncached response has nothing to delete)
+            pass
+        code = (d["error"] or {}).get("code", "error") if isinstance(d["error"], dict) else "error"
+        raise FetchError(f"MediaWiki error from {urlparse(url).netloc}: {code}")
+    return d
+
+
 def to_prob(v: Any, cents: bool = False) -> Optional[float]:
     """Price → 0–1 float. Dollar strings/floats ("0.17") by default; cents=True for integer-cent fields (17)."""
     if v is None or v == "":

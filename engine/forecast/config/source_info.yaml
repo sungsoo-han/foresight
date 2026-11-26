@@ -65,6 +65,13 @@ sources:
     why: "A candidate entering or leaving reshapes the whole race, so status changes always wait for human confirmation."
     cost: Free
     url: https://www.fec.gov/data/candidates/president/
+  pageviews:
+    provides: "Daily Wikipedia pageviews for every tracked candidate."
+    feeds: "How wide each candidate's range is, and the attention chart and \"Public attention\" line on profiles. A sudden spike in attention widens that candidate's range. It does not move the central estimate: pageviews were tested as a stand-in for name recognition and did not pass the backtest."
+    method: "Wikimedia's free public pageviews API, once a day, 10 seconds apart. If the run is cut short by a rate limit, it keeps what it got and finishes on a later refresh."
+    why: "Pageviews are a steady, daily measure of public curiosity for every candidate, and they reach back to 2015, so they can be tested against past races."
+    cost: Free
+    url: https://pageviews.wmcloud.org
   wiki_bios:
     provides: "Each candidate's portrait, short summary, current role, offices held, and quoted positions on the issues."
     feeds: "Profiles, Issues, and the Compass. Never feeds the forecast math."

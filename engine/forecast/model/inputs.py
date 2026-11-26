@@ -64,7 +64,10 @@ def _pageview_stats(on: date, window: int = 60) -> dict[str, dict]:
         rows.sort()
         vals = sorted(v for _, v in rows)
         med = vals[len(vals) // 2]
-        recent = [v for _, v in rows[-7:]]
+        week_ago = date.fromordinal(on.toordinal() - 7).isoformat()
+        recent = [v for d, v in rows if d > week_ago]
+        if not recent:          # no readings in the past week: a stale spike must not keep widening the range
+            continue
         out[cid] = {"median": med, "recent": sum(recent) / len(recent)}
     return out
 

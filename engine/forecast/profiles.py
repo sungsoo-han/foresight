@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import math
 import re
+from urllib.parse import quote
 from pathlib import Path
 from typing import Any, Optional
 
@@ -140,15 +141,16 @@ def compass_point(cand, p_pres: Optional[float] = None, in_top10: bool = False) 
     soc = [s.social_score for s in st if s.social_score is not None]
     scored = [s for s in st if s.econ_score is not None or s.social_score is not None]
     dim1 = voteview_dim1(cand.bioguide_id)
-    # Anchor votes are roll calls that DW-NOMINATE already counts. When the Voteview score is blended in, an issue
-    # scored from votes counts half on the economic axis, so the same roll calls never drive it at full weight twice.
-    econ = [(s.econ_score, VOTE_SCORED_WEIGHT if dim1 is not None and s.score_source == "votes" else 1.0)
-            for s in st if s.econ_score is not None]
+    econ = [(s.econ_score, s.score_source == "votes") for s in st if s.econ_score is not None]
     x: Optional[float] = None
     if econ:
-        x = sum(v * w for v, w in econ) / sum(w for _, w in econ)
+        x = sum(v for v, _ in econ) / len(econ)
         if dim1 is not None:      # spec 9.3: blend with the voting record for (former) members of Congress
-            x = 0.5 * x + 0.5 * dim1 * 10
+            # Anchor votes are roll calls DW-NOMINATE already counts, so the issue side's half of the blend shrinks by
+            # VOTE_SCORED_WEIGHT for the share of issues scored from votes (all from votes: issues 1/3, Voteview 2/3).
+            f_votes = sum(1 for _, v in econ if v) / len(econ)
+            a = 0.5 * (1 - (1 - VOTE_SCORED_WEIGHT) * f_votes)
+            x = (a * x + 0.5 * dim1 * 10) / (a + 0.5)
     elif dim1 is not None:
         x = dim1 * 10
     y = sum(soc) / len(soc) if soc else None
@@ -281,7 +283,7 @@ def data_points(cand, inputs: dict, details: dict, cycle_year: int) -> list[S.Da
         out.append(S.DataPoint(kind="attention", label="Public attention",
                                text=f"Their English Wikipedia article was read about {wk:,.0f} times a day over the past week.{trend}",
                                source="Wikipedia pageviews",
-                               url=f"https://pageviews.wmcloud.org/?project=en.wikipedia.org&pages={title}&range=latest-90"))
+                               url=f"https://pageviews.wmcloud.org/?project=en.wikipedia.org&pages={quote(title, safe="")}&range=latest-90"))
     rows = store.q("SELECT date, value FROM gdelt_buzz WHERE candidate_id=? ORDER BY date DESC LIMIT 14", (cand.id,))
     vals = [r["value"] for r in rows if r["value"] is not None]
     if len(vals) >= 7:

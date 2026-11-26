@@ -6,6 +6,7 @@ least 3 s between requests to a host), at most three pages are read per site, an
 from __future__ import annotations
 
 import re
+import time
 from typing import Optional
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
@@ -13,8 +14,7 @@ from urllib.robotparser import RobotFileParser
 from bs4 import BeautifulSoup
 
 from .. import issues as I
-from ..config_loader import settings
-from .base import FetchError, fetch
+from .base import FetchError, fetch, min_gap, user_agent
 
 SOURCE_ID = "official_site"
 WEEK = 7 * 86400
@@ -33,25 +33,43 @@ def host(url: str) -> str:
     return re.sub(r"^www\.", "", urlparse(url).netloc.lower())
 
 
-def _allowed(url: str) -> bool:
-    """robots.txt says yes. No robots.txt (404) means no rules; any other trouble reading it means stay away."""
+def _robots(url: str) -> Optional[RobotFileParser]:
+    """The site's robots.txt rules. No robots.txt (404/410) means no rules (an empty parser); any other trouble
+    reading it means stay away (None)."""
     p = urlparse(url)
+    rp = RobotFileParser()
     try:
         r = fetch(f"{p.scheme}://{p.netloc}/robots.txt", source_id=SOURCE_ID, cache_s=WEEK, retries=[])
     except FetchError as e:
-        return e.status in (404, 410)
-    rp = RobotFileParser()
+        if e.status in (404, 410):
+            rp.parse([])
+            return rp
+        return None
     rp.parse(r.text.splitlines())
-    return rp.can_fetch(settings()["user_agent"], url)
+    return rp
 
 
-def _soup(url: str) -> Optional[BeautifulSoup]:
-    if not _allowed(url):
-        return None
+def _allowed(url: str) -> bool:
+    rp = _robots(url)
+    return rp is not None and rp.can_fetch(user_agent(), url)
+
+
+def _soup(url: str) -> tuple[Optional[BeautifulSoup], str]:
+    """(page, final URL after redirects). Checks robots.txt before fetching and again on the page a redirect lands on,
+    and honours a Crawl-delay longer than the usual per-host gap."""
+    rp = _robots(url)
+    if rp is None or not rp.can_fetch(user_agent(), url):
+        return None, url
+    delay = rp.crawl_delay(user_agent())
+    if delay and float(delay) > min_gap(urlparse(url).netloc):
+        time.sleep(float(delay) - min_gap(urlparse(url).netloc))
     r = fetch(url, source_id=SOURCE_ID, cache_s=WEEK, retries=[])
+    final = r.url or url
+    if final != url and not _allowed(final):
+        return None, final
     if "html" not in r.headers.get("Content-Type", "html"):
-        return None
-    return BeautifulSoup(r.text, "lxml")
+        return None, final
+    return BeautifulSoup(r.text, "lxml"), final
 
 
 def _issue_links(soup: BeautifulSoup, base: str) -> list[str]:
@@ -113,19 +131,19 @@ def extract(soup: BeautifulSoup, url: str, label: str) -> dict[str, list[dict]]:
 
 def plans(site_url: str) -> dict[str, list[dict]]:
     """{issue id: [stated-plan quotes]} from one official site. Empty when nothing usable is found."""
-    home = _soup(site_url)
+    home, home_url = _soup(site_url)
     if home is None:
         return {}
-    label = host(site_url)
+    label = host(home_url)
     out: dict[str, list[dict]] = {}
-    for url in _issue_links(home, site_url):
+    for url in _issue_links(home, home_url):
         try:
-            page = _soup(url)
+            page, page_url = _soup(url)
         except FetchError:
             continue
         if page is None:
             continue
-        for iid, items in extract(page, url, label).items():
+        for iid, items in extract(page, page_url, label).items():
             have = out.setdefault(iid, [])
             have.extend(items[:max(0, PER_ISSUE - len(have))])
     return out

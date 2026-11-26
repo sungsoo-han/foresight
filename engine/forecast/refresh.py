@@ -81,6 +81,13 @@ def source_enabled(sid: str) -> bool:
 def is_due(sid: str, force: bool, now: Optional[datetime] = None) -> bool:
     if not source_enabled(sid):
         return False
+    if sid == "bills":
+        # Bills are looked up by the member numbers Voteview supplies. Until those exist there is nothing to read,
+        # even on a forced refresh (where both would otherwise start side by side).
+        from . import evidence
+        evidence.ensure_schema()
+        if not store.q1("SELECT 1 FROM voteview_icpsr LIMIT 1"):
+            return False
     if force:
         return True
     scfg = settings()["sources"].get(sid, {})
@@ -299,12 +306,15 @@ def _evidence_backfill_due(sid: str, now: Optional[datetime] = None) -> bool:
     if not store.q1("SELECT 1 FROM voteview LIMIT 1"):
         return False
     if sid == "voteview":
-        missing = not store.q1("SELECT 1 FROM voteview_icpsr LIMIT 1")
+        missing = not store.q1("SELECT 1 FROM voteview_icpsr LIMIT 1") or not store.q1("SELECT 1 FROM anchor_votes_state LIMIT 1")
     else:
         missing = bool(store.q1("SELECT 1 FROM voteview_icpsr LIMIT 1")) and not store.q1("SELECT 1 FROM member_bills_state LIMIT 1")
-    tried = store.parse_iso(store.get_state(sid).get("last_attempt"))
+    st = store.get_state(sid)
+    tried = store.parse_iso(st.get("last_attempt"))
     now = now or datetime.now(timezone.utc)
-    return missing and (tried is None or (now - tried) >= timedelta(hours=1))
+    # A rate limit (HTTP 429) gets the same back-off as every other source, not the hourly retry.
+    wait_h = float(settings()["http"].get("rate_limit_backoff_hours", 6)) if "HTTP 429" in (st.get("last_error") or "") else 1.0
+    return missing and (tried is None or (now - tried) >= timedelta(hours=wait_h))
 
 
 def current_congress(now: Optional[datetime] = None) -> int:
@@ -568,7 +578,7 @@ def run_source(sid: str, reg: Registry, force: bool, job_id: str) -> tuple[str, 
             n, flags = store_bills(sid, res)
         else:
             n, flags = 0, []
-        note = "; ".join(res.warnings + flags)[:400] or None
+        note = "; ".join(dict.fromkeys(res.warnings + flags))[:400] or None
         store.put_state(sid, last_success=store.now_iso(), last_attempt=started, last_error=None, consecutive_failures=0,
                         last_records=len(res.records), flag="amber" if flags else None, note=note,
                         meta=res.meta or st.get("meta", {}))
