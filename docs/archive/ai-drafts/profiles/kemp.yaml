@@ -1,0 +1,16 @@
+id: kemp
+status: draft
+intro: "Brian Kemp is the Republican governor of Georgia and a former Georgia secretary of state. [1]"
+current_role: "Governor of Georgia (term ends January 2027)"
+record: "Kemp has been governor since 2019, chaired the Republican Governors Association from November 2024 to November 2025 and declined in May 2025 to run for the U.S. Senate in 2026. [1] He refused to overturn Georgia's 2020 presidential result despite pressure from Donald Trump, and in November 2026 he was discussed as a possible 2028 presidential contender. [1][4]"
+beliefs: ["Income tax cuts toward a lower flat rate", "Six-week abortion limit", "Constitutional carry", "Election law changes in SB 202"]
+compass_why: "He sits on the right on both axes through tax cuts, vouchers, a six-week abortion law and SB 202, with constitutional carry the main pull toward the libertarian side. [1][2][3]"
+flags:
+  never_national_campaign: true
+  won_swing_state: GA
+sources:
+  - {label: "Wikipedia: Brian Kemp", url: "https://en.wikipedia.org/wiki/Brian_Kemp"}
+  - {label: "Georgia governor's office: 2026 tax cut", url: "https://gov.georgia.gov/press-releases/2026-05-11/gov-kemp-signs-legislation-lowering-taxes-and-supporting-economic-growth"}
+  - {label: "GPB: Kemp signs 2024 bills", url: "https://gpb.org/news/2024/05/08/gov-kemp-signs-dozens-of-bills-law-vetoes-others-see-the-list"}
+  - {label: "AJC: Georgians in the 2028 spotlight (Nov 2026)", url: "https://www.ajc.com/politics/2026/11/georgians-2028-presidential-spotlight/"}
+last_reviewed: 2026-11-25

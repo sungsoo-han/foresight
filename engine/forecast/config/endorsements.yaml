@@ -1,0 +1,26 @@
+# Hand-kept endorsements (S8), seeded from Wikipedia's 2028 primaries "Endorsements" sections (Nov 25, 2026).
+# endorser_type: president | governor | senator | house | union | other. Points in weights.yaml.
+# Only sitting officeholders earn office points (members-elect count once sworn in); former officials are "other".
+# Dates are the date the list was checked when the article does not give one.
+- {endorser: Brad Lander,         endorser_type: other,   candidate_id: aoc,    date: 2026-11-25, note: "NY-10 member-elect (counts once sworn in)", source_url: "https://en.wikipedia.org/wiki/2028_Democratic_Party_presidential_primaries#Endorsements"}
+- {endorser: Claire Valdez,       endorser_type: other,   candidate_id: aoc,    date: 2026-11-25, note: "NY-07 member-elect (counts once sworn in)", source_url: "https://en.wikipedia.org/wiki/2028_Democratic_Party_presidential_primaries#Endorsements"}
+- {endorser: Jamaal Bowman,       endorser_type: other,   candidate_id: khanna, date: 2026-11-25, note: "former NY-16", source_url: "https://en.wikipedia.org/wiki/2028_Democratic_Party_presidential_primaries#Endorsements"}
+- {endorser: Reed Hastings,       endorser_type: other,   candidate_id: newsom, date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Democratic_Party_presidential_primaries#Endorsements"}
+- {endorser: James Carville,      endorser_type: other,   candidate_id: pritzker, date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Democratic_Party_presidential_primaries#Endorsements"}
+- {endorser: Nancy Mace,          endorser_type: house,   candidate_id: desantis, date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Jack Dorsey,         endorser_type: other,   candidate_id: massie, date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Jeremy Boreing,      endorser_type: other,   candidate_id: cruz,   date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Carlos Giménez,      endorser_type: house,   candidate_id: rubio,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Mike Haridopolos,    endorser_type: house,   candidate_id: rubio,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Nicole Malliotakis,  endorser_type: house,   candidate_id: rubio,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Marlin Stutzman,     endorser_type: house,   candidate_id: rubio,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Ken Griffin,         endorser_type: other,   candidate_id: rubio,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Marco Rubio,         endorser_type: other,   candidate_id: vance,  date: 2026-11-25, note: "Secretary of State (cabinet, no office points in the table)", source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Jim Banks,           endorser_type: senator, candidate_id: vance,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Bernie Moreno,       endorser_type: senator, candidate_id: vance,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Brandon Gill,        endorser_type: house,   candidate_id: vance,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Anna Paulina Luna,   endorser_type: house,   candidate_id: vance,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Riley Moore,         endorser_type: house,   candidate_id: vance,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Glenn Youngkin,      endorser_type: other,   candidate_id: vance,  date: 2026-11-25, note: "former governor", source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Donald Trump Jr.,    endorser_type: other,   candidate_id: vance,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}
+- {endorser: Turning Point Action, endorser_type: other,  candidate_id: vance,  date: 2026-11-25, source_url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Endorsements"}

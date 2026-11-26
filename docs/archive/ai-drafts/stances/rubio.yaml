@@ -1,0 +1,129 @@
+tax:
+  stance: "Proposed a two-rate income tax, a 25% corporate rate, no capital gains tax and a larger child tax credit."
+  plan:
+    - "Rubio-Lee tax plan (2015): 15% and 35% individual rates"
+    - "Corporate rate cut to 25% with full expensing of investment"
+    - "New $2,500-per-child tax credit"
+  confidence: stated_plan
+  links:
+    - "https://taxfoundation.org/research/all/federal/economic-effects-rubio-lee-tax-reform-plan/"
+    - "https://www.brookings.edu/articles/rubio-lee-hints-at-tax-reforms-troubling-direction/"
+  as_of: 2026-11-25
+  econ_score: 5
+  social_score: null
+health:
+  stance: "Voted to repeal the ACA and proposed replacing it with tax credits, Medicaid block grants and Medicare premium support."
+  plan: []
+  confidence: voting_record
+  links:
+    - "https://www.naplesnews.com/story/news/politics/2017/07/18/rubio-ready-repeal-obamacare-without-replacement/489802001/"
+    - "https://www.cnn.com/2015/06/25/politics/marco-rubio-obamacare-ruling/index.html"
+    - "https://www.vox.com/2020/4/27/21238357/obamacare-supreme-court-maine-communities-united-states-risk-corridors-sonia-sotomayor"
+  as_of: 2026-11-25
+  econ_score: 6
+  social_score: null
+immigration:
+  stance: "Co-wrote the 2013 bill offering a path to legal status but now puts border enforcement first; as secretary of state he signed determinations that noncitizens were deportable over lawful speech."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "http://nymag.com/daily/intelligencer/2015/09/marco-rubio-opposes-path-to-citizenship.html"
+    - "https://apnews.com/article/mahmoud-khalil-columbia-university-trump-c60738368171289ae43177660def8d34"
+    - "https://www.bbc.com/news/articles/c75720q9d7lo"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 5
+abortion:
+  stance: "Opposes abortion, including in cases of rape and incest, with an exception when the mother's life is at risk."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.latimes.com/nation/politics/la-na-rubio-abortion-20150807-story.html"
+    - "https://www.nytimes.com/politics/first-draft/2015/08/07/marco-rubio-clarifies-his-position-on-abortion/"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 6
+climate:
+  stance: "Now says humans contribute to climate change, but has backed more fossil-fuel production and opposed EPA carbon rules."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.politico.com/states/florida/story/2015/10/marco-rubios-political-evolution-on-the-environment-027359"
+    - "https://www.usatoday.com/story/opinion/2019/08/19/rubio-on-climate-change-we-should-choose-adaptive-solutions-column/2019310001/"
+  as_of: 2026-11-25
+  econ_score: 3
+  social_score: null
+guns:
+  stance: "Opposes an assault-weapons ban, but after the Parkland shooting backed raising the rifle-buying age to 21 and gun-violence restraining orders."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "http://www.chicagotribune.com/news/nationworld/ct-florida-town-hall-guns-20180221-story.html"
+    - "https://www.politico.com/story/2018/02/21/florida-guns-parkland-shooting-421650"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -1
+trade:
+  stance: "Once backed the Trans-Pacific Partnership; now defends the administration's tariffs as a needed reset of global trade."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.foxnews.com/politics/rubio-europe-says-us-has-reset-global-order-trade-trump-absolutely-right-do-it"
+    - "https://en.wikipedia.org/wiki/Political_positions_of_Marco_Rubio"
+  as_of: 2026-11-25
+  econ_score: 2
+  social_score: 1
+foreign:
+  stance: "Hawkish: led the policy behind the 2026 Venezuela operation and defended the Iran war, while backing NATO and a law barring withdrawal without Congress."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://edition.cnn.com/2026/01/06/politics/from-planning-to-power-how-rubio-shaped-the-maduro-operation"
+    - "https://www.iranintl.com/en/202603306105"
+    - "https://www.nytimes.com/2023/12/09/us/politics/trump-2025-nato.html"
+  as_of: 2026-11-25
+  econ_score: 1
+  social_score: 4
+tech:
+  stance: "Opposes net neutrality and favors light regulation of tech businesses; has supported bulk metadata collection but opposed forcing encryption backdoors."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.politico.com/magazine/story/2015/03/government-is-crashing-the-internet-party-116168/"
+    - "https://www.dailydot.com/layer8/apple-iphone-court-order-marco-rubio-ted-cruz-2016/"
+    - "https://en.wikipedia.org/wiki/Political_positions_of_Marco_Rubio"
+  as_of: 2026-11-25
+  econ_score: 3
+  social_score: 2
+crime:
+  stance: "Voted against the First Step Act sentencing reform and opposes legalizing or decriminalizing marijuana."
+  plan: []
+  confidence: voting_record
+  links:
+    - "https://www.tampabay.com/florida-politics/buzz/2018/12/19/why-marco-rubio-voted-against-a-bipartisan-criminal-justice-bill-that-overwhelmingly-passed-the-senate/"
+    - "https://www.huffingtonpost.com/2014/05/19/marco-rubio-marijuana_n_5352382.html"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 5
+education:
+  stance: "Has called for closing the federal Department of Education and expanding charter schools."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.nytimes.com/2015/04/18/us/politics/marco-rubio-swings-through-new-hampshire.html"
+    - "https://www.forbes.com/sites/maureensullivan/2015/04/13/marco-rubio-on-education-5-things-the-presidential-candidate-wants-you-to-know/"
+  as_of: 2026-11-25
+  econ_score: 6
+  social_score: null
+democracy:
+  stance: "As secretary of state, revoked hundreds of student visas and cited foreign-policy grounds to deport noncitizens over lawful speech; proposed a constitutional amendment fixing the Supreme Court at nine justices."
+  plan:
+    - "Constitutional amendment to keep the Supreme Court at nine justices (2019)"
+  confidence: stated_plan
+  links:
+    - "https://apnews.com/article/mahmoud-khalil-columbia-university-trump-c60738368171289ae43177660def8d34"
+    - "https://www.bbc.com/news/articles/c75720q9d7lo"
+    - "https://thehill.com/blogs/floor-action/senate/435742-senate-gop-introduces-constitutional-amendment-to-keep-scotus-at-9/"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4

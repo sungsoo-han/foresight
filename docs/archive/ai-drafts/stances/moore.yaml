@@ -1,0 +1,96 @@
+tax:
+  stance: "Signed a 2025 budget that cut about $2.5 billion in spending and added higher income-tax brackets and a capital-gains surtax for high earners."
+  plan: ["6.25% bracket above $500,000 and 6.5% above $1 million", "2% capital-gains surtax for incomes above $350,000"]
+  confidence: voting_record
+  links: ["https://marylandmatters.org/2025/05/21/moore-signs-fiscal-2026-budget-with-tax-increases-into-law-in-final-bill-signing/", "https://taxfoundation.org/blog/moore-budget-maryland-tax-proposals/"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+health:
+  stance: "Maryland created a state premium-assistance program to partly replace the expired federal ACA tax credits for 2026."
+  plan: ["Maryland Premium Assistance (state backfill of lost ACA credits)"]
+  confidence: voting_record
+  links: ["https://governor.maryland.gov/news/press-releases/open-enrollment-data-show-families-contend-rising-health-insurance-costs-maryland-premium-assistance", "https://www.kff.org/affordable-care-act/state-based-efforts-will-provide-limited-relief-from-enhanced-tax-credit-expiration/"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+immigration:
+  stance: "In February 2026 signed a law barring Maryland jurisdictions from 287(g) immigration-enforcement agreements with ICE."
+  plan: ["Ban 287(g) agreements (law, 2026)"]
+  confidence: voting_record
+  links: ["https://marylandmatters.org/2026/02/18/moore-signs-bills-banning-agreements-between-local-police-federal-immigration-agencies/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4
+abortion:
+  stance: "Signed shield laws for abortion providers, stockpiled mifepristone, backed the state constitutional amendment on abortion rights, and restored state funding for abortion-provider training."
+  plan: ["Shield-law protections for providers and patients", "State mifepristone stockpile"]
+  confidence: voting_record
+  links: ["https://marylandmatters.org/2023/06/07/state-board-approves-purchase-of-medication-abortion-tablets-for-state-stockpile/", "https://www.fox5dc.com/news/governor-moore-signs-law-to-safeguard-abortion-rights-in-maryland", "https://en.wikipedia.org/wiki/Wes_Moore"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -5
+climate:
+  stance: "Signed the 2025 Next Generation Energy Act, which fast-tracks up to 10 new gas plants and nuclear procurement alongside battery storage and utility-bill credits; environmental groups say it undercuts state climate targets."
+  plan: ["Next Generation Energy Act (law, May 2025)"]
+  confidence: voting_record
+  links: ["https://governor.maryland.gov/news/press-releases/governor-moore-signs-fy-2026-budget-and-legislation-modernize-state-government-during-final-2025", "https://www.canarymedia.com/articles/clean-energy/maryland-solar-gas-nuclear-legislation"]
+  as_of: 2026-11-25
+  econ_score: -1
+  social_score: null
+guns:
+  stance: "Signed the Gun Safety Act of 2023, which bars guns from a list of sensitive places and tightens concealed-carry licensing after the Bruen ruling."
+  plan: ["Gun Safety Act of 2023 (law)"]
+  confidence: voting_record
+  links: ["https://www.fox5dc.com/news/maryland-governor-wes-moore-signs-gun-control-bills-tightening-requirements", "https://mgaleg.maryland.gov/2023RS/chapters_noln/Ch_680_sb0001E.pdf"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 3
+trade:
+  stance: "Calls tariffs an economic tool being used as an ideology, warned of harm to the Port of Baltimore, and in 2026 asked the federal government to reimburse Maryland for tariff costs."
+  plan: ["Federal reimbursement of tariff costs to Maryland"]
+  confidence: stated_plan
+  links: ["https://www.cbsnews.com/baltimore/news/maryland-port-baltimore-tariffs-wes-moore-canada-mexico", "https://governor.maryland.gov/news/press-releases/governor-moore-comptroller-lierman-treasurer-davis-demand-reimbursement-president-trump-illegal"]
+  as_of: 2026-11-25
+  econ_score: -1
+  social_score: null
+foreign:
+  stance: "No clear public position yet."
+  plan: []
+  confidence: inferred
+  links: []
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: null
+tech:
+  stance: "Signed a 2024 executive order setting principles and an AI subcabinet for the state government's use of artificial intelligence."
+  plan: ["State AI principles and AI Subcabinet (executive order, 2024)"]
+  confidence: voting_record
+  links: ["https://thedailyrecord.com/2024/01/08/moore-signs-executive-order-guiding-ai-use/"]
+  as_of: 2026-11-25
+  econ_score: -1
+  social_score: 0
+crime:
+  stance: "Pardoned over 175,000 low-level cannabis convictions, cites falling violent crime, and accepts federal law-enforcement help in Baltimore but not National Guard troops."
+  plan: ["Mass cannabis pardons (2024)"]
+  confidence: voting_record
+  links: ["https://governor.maryland.gov/news/press-releases/governor-moore-signs-nationally-historic-executive-order-pardoning-175000-maryland-cannabis", "https://www.nbcnews.com/politics/2028-election/maryland-governor-wes-moore-ruling-out-presidential-run-redistricting-rcna229615"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -3
+education:
+  stance: "Signed a 2025 law revising the Blueprint for Maryland's Future that slows per-pupil funding growth while funding teacher recruitment; proposed $10.2 billion for K-12 in fiscal 2027."
+  plan: ["Excellence in Maryland Public Schools Act (law, 2025)", "Teacher recruitment campaign"]
+  confidence: voting_record
+  links: ["https://www.cbsnews.com/baltimore/news/maryland-laws-education-spending-safety", "https://governor.maryland.gov/news/press-releases/governor-moore-proposes-record-102-billion-investment-maryland-public-schools-fy-2027-budget"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: null
+democracy:
+  stance: "Calls gerrymandering a stain on democracy but pushed a mid-decade congressional redraw in response to Texas; signed a 2025 ethics law on governors' business interests."
+  plan: ["Redistricting constitutional amendment (Question 3)", "Blind-trust requirement for future governors (law, 2025)"]
+  confidence: stated_plan
+  links: ["https://www.nbcnews.com/politics/2028-election/maryland-governor-wes-moore-ruling-out-presidential-run-redistricting-rcna229615", "https://pbs.org/newshour/politics/democratic-backed-maryland-redistricting-amendment-cant-go-on-november-ballot-court-rules", "https://en.wikipedia.org/wiki/Wes_Moore"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -2

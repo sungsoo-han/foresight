@@ -1,0 +1,30 @@
+id: newsom
+status: draft
+intro: "Gavin Newsom is the Democratic governor of California, a former mayor of San Francisco and lieutenant governor, whose second and final term ends in January 2027. [1][2]"
+current_role: "Governor of California (term ends January 2027)"
+record: "Newsom was mayor of San Francisco from 2004 to 2011, lieutenant governor from 2011 to 2019 and governor since 2019, and he defeated a 2021 recall attempt. [1] In 2025 he led the passage of Proposition 50, which redrew California's congressional map in response to Texas's mid-decade redistricting, and in November 2026 he commuted the sentences of all 548 people on California's death row. [3][4] He has said he will decide on a 2028 run in early January and told CNN he would not run if Kamala Harris does. [5][2]"
+beliefs:
+  - "Standing up to Trump through the courts and the ballot"
+  - "A federal minimum tax on the very wealthy rather than state wealth taxes"
+  - "Climate action alongside lower energy costs"
+  - "Reproductive freedom"
+signature_fights:
+  - "Proposition 50 redistricting measure (2025)"
+  - "Newsom v. Trump, the lawsuit over federalising California's National Guard (2025)"
+  - "Opposing Proposition 40, the state billionaire tax (2026)"
+path_to_win: "He would run on a national profile built by fighting the Trump administration; he has led some 2028 prediction markets and polled near the top of Democratic primary surveys. [6]"
+biggest_weakness: "His California record on homelessness and cost of living: 64% of the state's likely voters said in September 2026 that homelessness had worsened over four years, and voters split 45% to 46% on his job performance. [7][8]"
+compass_why: "He sits on the economic left for backing a national billionaires' minimum tax and state health programmes, but closer to the centre than the party's left because he opposed a state wealth tax and signed oil-drilling permits, and on the libertarian side for abortion rights, ending the death penalty and resisting federal immigration raids."
+flags:
+  never_national_campaign: true
+  former_nominee: false
+sources:
+  - {label: "Wikipedia: Gavin Newsom", url: "https://en.wikipedia.org/wiki/Gavin_Newsom"}
+  - {label: "NBC News: Newsom won't run if Harris does (Sept 2026)", url: "https://www.nbcnews.com/politics/2028-election/gavin-newsom-says-wont-run-2028-kamala-harris-rcna597825"}
+  - {label: "NPR: Proposition 50 results (Nov 2025)", url: "https://www.npr.org/2025/11/04/nx-s1-5587742/election-results-california-proposition-50-redistricting"}
+  - {label: "CalMatters: Newsom commutes death sentences (Nov 2026)", url: "https://calmatters.org/justice/2026/11/gavin-newsom-death-penalty-commutation/"}
+  - {label: "Fox News: Newsom to decide on 2028 in January", url: "https://www.foxnews.com/politics/newsom-reveals-when-decide-2028-white-house-bid-growing-speculation"}
+  - {label: "Newsweek: 2028 Democratic polling and markets (Aug 2026)", url: "https://newsweek.com/buttigieg-says-hes-leaning-toward-2028-heres-what-the-numbers-say-12279632"}
+  - {label: "NBC Bay Area: California poll on the economy and homelessness (Sept 2026)", url: "https://www.nbcbayarea.com/investigations/california-poll-economy-immigration/4151258/"}
+  - {label: "NBC Bay Area: California poll on Trump and Newsom job performance (Sept 2026)", url: "https://www.nbcbayarea.com/elections/poll-california-voters-trump-newsom-performance/4150663/"}
+last_reviewed: 2026-11-25

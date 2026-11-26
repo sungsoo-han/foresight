@@ -1,0 +1,35 @@
+# Manual inputs for the 2028 presidential forecast, researched 2026-11-25.
+# Each value is taken directly from the cited source; nothing is estimated.
+# For in_party_fav, favorable = "very" + "somewhat" favorable and unfavorable =
+# "very" + "somewhat" unfavorable, summed from the crosstab's rounded cells.
+# no_opinion = "Don't know". Party = YouGov's self-ID Party ID column (Dem / Rep, no leaners).
+#
+# NOT FOUND (left out on purpose):
+#   - generic_ballot: no 2028-cycle generic congressional ballot asked after the
+#     Nov 3, 2026 midterms turned up. The Economist/YouGov polls of Nov 4-6, Nov 9-11 and
+#     Nov 13-16 do not include one; Nov 4-6 asks only how people voted in 2026 (Q16).
+#     The web-search budget ran out before other pollsters could be checked.
+#   - in_party_fav for warnock: Warnock is not in the Nov 9-11 Economist/YouGov list,
+#     and no other recent crosstab was found before the search budget ran out.
+#
+# party_id_gap alternative (NOT used as the entry because the figures could not be
+# read from Gallup's own page): Gallup still publishes quarterly party ID with leaners
+# after its Feb 2026 change, which dropped presidential approval and individual-figure
+# favorability. Q3 2026 (released ~Oct 5, 2026) is reported as D+lean 50%, R+lean 39%
+# (D+11). The chart is at https://news.gallup.com/poll/654560/quarterly-party-affiliation.aspx
+# but did not come through as text. The figures are confirmed only by secondary reports, e.g.
+# https://upolitics.com/news/50-of-americans-identify-as-democrats-39-as-republicans-largest-party-id-edge-since-09-as-midterms-near-new-poll-finds/
+
+entries:
+  - {input_type: party_fav_gap, value: 13.0, as_of_date: 2026-11-06, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_SuXgTtZ.pdf", note: "Economist/YouGov Nov 4-6, 2026, 3,166 RV, Q57/Q58: Democratic Party 44 fav / 51 unfav (net -7), Republican Party 38/58 (net -20). Article: https://yougov.com/en-us/articles/55922-understanding-big-democratic-midterms-win-2026-election-november-4-6-2026-economist-yougov-poll. Older check: Pew Sep 28-Oct 4, 2026 D 40/58, R 37/61 (gap +6)."}
+  - {input_type: top_issue_trust_gap, value: 12.0, as_of_date: 2026-11-06, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_SuXgTtZ.pdf", note: "Economist/YouGov Nov 4-6, 2026, 3,166 RV, Q60 'Which party would do a better job handling inflation?': Democrats 42, Republicans 30, no difference 18, not sure 10. Inflation/prices is the top issue in Economist/YouGov Nov 9-11 (Q2: inflation 23% + economy 12%). Older check: Gallup Sep 1-17, 2026, party better on the most important problem D 44 / R 33 (https://news.gallup.com/poll/715523/democrats-advantage-party-image-issues.aspx)."}
+  - {input_type: party_id_gap, value: 4.0, as_of_date: 2026-06-18, source_url: "https://www.pewresearch.org/politics/fact-sheet/party-affiliation-fact-sheet-npors/", note: "Pew NPORS Jan 30-Jun 18, 2026, 5,511 adults: Dem/lean Dem 47, Rep/lean Rep 43, no lean 10 (published Jul 14, 2026). See the header comment for the more recent Gallup Q3 2026 D+11, which could not be read from Gallup's own page."}
+  - {input_type: in_party_fav, candidate_id: harris, favorable: 83, unfavorable: 15, no_opinion: 2, as_of_date: 2026-11-11, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf", note: "Economist/YouGov Nov 9-11, 2026, 1,685 US adult citizens, Q9A, Democrats (n=552): very fav 46, smwt fav 37, smwt unfav 11, very unfav 4, DK 2"}
+  - {input_type: in_party_fav, candidate_id: buttigieg, favorable: 65, unfavorable: 10, no_opinion: 25, as_of_date: 2026-11-11, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf", note: "Economist/YouGov Nov 9-11, 2026, Q9B, Democrats (n=552): 43/22/5/5, DK 25"}
+  - {input_type: in_party_fav, candidate_id: shapiro, favorable: 47, unfavorable: 15, no_opinion: 37, as_of_date: 2026-11-11, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf", note: "Economist/YouGov Nov 9-11, 2026, Q9C, Democrats (n=551): 24/23/8/7, DK 37"}
+  - {input_type: in_party_fav, candidate_id: newsom, favorable: 65, unfavorable: 17, no_opinion: 19, as_of_date: 2026-11-11, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf", note: "Economist/YouGov Nov 9-11, 2026, Q9D, Democrats (n=552): 30/35/10/7, DK 19"}
+  - {input_type: in_party_fav, candidate_id: ossoff, favorable: 54, unfavorable: 7, no_opinion: 40, as_of_date: 2026-11-11, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf", note: "Economist/YouGov Nov 9-11, 2026, Q9E, Democrats (n=551): 41/13/4/3, DK 40"}
+  - {input_type: in_party_fav, candidate_id: aoc, favorable: 71, unfavorable: 7, no_opinion: 23, as_of_date: 2026-11-11, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf", note: "Economist/YouGov Nov 9-11, 2026, Q9F, Democrats (n=551): 43/28/5/2, DK 23"}
+  - {input_type: in_party_fav, candidate_id: rubio, favorable: 73, unfavorable: 9, no_opinion: 18, as_of_date: 2026-11-11, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf", note: "Economist/YouGov Nov 9-11, 2026, Q9G, Republicans (n=433): 53/20/7/2, DK 18"}
+  - {input_type: in_party_fav, candidate_id: desantis, favorable: 70, unfavorable: 8, no_opinion: 21, as_of_date: 2026-11-11, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf", note: "Economist/YouGov Nov 9-11, 2026, Q9H, Republicans (n=433): 46/24/6/2, DK 21"}
+  - {input_type: in_party_fav, candidate_id: vance, favorable: 80, unfavorable: 14, no_opinion: 6, as_of_date: 2026-11-11, source_url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf", note: "Economist/YouGov Nov 9-11, 2026, Q9I, Republicans (n=434): 49/31/8/6, DK 6"}

@@ -1,0 +1,275 @@
+/* Motion and interaction polish. The rule of the house: quick, calm, editorial. Things arrive with a short fade and
+   a few pixels of rise; numbers glide to their new place; nothing bounces or shines. Colours come from tokens.css.
+   Everything here is switched off under prefers-reduced-motion (last block). */
+
+/* ── shared keyframes ── */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes breathe { 50% { opacity: 0.45; } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+
+.fade-in { animation: fade-in var(--t) var(--ease); }
+
+/* ── page transitions: each page (keyed in App.tsx) fades in with a small rise; a profile or issue swapped within
+   its page does the same. A page that is being replaced while the next loads dims, but only if it takes a while. ── */
+.view, .swap-in { animation: view-in 220ms var(--ease); }
+.is-leaving { opacity: 0.45; transition: opacity var(--t) linear 150ms; }
+
+/* ── placeholders: wait a beat (fast local reads never show them), then breathe ── */
+.skeleton { animation: fade-in 240ms var(--ease) 160ms backwards; }
+.bone { display: block; flex-shrink: 0; max-width: 100%; border-radius: 3px; background: var(--bg-nav-hover); animation: breathe 1.7s ease-in-out infinite; }
+.bone-lines { display: flex; flex-direction: column; min-width: 0; }
+.skel-rows { display: flex; flex-direction: column; min-width: 0; }
+.skel-row { display: flex; align-items: center; gap: 16px; padding: 14px 6px; border-bottom: 1px solid var(--line); }
+.skeleton .pill-row, .skeleton .profile-head, .skeleton .profile-grid { display: flex; }
+.skeleton .profile-grid { display: grid; }
+.skeleton .pull { display: flex; }
+
+/* ── hover, press and focus ── */
+.btn, .pill, .chip, .nav, .linkbtn, a, .switch, .cand-card, .board-body, .issue-who, .source-row, .field input, .field select, .key-row input {
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
+    opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), text-decoration-color var(--t-fast) var(--ease);
+}
+.btn:active:not(:disabled), .pill:active, .chip:active { transform: scale(0.97); }
+.nav:active { transform: scale(0.985); }
+.switch:active .switch-knob { transform: scaleX(1.15); }
+.switch-knob { transition: left 0.18s var(--ease), transform 0.18s var(--ease); }
+.board-body .rangebar-dot { transition: left var(--t-data) var(--ease-data), transform var(--t-fast) var(--ease); }
+.board-body:hover .rangebar-dot, .board-body:focus-visible .rangebar-dot { transform: scale(1.25); }
+.cand-card .portrait img { transition: opacity 500ms var(--ease), transform 320ms var(--ease); }
+.cand-card:hover .portrait img { transform: scale(1.045); }
+.icon-refresh { transition: transform 320ms var(--ease); }
+.btn:hover:not(:disabled) .icon-refresh { transform: rotate(45deg); }
+.icon-refresh.is-spinning { animation: spin 0.9s linear infinite; }
+.src-link-arrow { margin-left: 3px; vertical-align: 1px; opacity: 0.65; transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease); }
+.src-link:hover .src-link-arrow, .src-link:focus-visible .src-link-arrow { transform: translate(1px, -1px); opacity: 1; }
+.has-tip:hover::after, .board-body:focus-visible .has-tip::after { transition-delay: 180ms; }
+
+/* ── numbers that change ── */
+.rangebar-band { transition: left var(--t-data) var(--ease-data), width var(--t-data) var(--ease-data); }
+.rangebar-dot { transition: left var(--t-data) var(--ease-data); }
+.partybar-d { transition: width var(--t-data) var(--ease-data); transform-origin: left; animation: grow-x 800ms var(--ease-data) 80ms backwards; }
+.partybar-r { transform-origin: right; animation: grow-x 800ms var(--ease-data) 80ms backwards; }
+.weight-track span { transition: width var(--t-data) var(--ease-data); transform-origin: left; animation: grow-x 700ms var(--ease-data) backwards; }
+.weight:nth-child(2) .weight-track span { animation-delay: 50ms; }
+.weight:nth-child(3) .weight-track span { animation-delay: 100ms; }
+.weight:nth-child(4) .weight-track span { animation-delay: 150ms; }
+.weight:nth-child(n+5) .weight-track span { animation-delay: 200ms; }
+.sparkline path { stroke-dasharray: 1; animation: draw 900ms var(--ease-data); }
+/* a changed figure is marked like a highlighter stroke, then the mark fades */
+.flash { border-radius: 2px; animation: flash 1.8s var(--ease-data); }
+@keyframes flash {
+  0%, 30% { background-color: var(--mark); box-shadow: 0 0 0 3px var(--mark); }
+  100% { background-color: transparent; box-shadow: 0 0 0 3px transparent; }
+}
+
+/* ── refresh progress on the toolbar's bottom edge ── */
+.toolbar { position: relative; }
+.refreshbar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 400ms linear 500ms; }
+.refreshbar.is-run { opacity: 1; transition: opacity 150ms linear; }
+.refreshbar-fill { position: absolute; inset: 0; background: var(--ink-2); transform-origin: left; transition: transform 500ms var(--ease-data); }
+.refreshbar.is-idle .refreshbar-fill { transition: none; }
+.refreshbar-runner { position: absolute; top: 0; bottom: 0; left: 0; width: 18%; background: var(--ink-2); opacity: 0; transform: translateX(-100%); }
+.refreshbar.is-run .refreshbar-runner { opacity: 0.3; animation: runner 1.6s var(--ease-data) infinite; }
+@keyframes runner { from { transform: translateX(-100%); } to { transform: translateX(560%); } }
+/* sidebar sources during a refresh: waiting ones dim, the ones being read send out a small ring */
+.source-row.is-pending { opacity: 0.55; }
+.source-row.is-running .dot { position: relative; }
+.source-row.is-running .dot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1px solid var(--ink-3); animation: ping 1.4s var(--ease) infinite; }
+@keyframes ping { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
+
+/* ── first launch: "Getting the first numbers…" ── */
+.page.first { max-width: 1320px; }
+.dots i { font-style: normal; animation: dot 1.4s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: 0.18s; }
+.dots i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes dot { 0%, 70%, 100% { opacity: 0.22; } 35% { opacity: 1; } }
+.first-progress { max-width: 760px; margin-top: 36px; display: flex; flex-direction: column; gap: 10px; }
+.meter { position: relative; height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.meter-fill { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transition: transform 700ms var(--ease-data); }
+.meter-runner { position: absolute; top: 0; bottom: 0; left: 0; width: 14%; background: var(--ink); opacity: 0; transform: translateX(-100%); }
+.meter.is-running .meter-runner { opacity: 0.2; animation: runner-meter 1.9s var(--ease-data) infinite; }
+@keyframes runner-meter { from { transform: translateX(-100%); } to { transform: translateX(720%); } }
+.first-status { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; min-height: 18px; color: var(--ink-2); }
+.first-list { list-style: none; margin: 24px 0 0; padding: 0; max-width: 760px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.first-row { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 2px 12px; overflow: hidden; animation: rise-in 420ms var(--ease) backwards; }
+/* the row's hairline; while the source is being read a short ink segment travels along it */
+.first-row::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
+.first-row::after { content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 30%; background: var(--ink-2); opacity: 0; transform: translateX(-100%); }
+.first-row.st-running::after { opacity: 1; animation: runner-row 1.5s var(--ease-data) infinite; }
+@keyframes runner-row { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.first-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.first-name { font-size: 17px; font-weight: 500; color: var(--ink-3); transition: color 300ms var(--ease); }
+.first-row:not(.st-pending) .first-name { color: var(--ink); }
+.first-what { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.first-state { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.first-row.st-pending .first-state { opacity: 0.6; }
+.first-row.st-ok .first-state, .first-row.st-stale .first-state { color: var(--up); }
+.glyph { flex-shrink: 0; overflow: visible; }
+.glyph-ring { stroke: var(--line-strong); stroke-width: 1.5; transition: stroke 300ms var(--ease); }
+.glyph-arc { stroke: var(--ink-2); stroke-width: 1.5; stroke-linecap: round; transform-origin: 9px 9px; animation: spin 0.9s linear infinite; }
+.glyph-running .glyph-ring { stroke: var(--line); }
+.glyph-ok .glyph-ring, .glyph-stale .glyph-ring { stroke: var(--ok); }
+.glyph-ok, .glyph-stale { animation: glyph-pop 420ms var(--ease); }
+@keyframes glyph-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.1); } }
+.glyph-check { stroke: var(--ok); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: draw 420ms var(--ease); }
+.glyph-failed .glyph-ring { stroke: var(--warn); }
+.glyph-dash { stroke: var(--warn); stroke-width: 1.7; stroke-linecap: round; animation: fade-in 300ms var(--ease); }
+.first-retry { margin: 24px 0 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+/* hand-off: the bar completes, the screen holds for a moment, then lifts away and the board comes in */
+.first.is-complete { animation: first-out 380ms cubic-bezier(0.4, 0, 1, 1) 540ms forwards; }
+@keyframes first-out { to { opacity: 0; transform: translateY(-8px); } }
+@media (max-width: 700px) { .first-list { grid-template-columns: 1fr; } }
+
+/* the board's first appearance: headline, party bar, then the rows one after another */
+.reveal .forecast-main > :not(.board), .reveal .forecast-side > *, .reveal .board > * { animation: rise-in 520ms var(--ease) backwards; }
+.reveal .forecast-main > :nth-child(2) { animation-delay: 60ms; }
+.reveal .forecast-main > :nth-child(3) { animation-delay: 130ms; }
+.reveal .forecast-main > :nth-child(n+4) { animation-delay: 200ms; }
+.reveal .board > :nth-child(1) { animation-delay: 240ms; }
+.reveal .board > :nth-child(2) { animation-delay: 290ms; }
+.reveal .board > :nth-child(3) { animation-delay: 335ms; }
+.reveal .board > :nth-child(4) { animation-delay: 380ms; }
+.reveal .board > :nth-child(5) { animation-delay: 425ms; }
+.reveal .board > :nth-child(6) { animation-delay: 470ms; }
+.reveal .board > :nth-child(7) { animation-delay: 515ms; }
+.reveal .board > :nth-child(8) { animation-delay: 560ms; }
+.reveal .board > :nth-child(9) { animation-delay: 605ms; }
+.reveal .board > :nth-child(10) { animation-delay: 650ms; }
+.reveal .board > :nth-child(n+11) { animation-delay: 695ms; }
+.reveal .forecast-side > * { animation-delay: 420ms; }
+.reveal .rangebar-band { transform-origin: left; animation: grow-x 700ms var(--ease-data) 620ms backwards; }
+
+/* ── portraits fade in over their initials when the photo arrives ── */
+/* (isolation: WebKit otherwise forgets rounded-corner clipping on children while they animate) */
+.portrait, .partybar-track, .meter { isolation: isolate; }
+.portrait { position: relative; }
+.portrait img { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms var(--ease); }
+.portrait.is-loaded img { opacity: 1; }
+.portrait.is-instant img { transition: transform 320ms var(--ease); }
+
+/* ── compass ── */
+.q-mark { transform-box: fill-box; transform-origin: center; transition: transform 180ms var(--ease); }
+.q-dot:hover .q-mark, .q-dot:focus-visible .q-mark { transform: scale(1.22); }
+.q-dot:active .q-mark { transform: scale(1.06); }
+.q-dot.is-on .q-mark { transform: none; }     /* the selected dot is redrawn in the top layer; its halo and pulse are the feedback */
+.q-ring { transition: opacity 320ms var(--ease); }
+.q-rings { animation: fade-in 700ms var(--ease); }
+.q-selected { animation: fade-in 240ms var(--ease); }
+.q-pulse { transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; opacity: 0; animation: q-pulse 2.6s var(--ease) infinite; }
+@keyframes q-pulse { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(2.2); opacity: 0; } }
+
+/* ── dialogs, banners, small waits ── */
+.dialog[open] { animation: dialog-in 240ms var(--ease); }
+.dialog[open]::backdrop { animation: fade-in 240ms ease; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+.banner { animation: fade-in var(--t) var(--ease); }
+.notice { animation: fade-in var(--t) var(--ease); }
+.waiting-dot { background: var(--ink-4); animation: breathe 1.6s ease-in-out infinite; }
+
+/* ── reduced motion: no movement, no loops; state changes still happen, instantly ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+  .refreshbar-runner, .meter-runner, .first-row::after, .q-pulse, .source-row.is-running .dot::after { display: none; }
+  .first.is-complete { animation: none; }
+}
+
+/* ── refresh loading screen: one bar per source ── */
+.rs-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px;
+  background: color-mix(in srgb, var(--bg-window) 55%, transparent); backdrop-filter: blur(6px) saturate(0.9);
+  -webkit-backdrop-filter: blur(6px) saturate(0.9); animation: rs-fade 220ms var(--ease) both; }
+.rs-card { width: min(560px, 100%); max-height: calc(100vh - 48px); overflow: auto; background: var(--bg-content);
+  border: 1px solid var(--line); border-radius: 10px; padding: 26px 28px 22px; box-shadow: 0 24px 60px -20px rgba(40, 34, 24, 0.28);
+  animation: rs-rise 320ms var(--ease) both; }
+.rs-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.rs-title { font-size: 30px; margin: 4px 0 0; }
+.rs-hide { flex: none; }
+.rs-overall { position: relative; height: 4px; margin-top: 18px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.rs-overall > span { position: absolute; inset: 0; background: var(--ink-2); transform-origin: left; transition: transform 400ms var(--ease-data); }
+.rs-pct { text-align: right; margin-top: 4px; }
+.rs-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.rs-sep { height: 1px; background: var(--line); margin: 2px 0; }
+.rs-row { display: grid; grid-template-columns: 1fr auto; row-gap: 5px; column-gap: 12px; align-items: baseline; transition: opacity var(--t) var(--ease); }
+.rs-label { font-size: 13.5px; color: var(--ink); }
+.rs-note { color: var(--ink-4); text-align: right; font-variant-numeric: tabular-nums; }
+.rs-row.is-pending { opacity: 0.55; }
+.rs-row.is-running .rs-note { color: var(--ink-3); }
+.rs-row.is-failed .rs-note { color: var(--warn); }
+.rs-row.is-ok .rs-note, .rs-row.is-stale .rs-note { color: var(--ok); }
+.rs-bar { grid-column: 1 / -1; position: relative; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.rs-fill { position: absolute; inset: 0; background: var(--ink-3); transform-origin: left; transition: transform 300ms var(--ease-data), background var(--t) linear; }
+.rs-row.is-ok .rs-fill, .rs-row.is-stale .rs-fill { background: var(--ok); }
+.rs-row.is-failed .rs-fill { background: var(--warn); }
+.rs-row.is-skipped .rs-fill { background: var(--line-strong); }
+.rs-bar.is-live::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent); animation: runner 1.3s var(--ease-data) infinite; }
+.rs-foot { margin: 16px 0 0; }
+@keyframes rs-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rs-rise { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rs-backdrop, .rs-card { animation: none; }
+  .rs-bar.is-live::after { display: none; }
+  .rs-fill, .rs-overall > span { transition: none; }
+}
+
+/* ── launch screen: the mark draws itself, the dot drops in and hops until the forecast is ready ── */
+.launch { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg-content);
+  background-image: radial-gradient(60% 50% at 50% 42%, #fff 0%, var(--bg-content) 60%, var(--bg-subtle) 100%);
+  transition: opacity 480ms var(--ease) 120ms, visibility 0s linear 650ms; }
+.launch.is-leaving { opacity: 0; visibility: hidden; }
+.launch-stage { display: grid; justify-items: center; gap: 0; transition: transform 600ms cubic-bezier(0.5, -0.4, 0.3, 1); }
+.launch.is-leaving .launch-stage { transform: translateY(-14px) scale(1.06); }
+.launch-mark { width: 196px; height: auto; overflow: visible; }
+.lm-path { fill: none; stroke-width: 92; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.2; stroke-dashoffset: 1.1;
+  animation: lm-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.lm-top { animation-delay: 120ms; }
+.lm-bot { animation-delay: 260ms; }
+@keyframes lm-draw { to { stroke-dashoffset: 0; } }
+.lm-dot-wrap { opacity: 0; animation: lm-appear 1ms linear 1050ms forwards; }
+@keyframes lm-appear { to { opacity: 1; } }
+/* drop in with a squash, then hop on a loop while waiting */
+.lm-dot-hop { transform-box: fill-box; transform-origin: 50% 100%;
+  animation: lm-drop 620ms cubic-bezier(0.3, 0, 0.4, 1) 1050ms both, lm-hop 1100ms cubic-bezier(0.45, 0, 0.55, 1) 1700ms infinite; }
+@keyframes lm-drop {
+  0% { transform: translateY(-260px) scale(0.9, 1.1); }
+  55% { transform: translateY(0) scale(1.18, 0.82); }
+  72% { transform: translateY(-34px) scale(0.96, 1.05); }
+  88% { transform: translateY(0) scale(1.06, 0.94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes lm-hop {
+  0%, 100% { transform: translateY(0) scale(1.08, 0.92); }
+  12% { transform: translateY(0) scale(0.94, 1.07); }
+  50% { transform: translateY(-58px) scale(0.97, 1.03); }
+  88% { transform: translateY(0) scale(1, 1); }
+}
+.lm-shadow { fill: rgba(60, 40, 90, 0.16); transform-box: fill-box; transform-origin: 50% 50%;
+  animation: lm-shadow 1100ms cubic-bezier(0.45, 0, 0.55, 1) 1700ms infinite; }
+@keyframes lm-shadow { 0%, 100% { transform: scale(1.1); opacity: 1; } 50% { transform: scale(0.6); opacity: 0.45; } }
+/* once ready: the dot settles and gives one happy pop */
+.launch.is-ready .lm-dot-hop { animation: lm-drop 620ms cubic-bezier(0.3, 0, 0.4, 1) 1050ms both, lm-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms 1 forwards; }
+.launch.is-ready .lm-shadow { animation: none; }
+@keyframes lm-pop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.launch-word { margin-top: 26px; display: flex; align-items: baseline; gap: 8px; font-family: var(--serif);
+  opacity: 0; animation: lm-rise 600ms var(--ease) 700ms forwards; }
+.launch-name { font-size: 38px; letter-spacing: -0.01em; color: var(--ink); }
+.launch-year { font-size: 38px; color: var(--ink-4); }
+.launch-quip { margin-top: 10px; min-height: 20px; font-size: 13px; color: var(--ink-3); animation: lm-quip 380ms var(--ease) both; }
+@keyframes lm-quip { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes lm-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.launch-bar { position: relative; width: 180px; height: 3px; margin-top: 18px; border-radius: 3px; background: var(--line); overflow: hidden;
+  opacity: 0; animation: lm-rise 500ms var(--ease) 900ms forwards; }
+.launch-bar > span { position: absolute; inset: 0; transform-origin: left; border-radius: 3px;
+  background: linear-gradient(90deg, #1E8BFF, #7A2AD0 55%, #FF4A3A); transition: transform 240ms linear; }
+@media (prefers-reduced-motion: reduce) {
+  .lm-path { animation: none; stroke-dashoffset: 0; }
+  .lm-dot-wrap { animation: none; opacity: 1; }
+  .lm-dot-hop, .lm-shadow, .launch.is-ready .lm-dot-hop { animation: none; }
+  .launch-word, .launch-bar { animation: none; opacity: 1; }
+  .launch-stage { transition: none; }
+}

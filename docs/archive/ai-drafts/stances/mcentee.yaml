@@ -1,0 +1,12 @@
+tax: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+health: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+immigration: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+abortion: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+climate: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+guns: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+trade: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+foreign: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+tech: {stance: "Opposed the TikTok ban, calling it a 'Washington Uniparty plan to censor information'.", plan: [], confidence: stated_plan, links: ["https://en.wikipedia.org/wiki/John_McEntee_(political_aide)"], as_of: 2026-11-25, econ_score: null, social_score: -2}
+crime: {stance: "Supports a total ban on pornography, as proposed in Project 2025.", plan: ["Ban pornography"], confidence: stated_plan, links: ["https://en.wikipedia.org/wiki/John_McEntee_(political_aide)"], as_of: 2026-11-25, econ_score: null, social_score: 5}
+education: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+democracy: {stance: "As personnel director he screened appointees for loyalty and removed officials seen as disloyal, work tied to the Schedule F civil-service plan.", plan: [], confidence: inferred, links: ["https://www.axios.com/2020/06/14/john-mcentee-white-house-trump", "https://www.axios.com/2022/07/23/donald-trump-news-schedule-f-executive-order"], as_of: 2026-11-25, econ_score: null, social_score: 6}

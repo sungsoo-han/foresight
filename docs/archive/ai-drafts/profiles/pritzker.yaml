@@ -1,0 +1,14 @@
+id: pritzker
+status: draft
+intro: "JB Pritzker is the Democratic governor of Illinois and a billionaire heir to the Hyatt-owning Pritzker family. [1]"
+current_role: "Governor of Illinois"
+record: "Pritzker has been governor since January 2019 and won a third term in November 2026, again defeating Republican Darren Bailey. [1] He has declined to rule out a 2028 presidential run, and people close to him said in July 2026 that he had not decided. [2][3]"
+beliefs: ["Abortion rights protected in state law", "Limits on state cooperation with ICE", "Gun-safety laws including an assault-weapons ban", "Clean energy and expanded preschool"]
+compass_why: "He sits clearly on the left of both axes: graduated-tax push, abortion and immigrant protections, cannabis legalisation and an end to cash bail, offset socially by strict gun laws. [1]"
+flags:
+  never_national_campaign: true
+sources:
+  - {label: "Wikipedia: JB Pritzker", url: "https://en.wikipedia.org/wiki/JB_Pritzker"}
+  - {label: "CBS Chicago: Pritzker on a 2028 run", url: "https://www.cbsnews.com/chicago/news/2028-presidential-run-illinois-gov-jb-pritzker-comments/"}
+  - {label: "Chicago Sun-Times: Pritzker for president? (Jul 2026)", url: "https://chicago.suntimes.com/2026/07/09/pritzker-for-president-handicapping-the-illinois-governors-political-future"}
+last_reviewed: 2026-11-25

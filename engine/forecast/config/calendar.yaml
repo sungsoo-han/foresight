@@ -1,0 +1,19 @@
+# 2028 primary calendar (S10). Not final; checked against Wikipedia Nov 25, 2026.
+# Early states = first four contests per party in date (or order) sequence. Never hard-coded in code.
+# date: null means "date not set yet"; order is used instead.
+source_urls:
+  D: https://en.wikipedia.org/wiki/2028_Democratic_Party_presidential_primaries#Primaries_and_caucus_calendar
+  R: https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries#Primaries_and_caucus_calendar
+checked: 2026-11-25
+D:
+  - {order: 1, state: SC, date: 2028-01-22, type: primary, delegates: null}
+  - {order: 2, state: NV, date: 2028-02-01, type: primary, delegates: null}
+  - {order: 3, state: NH, date: 2028-02-08, type: primary, delegates: null}
+  - {order: 4, state: NM, date: 2028-02-15, type: primary, delegates: null}
+  - {order: 5, state: MI, date: 2028-02-22, type: primary, delegates: null}
+  - {order: 6, state: VA, date: 2028-02-29, type: primary, delegates: null}
+R:
+  - {order: 1, state: IA, date: null, type: caucus,  delegates: null}
+  - {order: 2, state: NH, date: null, type: primary, delegates: null}
+  - {order: 3, state: NV, date: null, type: caucus,  delegates: null}
+  - {order: 4, state: SC, date: null, type: primary, delegates: null}

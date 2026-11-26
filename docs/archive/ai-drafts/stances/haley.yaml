@@ -1,0 +1,128 @@
+tax:
+  stance: "Proposed ending the federal gas tax, cutting middle-class income tax rates and making 2017 small-business tax cuts permanent."
+  plan:
+    - "Repeal the federal gas and diesel tax (2023 plan)"
+    - "Fewer brackets and lower rates for the middle class"
+    - "Make the 2017 pass-through deduction permanent; end the SALT deduction"
+  confidence: stated_plan
+  links:
+    - "https://taxpolicycenter.org/taxvox/what-nikki-haleys-tax-and-budget-platform"
+    - "https://taxfoundation.org/blog/nikki-haley-gas-tax-repeal/"
+  as_of: 2026-11-25
+  econ_score: 4
+  social_score: null
+health:
+  stance: "A critic of the ACA who declined Medicaid expansion as governor; would end certificate-of-need rules nationwide."
+  plan:
+    - "Eliminate certificate-of-need requirements nationally"
+  confidence: stated_plan
+  links:
+    - "https://kffhealthnews.org/elections/nikki-haley-health-policy-governor-president-agenda/"
+  as_of: 2026-11-25
+  econ_score: 4
+  social_score: null
+immigration:
+  stance: "Favors tougher enforcement: more agents, defunding sanctuary cities, mandatory E-Verify and 'catch-and-deport' for new crossers."
+  plan:
+    - "Hire 25,000 Border Patrol and ICE personnel"
+    - "Defund sanctuary cities"
+    - "Require E-Verify for all businesses"
+  confidence: stated_plan
+  links:
+    - "https://www.npr.org/2023/12/13/1218935981/republican-candidates-immigration"
+    - "https://presidency.ucsb.edu/documents/haley-campaign-press-release-nikki-haley-tough-illegal-immigration"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4
+abortion:
+  stance: "Opposes abortion and signed a 20-week ban as governor; says states should decide most rules and seeks national 'consensus' against late-term abortion."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.nbcnews.com/politics/2024-election/nikki-haley-2024-candidate-pledging-federal-abortion-ban-not-honest-rcna84365"
+    - "https://kffhealthnews.org/elections/nikki-haley-health-policy-governor-president-agenda/"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4
+climate:
+  stance: "Accepts human-caused climate change but favors more oil and gas, ending Biden-era green subsidies, and has defended leaving the Paris Agreement."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://insideclimatenews.org/news/22012024/republican-presidential-candidate-nikki-haley-climate-change/"
+    - "https://insideclimatenews.org/news/13012024/qa-in-new-hampshire-nikki-haley-touts-her-role-as-un-ambassador-in-pulling-the-us-out-of-the-paris-climate-accord/"
+  as_of: 2026-11-25
+  econ_score: 5
+  social_score: null
+guns:
+  stance: "Opposes new gun-control laws and red-flag laws; emphasizes school security and mental health."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.foxnews.com/politics/nikki-haley-says-treating-shootings-gun-issue-lazy-way-out-nashville-school-tragedy"
+    - "https://transcripts.cnn.com/show/se/date/2023-06-04/segment/02"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -3
+trade:
+  stance: "Opposes across-the-board tariffs, calling a 10% universal tariff 'a tax, plain and simple'; wants pressure kept on China."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.presidency.ucsb.edu/documents/op-ed-nikki-haley-trumps-proposed-tariff-would-hurt-american-workers-and-reignite"
+    - "https://www.yahoo.com/news/articles/haley-questions-trump-trade-moves-191010544.html"
+  as_of: 2026-11-25
+  econ_score: 2
+  social_score: null
+foreign:
+  stance: "Hawkish: supported military aid to Ukraine and the 2026 Iran war, and urged threatening Russia and China with force over their aid to Iran."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.foxnews.com/media/nikki-haley-says-trump-should-threaten-russia-china-force-over-military-aid-iran"
+    - "https://www.nationalreview.com/news/splitting-from-desantis-nikki-haley-says-aiding-ukraine-is-vital-to-u-s-interests/"
+  as_of: 2026-11-25
+  econ_score: 1
+  social_score: 3
+tech:
+  stance: "Backed a TikTok ban and proposed verifying all social media users by name, later narrowing it to foreign accounts."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.nbcnews.com/tech/tech-news/nikki-haley-went-tiktok-data-scientist-says-misquoted-study-rcna128633"
+    - "https://www.axios.com/2023/11/15/nikki-haley-social-media-ramaswamy-desantis"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 3
+crime:
+  stance: "Leans tough on crime: sought the death penalty for the Charleston church shooter and urged a pardon for Daniel Penny."
+  plan: []
+  confidence: inferred
+  links:
+    - "https://www.bostonglobe.com/news/nation/2015/06/19/the-latest-church-shooting-haley-calls-for-death-penalty/Sd50001xUfcaWDV1XdZxHM/story.html"
+    - "https://www.nbcnews.com/politics/2024-election/nikki-haley-calls-new-york-governor-pardon-daniel-penny-rcna84831"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4
+education:
+  stance: "Supports school choice and charter schools; said Florida's limits on classroom discussion of sexuality should extend through seventh grade."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.theguardian.com/us-news/2023/feb/17/nikki-haley-ron-desantis-dont-say-gay-law"
+    - "http://www.wyff4.com/article/nikki-haley-unveils-education-plan/6993912"
+  as_of: 2026-11-25
+  econ_score: 4
+  social_score: 5
+democracy:
+  stance: "Signed a photo voter ID law as governor; backs congressional term limits and competency tests for politicians over 75."
+  plan:
+    - "Congressional term limits"
+    - "Mental competency tests for politicians over 75"
+  confidence: voting_record
+  links:
+    - "https://www.thedigitel.com/s/beaufort/politics/south-carolina-voter-id-signed-law-gov-nikki-haley-110519-75610"
+    - "https://www.politico.com/news/2023/02/15/nikki-haley-competency-tests-00083018"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 2

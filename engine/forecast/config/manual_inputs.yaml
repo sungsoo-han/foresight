@@ -1,0 +1,113 @@
+# Hand-entered numbers (S5). Every entry needs as_of_date and source_url.
+# The app's "Manual data" form appends here and to the database.
+# input_type: in_party_fav (candidate_id, favorable, unfavorable, no_opinion; % among own party)
+#             party_fav_gap (value: D net fav - R net fav)
+#             top_issue_trust_gap (value: % trust D - % trust R on top issue)
+#             party_id_gap (value: D+lean - R+lean)
+#             generic_ballot (value: D - R margin)
+#             approval (approve, disapprove) — backup if Wikipedia table goes stale
+# Seeded Nov 25, 2026 by the builder from sourced polls (docs/manual_inputs_research.yaml); Samuel keeps these
+# up to date with the Manual data form.
+entries:
+- input_type: party_fav_gap
+  value: 13.0
+  as_of_date: '2026-11-06'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_SuXgTtZ.pdf
+  note: 'Economist/YouGov Nov 4-6, 2026, 3,166 RV, Q57/Q58: Democratic Party 44 fav / 51 unfav (net -7), Republican Party 38/58 (net -20). Article: https://yougov.com/en-us/articles/55922-understanding-big-democratic-midterms-win-2026-election-november-4-6-2026-economist-yougov-poll.
+    Older check: Pew Sep 28-Oct 4, 2026 D 40/58, R 37/61 (gap +6).'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: top_issue_trust_gap
+  value: 12.0
+  as_of_date: '2026-11-06'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_SuXgTtZ.pdf
+  note: 'Economist/YouGov Nov 4-6, 2026, 3,166 RV, Q60 ''Which party would do a better job handling inflation?'': Democrats 42, Republicans 30, no difference 18, not sure 10. Inflation/prices is the top
+    issue in Economist/YouGov Nov 9-11 (Q2: inflation 23% + economy 12%). Older check: Gallup Sep 1-17, 2026, party better on the most important problem D 44 / R 33 (https://news.gallup.com/poll/715523/democrats-advantage-party-image-issues.aspx).'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: party_id_gap
+  value: 4.0
+  as_of_date: '2026-06-18'
+  source_url: https://www.pewresearch.org/politics/fact-sheet/party-affiliation-fact-sheet-npors/
+  note: 'Pew NPORS Jan 30-Jun 18, 2026, 5,511 adults: Dem/lean Dem 47, Rep/lean Rep 43, no lean 10 (published Jul 14, 2026). See the header comment for the more recent Gallup Q3 2026 D+11, which could not
+    be read from Gallup''s own page.'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: in_party_fav
+  candidate_id: harris
+  favorable: 83
+  unfavorable: 15
+  no_opinion: 2
+  as_of_date: '2026-11-11'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+  note: 'Economist/YouGov Nov 9-11, 2026, 1,685 US adult citizens, Q9A, Democrats (n=552): very fav 46, smwt fav 37, smwt unfav 11, very unfav 4, DK 2'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: in_party_fav
+  candidate_id: buttigieg
+  favorable: 65
+  unfavorable: 10
+  no_opinion: 25
+  as_of_date: '2026-11-11'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+  note: 'Economist/YouGov Nov 9-11, 2026, Q9B, Democrats (n=552): 43/22/5/5, DK 25'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: in_party_fav
+  candidate_id: shapiro
+  favorable: 47
+  unfavorable: 15
+  no_opinion: 37
+  as_of_date: '2026-11-11'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+  note: 'Economist/YouGov Nov 9-11, 2026, Q9C, Democrats (n=551): 24/23/8/7, DK 37'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: in_party_fav
+  candidate_id: newsom
+  favorable: 65
+  unfavorable: 17
+  no_opinion: 19
+  as_of_date: '2026-11-11'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+  note: 'Economist/YouGov Nov 9-11, 2026, Q9D, Democrats (n=552): 30/35/10/7, DK 19'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: in_party_fav
+  candidate_id: ossoff
+  favorable: 54
+  unfavorable: 7
+  no_opinion: 40
+  as_of_date: '2026-11-11'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+  note: 'Economist/YouGov Nov 9-11, 2026, Q9E, Democrats (n=551): 41/13/4/3, DK 40'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: in_party_fav
+  candidate_id: aoc
+  favorable: 71
+  unfavorable: 7
+  no_opinion: 23
+  as_of_date: '2026-11-11'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+  note: 'Economist/YouGov Nov 9-11, 2026, Q9F, Democrats (n=551): 43/28/5/2, DK 23'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: in_party_fav
+  candidate_id: rubio
+  favorable: 73
+  unfavorable: 9
+  no_opinion: 18
+  as_of_date: '2026-11-11'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+  note: 'Economist/YouGov Nov 9-11, 2026, Q9G, Republicans (n=433): 53/20/7/2, DK 18'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: in_party_fav
+  candidate_id: desantis
+  favorable: 70
+  unfavorable: 8
+  no_opinion: 21
+  as_of_date: '2026-11-11'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+  note: 'Economist/YouGov Nov 9-11, 2026, Q9H, Republicans (n=433): 46/24/6/2, DK 21'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)
+- input_type: in_party_fav
+  candidate_id: vance
+  favorable: 80
+  unfavorable: 14
+  no_opinion: 6
+  as_of_date: '2026-11-11'
+  source_url: https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+  note: 'Economist/YouGov Nov 9-11, 2026, Q9I, Republicans (n=434): 49/31/8/6, DK 6'
+  entered_by: builder research, 2026-11-25 (see docs/manual_inputs_research.yaml)

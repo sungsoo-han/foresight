@@ -1,0 +1,13 @@
+id: booker
+status: draft
+intro: "Cory Booker is a Democratic U.S. senator from New Jersey and a former mayor of Newark. [1]"
+current_role: "U.S. Senator, New Jersey"
+record: "Booker has served in the Senate since 2013, sought the 2020 Democratic presidential nomination, and in 2025 gave the longest speech in Senate history at 25 hours and 5 minutes. [1] He won re-election in November 2026 and then scheduled stops in South Carolina, though he has not announced a 2028 candidacy. [1][3]"
+beliefs: ["Baby bonds and a federal job guarantee", "End the war on drugs", "Federal licensing for gun owners", "Abortion and LGBTQ+ rights"]
+compass_why: "He sits on the left economically (baby bonds, single-payer) and leans libertarian on drug policy, offset by strong gun-control proposals. [1][2]"
+flags: {}
+sources:
+  - {label: "Wikipedia: Cory Booker", url: "https://en.wikipedia.org/wiki/Cory_Booker"}
+  - {label: "Booker: Federal Firearm Licensing Act", url: "https://www.booker.senate.gov/news/press/booker-kim-reintroduce-the-federal-firearm-licensing-act"}
+  - {label: "Axios: Booker heads to South Carolina (Nov 2026)", url: "https://axios.com/2026/11/05/cory-booker-south-carolina-2028-president"}
+last_reviewed: 2026-11-25

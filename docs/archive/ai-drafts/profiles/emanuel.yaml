@@ -1,0 +1,28 @@
+id: emanuel
+status: draft
+intro: "Rahm Emanuel is a Democrat who served as U.S. Ambassador to Japan from 2022 to January 2025, and earlier as mayor of Chicago, White House chief of staff and a congressman from Illinois. [1][2]"
+current_role: "Former U.S. Ambassador to Japan; CNN commentator and Washington Post columnist"
+record: "Emanuel was a senior adviser to Bill Clinton, represented Illinois's 5th District from 2003 to 2009, chaired House Democrats' campaign committee in 2006, was Barack Obama's first chief of staff and served two terms as Chicago mayor from 2011 to 2019. [1] Since leaving Tokyo he has joined Centerview Partners, written a Washington Post column, appeared on CNN and released a stream of policy proposals. [1][3] He said in May 2026 that he was considering a 2028 presidential run and has said he will decide after the midterms; as of November 2026 he had not announced. [3][4]"
+beliefs:
+  - "Back to basics on education and the economy"
+  - "Ethics reform, including a stock-trading ban and a retirement age of 75 for officials"
+  - "Democrats should drop cultural fights that distract from economic issues"
+  - "Rebuilding alliances to compete with China"
+signature_fights:
+  - "Mandatory retirement age of 75 for federal officials (2026 proposal)"
+  - "Ending direct U.S. military financing for Israel (Tel Aviv speech, July 2026)"
+  - "Moving ICE construction money to community colleges (2026 proposal)"
+path_to_win: "He would run as a policy-heavy candidate criticising his party from the centre, and has been touring the country, including town halls in New Hampshire, an early primary state, to gauge support. [3][5]"
+biggest_weakness: "His Chicago record, including criticism over the city's delayed release of the 2014 Laquan McDonald shooting video, and, as Axios reported in May 2026, polls showing that few voters are paying attention to his policy push. [1][6]"
+compass_why: "He sits near the centre economically because he backs a higher minimum wage and restored health subsidies alongside an all-of-the-above energy policy and pro-business positions, and near the centre socially because he pairs abortion rights and ethics reforms with enforcement-minded views on immigration and policing."
+flags:
+  never_national_campaign: true
+  former_nominee: false
+sources:
+  - {label: "Wikipedia: Rahm Emanuel", url: "https://en.wikipedia.org/wiki/Rahm_Emanuel"}
+  - {label: "The Hill: Emanuel steps down as ambassador to Japan (Jan 2025)", url: "https://thehill.com/homenews/administration/5081475-rahm-emanuel-steps-down-as-japan-ambassador-ahead-of-trump-inauguration/"}
+  - {label: "WBUR: Emanuel says he's mulling a 2028 run (May 2026)", url: "https://www.wbur.org/news/2026/05/29/rahm-emanuel-teases-run-president"}
+  - {label: "CBS Chicago: Emanuel to decide after the 2026 midterms", url: "https://www.cbsnews.com/chicago/news/rahm-emanuel-2028-presidential-campaign-decision-after-2026-midterms/"}
+  - {label: "Semafor: Emanuel town hall in New Hampshire (Apr 2026)", url: "https://www.semafor.com/article/04/01/2026/they-dont-care-and-i-dont-care-emanuel-on-trans-rights-israel-and-hyperloops"}
+  - {label: "Axios: Emanuel loads up on 2028 ideas (May 2026)", url: "https://www.axios.com/2026/05/17/rahm-emanuel-plans-2028"}
+last_reviewed: 2026-11-25

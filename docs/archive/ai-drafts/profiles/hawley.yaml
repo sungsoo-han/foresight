@@ -1,0 +1,13 @@
+id: hawley
+status: draft
+intro: "Josh Hawley is a Republican U.S. senator from Missouri and a former Missouri attorney general. [1]"
+current_role: "U.S. Senator, Missouri"
+record: "Hawley has served in the Senate since 2019, won re-election in 2024, and drew bipartisan criticism for objecting to certification of the 2020 presidential election. [1] In September 2026 he said he has 'no intention' of running for president in 2028. [2]"
+beliefs: ["Rein in Big Tech", "China as the main foreign threat", "A higher federal minimum wage", "Ban stock trading by members of Congress"]
+compass_why: "He sits on the populist right: socially conservative and hawkish on China, but to the left of most Republicans on Big Tech, labour and some taxes. [1]"
+flags:
+  never_national_campaign: true
+sources:
+  - {label: "Wikipedia: Josh Hawley", url: "https://en.wikipedia.org/wiki/Josh_Hawley"}
+  - {label: "WJLA: Hawley dismisses 2028 run (Sep 2026)", url: "https://wjla.com/news/nation-world/sen-josh-hawley-dismisses-2028-presidential-run-speculation-i-have-no-intention-jd-vance-marco-rubio-ted-cruz-rand-paul"}
+last_reviewed: 2026-11-25

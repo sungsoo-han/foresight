@@ -1,0 +1,15 @@
+id: walz
+status: draft
+intro: "Tim Walz is the Democratic governor of Minnesota, a former congressman and teacher, and was the 2024 Democratic vice-presidential nominee. [1]"
+current_role: "Governor of Minnesota (term ends January 2027)"
+record: "Walz served in the U.S. House from 2007 to 2019 and has been governor since 2019. [1] He ended his bid for a third term on January 5, 2026, amid investigations into fraud in state-funded social services, and later said he would never run for elected office again. [2][3][4]"
+beliefs: ["Abortion rights in state law", "Free school meals", "Carbon-free electricity by 2040", "Legal recreational cannabis"]
+compass_why: "He sits on the left of both axes after signing abortion, cannabis, voting-rights and clean-energy laws, with gun background checks pulling him socially toward the centre. [1]"
+flags:
+  former_nominee: false
+sources:
+  - {label: "Wikipedia: Tim Walz", url: "https://en.wikipedia.org/wiki/Tim_Walz"}
+  - {label: "NBC News: Walz drops re-election bid", url: "https://www.nbcnews.com/politics/2026-election/minnesota-gov-tim-walz-says-dropping-re-election-bid-rcna252300"}
+  - {label: "CBS Minnesota: Walz timeline", url: "https://www.cbsnews.com/minnesota/news/tim-walz-timeline-vice-presidential-candidate-2026-governors-race"}
+  - {label: "Fox News: Walz says he will never run again", url: "https://www.foxnews.com/politics/tim-walz-says-hes-done-politics-i-never-run-office-again"}
+last_reviewed: 2026-11-25

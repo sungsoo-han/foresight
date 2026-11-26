@@ -1,0 +1,23 @@
+id: moore
+status: draft
+intro: "Wes Moore is the Democratic governor of Maryland, first elected in 2022 and re-elected over Republican Dan Cox on November 3, 2026. [1][2]"
+current_role: "Governor of Maryland"
+record: "An Army veteran who deployed to Afghanistan, a Rhodes Scholar, an author and a former CEO of the Robin Hood Foundation, he became Maryland's first Black governor in January 2023. [1] In June 2024 he pardoned more than 175,000 low-level cannabis convictions, and in May 2025 he signed a budget that closed a deficit with spending cuts and new income-tax brackets for high earners. [3][4] He told NBC's Meet the Press on September 7, 2025, \"I'm not running for president.\" [5]"
+beliefs: ["End child poverty", "Job creation and business growth", "Cut violent crime", "Education reform", "A service year for high-school graduates"]
+signature_fights: ["Mass cannabis pardons (2024)", "Ban on 287(g) agreements with ICE (2026)", "Congressional redistricting push (2025-2026)"]
+path_to_win: "He chairs the National Governors Association in 2026 and campaigned for Democrats nationally, which coverage says keeps 2028 speculation going despite his denials. [1][6]"
+biggest_weakness: "His past descriptions of his military record, including a Bronze Star listed on a 2006 application before it was awarded, have drawn sustained scrutiny; he called it an \"honest mistake.\" [1][7]"
+compass_why: "He sits on the centre-left: higher taxes on top earners, abortion access, gun limits and cannabis pardons, paired with an energy law that allows new gas plants. [3][4][8]"
+flags:
+  never_national_campaign: true
+  former_nominee: false
+sources:
+  - {label: "Wikipedia: Wes Moore", url: "https://en.wikipedia.org/wiki/Wes_Moore"}
+  - {label: "WYPR: Wes Moore secures second term as Maryland's governor (Nov 4, 2026)", url: "https://www.wypr.org/wypr-news/2026-11-04/wes-moore-secures-second-term-as-marylands-governor"}
+  - {label: "Governor's office: Executive order pardoning 175,000 cannabis convictions (Jun 2024)", url: "https://governor.maryland.gov/news/press-releases/governor-moore-signs-nationally-historic-executive-order-pardoning-175000-maryland-cannabis"}
+  - {label: "Maryland Matters: Moore signs fiscal 2026 budget with tax increases (May 21, 2025)", url: "https://marylandmatters.org/2025/05/21/moore-signs-fiscal-2026-budget-with-tax-increases-into-law-in-final-bill-signing/"}
+  - {label: "NBC News: Moore rules out a presidential run (Sep 7, 2025)", url: "https://www.nbcnews.com/politics/2028-election/maryland-governor-wes-moore-ruling-out-presidential-run-redistricting-rcna229615"}
+  - {label: "theGrio: Moore cruises to re-election as talk of a 2028 run grows (Nov 3, 2026)", url: "https://thegrio.com/2026/11/03/wes-moore-cruises-to-re-election-as-talk-of-a-2028-presidential-run-grows/"}
+  - {label: "ABC News/AP: Moore says he made an 'honest mistake' on Bronze Star claim", url: "https://abcnews.go.com/US/wireStory/moore-made-honest-mistake-failing-correct-application-claiming-113260275"}
+  - {label: "Canary Media: Maryland's new energy law is a mixed bag for climate", url: "https://www.canarymedia.com/articles/clean-energy/maryland-solar-gas-nuclear-legislation"}
+last_reviewed: 2026-11-25

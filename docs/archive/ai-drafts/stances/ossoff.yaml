@@ -1,0 +1,96 @@
+tax:
+  stance: "Voted against the 2025 tax-and-spending law and campaigned in 2026 on rolling back many of Trump's tax cuts."
+  plan: ["Roll back much of the 2017/2025 tax cuts for high earners"]
+  confidence: voting_record
+  links: ["https://www.factcheck.org/2026/09/gop-ad-attacks-ossoffs-vote-against-trump-tax-cuts/", "https://www.opb.org/article/2026/11/03/georgia-sen-jon-ossoff-wins-reelection-defeating-rep-mike-collins-to-hold-a-key-democratic-seat/"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+health:
+  stance: "Backs the ACA and pushed to extend its enhanced premium tax credits; supported a public option in 2020 and opposes single-payer."
+  plan: ["Extend enhanced ACA premium tax credits (co-sponsor, Health Care Affordability Act of 2025)"]
+  confidence: stated_plan
+  links: ["https://www.ossoff.senate.gov/?p=28977", "https://en.wikipedia.org/wiki/Jon_Ossoff"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+immigration:
+  stance: "Supports comprehensive reform with border enforcement and a path to citizenship for some; voted for the 2025 Laken Riley Act."
+  plan: []
+  confidence: voting_record
+  links: ["https://rollcall.com/2025/01/20/democrats-senate-laken-riley-act/", "https://en.wikipedia.org/wiki/Jon_Ossoff"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 1
+abortion:
+  stance: "Supports codifying Roe v. Wade and voted to advance the Women's Health Protection Act."
+  plan: ["Codify Roe (Women's Health Protection Act)"]
+  confidence: voting_record
+  links: ["https://www.govinfo.gov/content/pkg/CREC-2022-02-28/html/CREC-2022-02-28-pt1-PgS832-3.htm", "https://www.ossoff.senate.gov/press-releases/sen-ossoff-on-roe-v-wade"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4
+climate:
+  stance: "Wrote the solar-manufacturing tax credit in the Inflation Reduction Act and opposed its 2025 repeal; does not back the Green New Deal."
+  plan: ["Keep clean-energy manufacturing tax credits"]
+  confidence: voting_record
+  links: ["https://www.ossoff.senate.gov/press-releases/sen-ossoff-introduces-legislation-to-rapidly-boost-american-solar-manufacturing/", "https://www.npr.org/2025/07/02/nx-s1-5452450/how-curtailing-clean-energy-tax-credits-could-impact-one-georgia-community"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: null
+guns:
+  stance: "Voted for the 2022 Bipartisan Safer Communities Act and says he will keep pushing for universal background checks."
+  plan: ["Universal background checks"]
+  confidence: voting_record
+  links: ["https://www.ossoff.senate.gov/press-releases/sen-ossoff-statement-on-bipartisan-action-to-prevent-gun-violence/", "https://giffords.org/press-release/2025/07/giffords-pac-endorses-sen-jon-ossoff-for-reelection-in-georgia/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 2
+trade:
+  stance: "Opposed Trump's tariffs during his 2026 campaign, arguing they raise costs."
+  plan: []
+  confidence: stated_plan
+  links: ["https://www.opb.org/article/2026/11/03/georgia-sen-jon-ossoff-wins-reelection-defeating-rep-mike-collins-to-hold-a-key-democratic-seat/"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: null
+foreign:
+  stance: "Has opposed the 2026 Iran war from the start and voted repeatedly for war-powers resolutions to end it; backs Israel's security while voting against some arms sales."
+  plan: ["War Powers Resolution to end the Iran war"]
+  confidence: voting_record
+  links: ["https://www.ossoff.senate.gov/press-releases/sen-ossoff-statement-on-iran", "https://www.ossoff.senate.gov/press-releases/sen-ossoff-questions-secretary-hegseth-on-iran-war/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -2
+tech:
+  stance: "Backs the Kids Online Safety Act and has investigated AI-generated child sexual abuse material and AI risks to children."
+  plan: ["Kids Online Safety Act (co-sponsor)", "REPORT Act on online child exploitation"]
+  confidence: stated_plan
+  links: ["https://www.ossoff.senate.gov/press-releases/sen-ossoff-working-to-pass-bipartisan-legislation-to-protect-children-online", "https://www.ossoff.senate.gov/press-releases/sen-ossoff-investigating-the-risks-to-children-from-ai/"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: 0
+crime:
+  stance: "Wrote the 2024 federal prison oversight law and a bill to fill police vacancies; opposes defunding the police and supports legalizing cannabis."
+  plan: ["Federal Prison Oversight Act (law, 2024)", "Bipartisan bill to fill law-enforcement vacancies"]
+  confidence: voting_record
+  links: ["https://ossoff.senate.gov/press-releases/signed-into-law-sens-ossoff-braun-durbin-reps-mcbath-armstrongs-bipartisan-federal-prison-oversight-", "https://www.ossoff.senate.gov/?p=18266", "https://en.wikipedia.org/wiki/Jon_Ossoff"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -1
+education:
+  stance: "Has called for raising the maximum Pell Grant and opposed Trump administration cuts to Education Department programs."
+  plan: ["Increase the maximum Pell Grant"]
+  confidence: stated_plan
+  links: ["https://www.ossoff.senate.gov/?p=9431", "https://www.ossoff.senate.gov/?p=29332"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+democracy:
+  stance: "Leads a bill to ban stock trading by members of Congress, backs the John Lewis Voting Rights Act, and proposed a constitutional amendment to limit corporate campaign money."
+  plan: ["Ban Congressional Stock Trading Act", "John Lewis Voting Rights Advancement Act", "Constitutional amendment limiting corporate money in campaigns"]
+  confidence: stated_plan
+  links: ["https://www.ossoff.senate.gov/press-releases/sens-ossoff-kelly-introduce-bill-banning-stock-trading-by-members-of-congress", "https://www.opb.org/article/2026/11/03/georgia-sen-jon-ossoff-wins-reelection-defeating-rep-mike-collins-to-hold-a-key-democratic-seat/", "https://en.wikipedia.org/wiki/Jon_Ossoff"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4

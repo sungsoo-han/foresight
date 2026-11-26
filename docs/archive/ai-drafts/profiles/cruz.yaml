@@ -1,0 +1,17 @@
+id: cruz
+status: draft
+intro: "Ted Cruz is a Republican U.S. senator from Texas and a former Texas solicitor general. [1]"
+current_role: "U.S. Senator, Texas"
+record: "Cruz has served in the Senate since 2013, sought the 2016 Republican presidential nomination and has chaired the Senate Commerce Committee since 2025. [1] In August 2026 he said it is 'no secret' that he wants to be president but declined to say whether he will run in 2028. [3]"
+beliefs: ["Flat tax and abolishing the IRS", "School choice", "Light-touch AI rules without a state patchwork", "Congressional term limits"]
+compass_why: "He sits firmly on the right economically (flat tax, ACA repeal, deregulation) and right of centre socially on abortion, immigration and crime, with gun-rights and term-limit stances pulling the other way. [2][4][5]"
+flags: {}
+sources:
+  - {label: "Wikipedia: Ted Cruz", url: "https://en.wikipedia.org/wiki/Ted_Cruz"}
+  - {label: "Wikipedia: Political positions of Ted Cruz", url: "https://en.wikipedia.org/wiki/Political_positions_of_Ted_Cruz"}
+  - {label: "Texas Tribune: Cruz says he wants to be president (Aug 2026)", url: "https://www.texastribune.org/2026/08/26/ted-cruz-greg-abbott-president-texas-dan-patrick-podcast/"}
+  - {label: "Cruz: school choice in the One Big Beautiful Bill", url: "https://www.cruz.senate.gov/newsroom/press-releases/icymi-sen-cruz-secures-historic-school-choice-wins-in-the-one-big-beautiful-bill"}
+  - {label: "Senate Commerce: Cruz AI framework (Sep 2025)", url: "https://www.commerce.senate.gov/2025/9/sen-cruz-ai-policy-should-harness-the-power-of-american-ingenuity"}
+  - {label: "Cruz: term limits amendment", url: "https://www.cruz.senate.gov/newsroom/press-releases/sen-cruz-colleagues-reintroduce-constitutional-amendment-imposing-congressional-term-limits"}
+  - {label: "Cruz statement on Senate passage of OBBBA", url: "https://www.cruz.senate.gov/newsroom/press-releases/sen-cruz-statement-on-senate-passage-of-one-big-beautiful-bill"}
+last_reviewed: 2026-11-25

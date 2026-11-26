@@ -1,0 +1,12 @@
+tax: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+health: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+immigration: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+abortion: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+climate: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+guns: {stance: "Gun-rights advocate who has campaigned to deregulate suppressors through the Hearing Protection Act.", plan: ["Hearing Protection Act"], confidence: stated_plan, links: ["https://csmonitor.com/USA/2017/0115/Is-the-new-silencer-gun-bill-a-matter-of-public-safety"], as_of: 2026-11-25, econ_score: null, social_score: -3}
+trade: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+foreign: {stance: "Has mocked U.S. aid to Ukraine, cited corruption as a reason against it, and said in 2025 his father may walk away without a peace deal.", plan: [], confidence: inferred, links: ["https://www.tribuneindia.com/news/world/money-trains-have-not-stopped-donald-trump-jr-warns-his-father-may-abandon-ukraine-over-stalled-peace/"], as_of: 2026-11-25, econ_score: 1, social_score: 2}
+tech: {stance: "His 2019 book Triggered accuses Big Tech platforms of censoring conservatives.", plan: [], confidence: inferred, links: ["https://www.axios.com/2019/11/05/donald-trump-jr-book-triggered-excerpts"], as_of: 2026-11-25, econ_score: null, social_score: -2}
+crime: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+education: {stance: "No clear public position yet.", plan: [], confidence: inferred, links: [], as_of: 2026-11-25, econ_score: null, social_score: null}
+democracy: {stance: "Was active in efforts to challenge the 2020 election results and spoke at the January 6, 2021 rally.", plan: [], confidence: inferred, links: ["https://en.wikipedia.org/wiki/Donald_Trump_Jr."], as_of: 2026-11-25, econ_score: null, social_score: 3}

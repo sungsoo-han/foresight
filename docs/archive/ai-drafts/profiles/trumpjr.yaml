@@ -1,0 +1,18 @@
+id: trumpjr
+status: draft
+intro: "Donald Trump Jr. is a businessman, podcast host and the eldest son of President Donald Trump. [1]"
+current_role: "Executive vice president, Trump Organization; partner, 1789 Capital"
+record: "Trump Jr. is an executive vice president of the Trump Organization, became a partner at venture firm 1789 Capital in 2024 and joined Polymarket's advisory board in 2025. [1][7] In May 2025 he said 'maybe one day' he would run for president, then wrote that he has 'ZERO interest' in running in 2028 or 'anytime soon'. [3][2]"
+beliefs: ["Second Amendment and hunting rights", "Opposes Big Tech censorship of conservatives", "Sceptical of open-ended aid to Ukraine"]
+compass_why: "He is placed on the MAGA right from his gun-rights advocacy, Ukraine scepticism and role in contesting the 2020 result; he has few stated economic positions, so the estimate is uncertain. [1][4][6]"
+flags:
+  never_national_campaign: true
+sources:
+  - {label: "Wikipedia: Donald Trump Jr.", url: "https://en.wikipedia.org/wiki/Donald_Trump_Jr."}
+  - {label: "Fox News: Trump Jr. has 'zero interest' in 2028", url: "https://www.foxnews.com/politics/donald-trump-jr-has-zero-interest-2028-run-isnt-ruling-out-possibility-political-future"}
+  - {label: "CBS News: Trump Jr. says 'maybe one day'", url: "https://www.cbsnews.com/news/trump-jr-maybe-one-day-run-for-president"}
+  - {label: "Tribune India: Trump Jr. on Ukraine (Dec 2025)", url: "https://www.tribuneindia.com/news/world/money-trains-have-not-stopped-donald-trump-jr-warns-his-father-may-abandon-ukraine-over-stalled-peace/"}
+  - {label: "Axios: excerpts from Triggered (2019)", url: "https://www.axios.com/2019/11/05/donald-trump-jr-book-triggered-excerpts"}
+  - {label: "Christian Science Monitor: silencer bill (2017)", url: "https://csmonitor.com/USA/2017/0115/Is-the-new-silencer-gun-bill-a-matter-of-public-safety"}
+  - {label: "The Block: Trump Jr. joins Polymarket advisory board", url: "https://www.theblock.co/news/regulation/2025-08-26-donald-trump-jr-invests-in-polymarket-and-joins-advisory-board-368292"}
+last_reviewed: 2026-11-25

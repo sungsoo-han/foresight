@@ -1,0 +1,16 @@
+id: carlson
+status: draft
+intro: "Tucker Carlson is a conservative commentator who has hosted The Tucker Carlson Show since Fox News cancelled his nightly program in 2023. [1]"
+current_role: "Commentator and podcast host"
+record: "A longtime Trump supporter, Carlson broke with Trump over the Iran war that began in February 2026 and said in June 2026 that he would no longer support the Republican Party. [1][2][4] He has said he will help build a third party but has no interest in running for office, and in August 2026 he released a 10-point manifesto amid speculation about a 2028 bid. [2][3]"
+beliefs: ["Halt immigration", "No new foreign wars", "Trade protection for American workers", "A third party to break a 'one-party state'"]
+compass_why: "He sits on the populist right: restrictionist on immigration and protectionist on trade, opposed to foreign wars, and now outside the Republican Party. [1][2]"
+flags:
+  never_national_campaign: true
+sources:
+  - {label: "Wikipedia: Tucker Carlson", url: "https://en.wikipedia.org/wiki/Tucker_Carlson"}
+  - {label: "Philadelphia Inquirer/NYT: Carlson's third-party push (Jul 2026)", url: "https://www.inquirer.com/politics/tucker-carlson-third-party-trump-iran-immigration-20260702.html"}
+  - {label: "Axios: Carlson's 10-point manifesto (Aug 2026)", url: "https://www.axios.com/2026/08/06/tucker-carlson-third-party-israel-trump"}
+  - {label: "ABC7: Carlson will no longer support GOP", url: "https://abc7.com/post/tucker-carlson-says-hell-no-longer-support-republican-party/19363887/"}
+  - {label: "Daily Signal: Carlson on abortion", url: "https://www.dailysignal.com/2023/09/29/tucker-carlson-declares-abortion-spiritual-battle/"}
+last_reviewed: 2026-11-25

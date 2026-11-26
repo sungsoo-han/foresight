@@ -1,0 +1,541 @@
+pollster,aliases,grade_weight,house_lean,notes
+The New York Times/Siena College,,1.0,1.08,538 id 448; grade 3.0
+ABC News/The Washington Post,,1.0,1.71,538 id 3; grade 3.0
+Marquette University Law School,,1.0,1.13,538 id 195; grade 3.0
+YouGov,,1.0,2.89,538 id 391; grade 3.0
+Monmouth University Polling Institute,,0.976,2.83,538 id 215; grade 2.9
+Marist College,,0.976,2.4,538 id 183; grade 2.9
+Suffolk University,,0.976,1.47,538 id 323; grade 2.9
+Data Orbital,,0.976,0.58,538 id 73; grade 2.9
+University of Massachusetts Lowell Center for Public Opinion,,0.976,1.49,538 id 355; grade 2.9
+Emerson College,,0.976,0.58,538 id 88; grade 2.9
+Muhlenberg College Institute of Public Opinion,,0.952,1.19,538 id 219; grade 2.8
+Selzer & Co.,,0.952,2.23,538 id 304; grade 2.8
+University of North Florida Public Opinion Research Lab,,0.952,2.08,538 id 360; grade 2.8
+CNN,,0.952,0.0,538 id 844; grade 2.8
+SurveyUSA,,0.952,1.27,538 id 325; grade 2.8
+Beacon Research/Shaw & Co. Research,,0.952,1.59,538 id 103; grade 2.8
+Quinnipiac University,,0.952,3.77,538 id 267; grade 2.8
+MassINC Polling Group,,0.952,-0.48,538 id 198; grade 2.8
+Ipsos,,0.952,3.44,538 id 154; grade 2.8
+Christopher Newport University Wason Center for Civic Leadership,,0.952,0.41,538 id 50; grade 2.8
+Siena College,,0.928,0.31,538 id 305; grade 2.7
+AtlasIntel,,0.928,0.26,538 id 546; grade 2.7
+Echelon Insights,,0.928,0.6,538 id 407; grade 2.7
+The Washington Post/George Mason University Schar School of Policy and Government,,0.928,0.51,538 id 754; grade 2.7
+East Carolina University Center for Survey Research,,0.904,1.39,538 id 523; grade 2.6
+Data for Progress,,0.904,2.24,538 id 522; grade 2.6
+Hart Research Associates/Public Opinion Strategies,,0.904,2.09,538 id 221; grade 2.6
+University of New Hampshire Survey Center,,0.904,3.43,538 id 357; grade 2.6
+Stockton University William J. Hughes Center for Public Policy,,0.904,0.99,538 id 317; grade 2.6
+Remington Research Group,,0.904,2.01,538 id 279; grade 2.6
+Mason-Dixon Polling & Strategy,,0.904,2.1,538 id 197; grade 2.6
+Roanoke College Institute for Policy and Opinion Research,,0.904,0.63,538 id 292; grade 2.6
+Fairleigh Dickinson University,,0.904,0.28,538 id 92; grade 2.6
+University of Arkansas Department of Political Science,,0.88,1.22,538 id 345; grade 2.5
+Lake Research Partners/The Tarrance Group,,0.88,0.54,538 id 114; grade 2.5
+Public Policy Institute of California,,0.88,-1.69,538 id 262; grade 2.5
+Michigan State University Institute for Public Policy and Social Research,,0.88,0.79,538 id 463; grade 2.5
+Elon University,,0.88,1.08,538 id 86; grade 2.5
+Southern Illinois University Paul Simon Public Policy Institute,,0.88,0.58,538 id 430; grade 2.5
+Pew Research Center,,0.88,1.0,538 id 253; grade 2.5
+University of Illinois Springfield Survey Research Office,,0.88,0.0,538 id 498; grade 2.5
+Western New England University Polling Institute,,0.88,0.48,538 id 380; grade 2.5
+High Point University Survey Research Center,,0.88,1.13,538 id 139; grade 2.5
+Gallup,,0.88,0.14,538 id 112; grade 2.5
+Abt Associates,,0.88,0.54,538 id 7; grade 2.5
+The Winston Group,,0.88,0.27,538 id 385; grade 2.5
+KFF,,0.88,1.48,538 id 419; grade 2.5
+Winthrop University Center for Public Opinion & Policy Research,,0.88,0.45,538 id 386; grade 2.5
+The Washington Post/University of Maryland Center for Democracy and Civic Engagement,,0.88,0.2,538 id 755; grade 2.5
+University of California Berkeley Institute of Governmental Studies,,0.88,0.17,538 id 457; grade 2.5
+SSRS,,0.856,3.35,538 id 297; grade 2.4
+Research Co.,,0.856,0.76,538 id 449; grade 2.4
+University of Southern California Dornsife Center for Economic and Social Research,,0.856,0.54,538 id 343; grade 2.4
+Saint Anselm College Survey Center,,0.856,0.23,538 id 494; grade 2.4
+Civiqs,,0.856,3.58,538 id 471; grade 2.4
+Blueprint Polling,,0.856,0.19,538 id 470; grade 2.4
+St. Pete Polls,,0.856,1.76,538 id 314; grade 2.4
+University of Massachusetts Department of Political Science/YouGov,,0.856,0.0,538 id 861; grade 2.4
+Mitchell Research & Communications,,0.856,1.84,538 id 213; grade 2.4
+Noble Predictive Insights,,0.856,0.19,538 id 235; grade 2.4
+Franklin & Marshall College Center for Opinion Research,,0.856,2.33,538 id 106; grade 2.4
+American Research Group,,0.832,2.55,538 id 9; grade 2.3
+RMG Research,,0.832,3.28,538 id 555; grade 2.3
+Braun Research,,0.832,0.11,538 id 33; grade 2.3
+Rutgers University Eagleton Center for Public Interest Polling,,0.832,0.85,538 id 295; grade 2.3
+Susquehanna Polling & Research Inc.,,0.832,1.23,538 id 326; grade 2.3
+University of Houston Hobby School of Public Affairs,,0.808,0.29,538 id 351; grade 2.2
+University of Georgia School of Public and International Affairs,,0.808,-0.32,538 id 350; grade 2.2
+Innovative Research Group,,0.784,0.03,538 id 624; grade 2.1
+Pan Atlantic Research,,0.784,1.42,538 id 249; grade 2.1
+Cygnal,,0.784,0.87,538 id 67; grade 2.1
+Virginia Commonwealth University L. Douglas Wilder School of Government and Public Affairs,,0.784,0.94,538 id 370; grade 2.1
+DHM Research,,0.784,-0.38,538 id 76; grade 2.1
+Baldwin Wallace University Community Research Institute,,0.784,3.52,538 id 401; grade 2.1
+Research & Polling Inc.,,0.784,-1.15,538 id 280; grade 2.1
+Landmark Communications,,0.784,0.53,538 id 166; grade 2.1
+Edgewater Research/My People Vote,,0.76,-0.06,538 id 530; grade 2.0
+TargetSmart,,0.76,2.26,538 id 332; grade 2.0
+Angus Reid Global,,0.76,0.25,538 id 13; grade 2.0
+Morningside University Col. Bud Day Center for Civic Engagement,,0.76,0.0,538 id 536; grade 2.0
+Pioneer Polling/Tarrance Group,,0.76,0.08,538 id 729; grade 2.0
+BSP Research/Shaw & Company Research,,0.76,0.04,538 id 728; grade 2.0
+Kaplan Strategies,,0.76,1.95,538 id 124; grade 2.0
+Leger,,0.76,0.19,538 id 572; grade 2.0
+Praecones Analytica,,0.76,-0.24,538 id 257; grade 2.0
+Florida Atlantic University Business and Economics Polling Initiative,,0.76,1.73,538 id 97; grade 2.0
+AP-NORC,,0.76,0.89,538 id 397; grade 2.0
+Ward Research,,0.76,0.0,538 id 375; grade 2.0
+GQR,,0.76,2.39,538 id 126; grade 2.0
+SurveyMonkey,,0.76,4.89,538 id 324; grade 2.0
+National Research,,0.76,0.08,538 id 225; grade 2.0
+Riley Research Associates,,0.76,0.15,538 id 290; grade 2.0
+University of New Orleans Survey Research Center,,0.76,-0.24,538 id 358; grade 2.0
+GreatBlue Research,,0.76,0.04,538 id 748; grade 2.0
+InsiderAdvantage,,0.76,-0.83,538 id 243; grade 2.0
+Magellan Strategies,,0.736,0.27,538 id 179; grade 1.9
+Dan Jones & Associates,,0.736,2.29,538 id 70; grade 1.9
+Mason Strategies,,0.736,0.09,538 id 464; grade 1.9
+EPIC-MRA,,0.736,1.99,538 id 84; grade 1.9
+Maine People's Resource Center,,0.736,0.72,538 id 180; grade 1.9
+Premise,,0.736,0.88,538 id 709; grade 1.9
+Fleming & Associates,,0.736,-1.43,538 id 96; grade 1.9
+Alaska Survey Research,,0.736,0.62,538 id 155; grade 1.9
+Elway Research,,0.736,-0.34,538 id 87; grade 1.9
+Pasquines,,0.736,0.0,538 id 552; grade 1.9
+RRH Elections,,0.736,-0.48,538 id 274; grade 1.9
+Morning Consult,,0.736,3.59,538 id 218; grade 1.9
+Orion Strategies,,0.712,0.0,538 id 246; grade 1.8
+CVOTER,,0.712,-0.03,538 id 40; grade 1.8
+Washington College,,0.712,0.24,538 id 735; grade 1.8
+John Zogby Strategies,,0.712,0.12,538 id 583; grade 1.8
+Strategic Research Associates,,0.712,0.61,538 id 462; grade 1.8
+JMC Analytics,,0.712,1.66,538 id 156; grade 1.8
+OpinionWorks,,0.712,-0.12,538 id 244; grade 1.8
+MSR Group,,0.712,0.0,538 id 178; grade 1.8
+Targoz Market Research,,0.712,1.48,538 id 454; grade 1.8
+Tufts University Public Opinion Lab,,0.712,0.28,538 id 666; grade 1.8
+Redfield & Wilton Strategies,,0.712,4.23,538 id 562; grade 1.8
+SoonerPoll.com,,0.712,4.34,538 id 308; grade 1.8
+TIPP Insights,,0.712,0.0,538 id 144; grade 1.8
+HighGround Inc.,,0.712,-0.09,538 id 416; grade 1.8
+University of Texas at Tyler Center for Opinion Research,,0.712,0.34,538 id 458; grade 1.8
+Victory Research,,0.712,-0.17,538 id 437; grade 1.8
+Denno Research,,0.712,0.0,538 id 582; grade 1.8
+Public Religion Research Institute,,0.712,2.54,538 id 428; grade 1.8
+Global Strategy Group,,0.712,2.52,538 id 118; grade 1.8
+ROI Rocket,,0.712,0.0,538 id 554; grade 1.8
+Marketing Resource Group (MRG),,0.712,0.87,538 id 193; grade 1.8
+Crantford Research,,0.712,0.0,538 id 62; grade 1.8
+Park Street Strategies,,0.712,0.0,538 id 534; grade 1.8
+El Nuevo Día/The Research Office,,0.688,0.0,538 id 599; grade 1.7
+Phillips Academy,,0.688,-1.35,538 id 699; grade 1.7
+Starboard Communications,,0.688,0.37,538 id 316; grade 1.7
+Dittman Research,,0.688,0.32,538 id 79; grade 1.7
+SocialSphere,,0.688,-0.3,538 id 307; grade 1.7
+Public First,,0.688,0.41,538 id 628; grade 1.7
+Global Marketing Research Services,,0.688,0.96,538 id 621; grade 1.7
+WPA Intelligence,,0.688,-1.48,538 id 383; grade 1.7
+"Fabrizio, Lee & Associates",,0.688,-1.25,538 id 90; grade 1.7
+Fabrizio Lee & Associates/Impact Research,,0.688,-0.5,538 id 694; grade 1.7
+Hoffman Research Group,,0.688,-0.17,538 id 141; grade 1.7
+David Binder Research,,0.688,1.5,538 id 578; grade 1.7
+Arizona State University Morrison Institute for Public Policy,,0.688,0.46,538 id 15; grade 1.7
+J.L. Partners,,0.664,0.9,538 id 619; grade 1.6
+Strategic National,,0.664,0.71,538 id 318; grade 1.6
+Tarrance Group,,0.664,-1.23,538 id 333; grade 1.6
+"Meredith College Department of History, Political Science, and International Studies",,0.664,1.77,538 id 423; grade 1.6
+Public Opinion Strategies,,0.664,1.03,538 id 260; grade 1.6
+SEA Polling & Strategic Design,,0.664,0.86,538 id 302; grade 1.6
+PSB Research,,0.664,0.0,538 id 250; grade 1.6
+Whitman Insight Strategies,,0.664,0.52,538 id 584; grade 1.6
+Ball State University Bowen Center for Public Affairs,,0.664,1.73,538 id 402; grade 1.6
+Cardinal Point Analytics (CardinalGPS),,0.664,-0.32,538 id 591; grade 1.6
+CWS Research,,0.664,-0.0,538 id 697; grade 1.6
+Ogden & Fry,,0.664,-0.5,538 id 425; grade 1.6
+Victory Enterprises,,0.664,-0.66,538 id 525; grade 1.6
+Seven Letter Insight,,0.664,0.12,538 id 661; grade 1.6
+Jorge Benítez,,0.664,0.0,538 id 600; grade 1.6
+Ciruli Associates,,0.664,-0.12,538 id 51; grade 1.6
+Frederick Polls,,0.664,0.66,538 id 108; grade 1.6
+NewsNation,,0.664,0.23,538 id 696; grade 1.6
+Clarity Campaign Labs,,0.664,2.98,538 id 52; grade 1.6
+Uplift Campaigns,,0.664,0.46,538 id 298; grade 1.6
+Alloy Analytics,,0.664,-0.22,538 id 734; grade 1.6
+Odney,,0.64,0.0,538 id 524; grade 1.5
+Keating Research,,0.64,0.4,538 id 161; grade 1.5
+Amber Integrated,,0.64,4.57,538 id 556; grade 1.5
+Benenson Strategy Group,,0.64,0.03,538 id 30; grade 1.5
+Ohio Northern University Institute for Civics and Public Policy,,0.64,0.1,538 id 731; grade 1.5
+Harris Insights & Analytics,,0.64,0.41,538 id 133; grade 1.5
+KAConsulting,,0.64,-1.17,538 id 757; grade 1.5
+Montana State University Billings,,0.64,2.35,538 id 216; grade 1.5
+Sachs Media,,0.64,1.57,538 id 706; grade 1.5
+Auburn University at Montgomery Department of Political Science and Public Administration,,0.64,1.25,538 id 588; grade 1.5
+Glengariff Group,,0.64,1.94,538 id 117; grade 1.5
+Stetson University Center for Public Opinion Research,,0.64,0.95,538 id 730; grade 1.5
+Pacific Market Research,,0.64,-0.68,538 id 459; grade 1.5
+Breakthrough Campaigns,,0.64,0.1,538 id 623; grade 1.5
+Impact Research,,0.64,3.61,538 id 14; grade 1.5
+Victoria Research & Consulting,,0.64,1.01,538 id 369; grade 1.5
+Multi-Quest International,,0.64,0.0,538 id 220; grade 1.5
+Spry Strategies,,0.64,-0.87,538 id 508; grade 1.5
+University of Southern California Schwarzenegger Institute for State and Global Policy,,0.64,0.75,538 id 648; grade 1.5
+Cole Hargrave Snodgrass & Associates,,0.64,0.28,538 id 56; grade 1.5
+Schoen Cooperman Research,,0.64,0.45,538 id 301; grade 1.5
+Baselice & Associates,,0.616,0.0,538 id 23; grade 1.4
+Change Research,,0.616,3.03,538 id 48; grade 1.4
+Point Blank Political,,0.616,0.0,538 id 550; grade 1.4
+Singularis Group,,0.616,-0.04,538 id 306; grade 1.4
+SmithJohnson Opinion Research,,0.616,0.0,538 id 367; grade 1.4
+Data Targeting,,0.616,-0.09,538 id 406; grade 1.4
+Kiaer Research,,0.616,0.97,538 id 585; grade 1.4
+Slingshot Strategies,,0.616,0.36,538 id 451; grade 1.4
+Public Policy Polling,,0.616,3.54,538 id 263; grade 1.4
+Nelson Research,,0.616,-0.53,538 id 703; grade 1.4
+Douglas Fulmer & Associates,,0.616,0.0,538 id 82; grade 1.4
+St. Cloud State University,,0.616,1.98,538 id 312; grade 1.4
+Meeting Street Insights,,0.616,0.8,538 id 204; grade 1.4
+Wick,,0.616,-2.1,538 id 284; grade 1.4
+The Kitchens Group,,0.616,0.0,538 id 664; grade 1.4
+Digital Research,,0.616,1.71,538 id 64; grade 1.4
+Thirty-Ninth Street Strategies,,0.616,-0.1,538 id 460; grade 1.4
+University of Nevada Department of Political Science,,0.616,0.72,538 id 704; grade 1.4
+St. Norbert College Strategic Research Institute,,0.616,1.1,538 id 313; grade 1.4
+Hampton University Center for Public Policy,,0.616,-0.83,538 id 131; grade 1.4
+1892 Polling,,0.592,-0.17,538 id 461; grade 1.3
+Lester & Associates,,0.592,0.0,538 id 293; grade 1.3
+Probolsky Research,,0.592,-0.64,538 id 259; grade 1.3
+Victory Insights,,0.592,0.87,538 id 673; grade 1.3
+Neighborhood Research and Media,,0.592,0.0,538 id 227; grade 1.3
+GS Strategy Group,,0.592,-1.54,538 id 478; grade 1.3
+RBI Strategies & Research,,0.592,0.37,538 id 271; grade 1.3
+RABA Research,,0.592,2.65,538 id 269; grade 1.3
+Brigham Young University Center for the Study of Elections and Democracy,,0.592,0.0,538 id 727; grade 1.3
+Global Strategy Group/GBAO (Navigator Research),,0.592,2.23,538 id 413; grade 1.3
+BK Strategies,,0.592,-0.15,538 id 20; grade 1.3
+Ragnar Research Partners,,0.592,0.39,538 id 517; grade 1.3
+Patinkin Research Strategies,,0.592,2.01,538 id 490; grade 1.3
+Saint Leo University Polling Institute,,0.592,2.0,538 id 299; grade 1.3
+The Justice Collaborative Institute,,0.592,0.61,538 id 630; grade 1.3
+Bold Decision,,0.592,0.37,538 id 686; grade 1.3
+Strategies 360,,0.592,1.86,538 id 321; grade 1.3
+DFM Research,,0.592,3.56,538 id 69; grade 1.3
+TargetPoint,,0.592,-0.25,538 id 331; grade 1.3
+Mellman Group,,0.568,0.76,538 id 205; grade 1.2
+American Viewpoint,,0.568,-0.87,538 id 10; grade 1.2
+Expedition Strategies,,0.568,0.95,538 id 409; grade 1.2
+NRSC,,0.568,0.49,538 id 695; grade 1.2
+Zogby Analytics,,0.568,-0.11,538 id 395; grade 1.2
+Gonzales Research & Marketing Strategies Inc.,,0.568,-0.9,538 id 121; grade 1.2
+Opinium,,0.568,2.38,538 id 559; grade 1.2
+Big Village,,0.568,1.56,538 id 37; grade 1.2
+Lake Research Partners,,0.568,2.75,538 id 165; grade 1.2
+GBAO,,0.568,2.52,538 id 109; grade 1.2
+The Tyson Group,,0.544,0.93,538 id 334; grade 1.1
+"Long Island University Steven S. Hornstein Center for Policy, Polling, and Analysis",,0.544,2.98,538 id 633; grade 1.1
+Concord Public Opinion Partners,,0.544,0.0,538 id 553; grade 1.1
+OnMessage Inc.,,0.544,-1.68,538 id 239; grade 1.1
+North Star Opinion Research,,0.544,-0.88,538 id 233; grade 1.1
+Y2 Analytics,,0.544,1.63,538 id 389; grade 1.1
+Hays Research Group,,0.544,0.0,538 id 136; grade 1.1
+MRG Research,,0.544,-0.2,538 id 207; grade 1.1
+DCCC Targeting and Analytics Department,,0.544,3.39,538 id 68; grade 1.1
+VCreek/AMG,,0.544,0.8,538 id 501; grade 1.1
+Basswood Research,,0.544,-0.05,538 id 24; grade 1.1
+Big Data Poll,,0.544,0.0,538 id 251; grade 1.1
+co/efficient,,0.544,-1.96,538 id 514; grade 1.1
+20/20 Insight,,0.544,0.62,538 id 1; grade 1.1
+Patriot Polling,,0.544,-2.0,538 id 732; grade 1.1
+Garin-Hart-Yang Research Group,,0.52,3.66,538 id 113; grade 1.0
+Cherry Communications,,0.52,0.21,538 id 49; grade 1.0
+Thomas Partners Strategies,,0.52,-1.41,538 id 452; grade 1.0
+Bendixen & Amandi International,,0.52,0.6,538 id 29; grade 1.0
+Harstad Strategic Research,,0.52,2.39,538 id 134; grade 1.0
+brilliant corners Research & Strategies,,0.52,1.64,538 id 564; grade 1.0
+Hickman Analytics,,0.52,0.78,538 id 415; grade 1.0
+Center Street PAC,,0.52,4.11,538 id 715; grade 1.0
+Target Insyght,,0.52,0.44,538 id 330; grade 1.0
+Osage Research,,0.52,-0.73,538 id 720; grade 1.0
+"Island Analytics & Marketing, LLC",,0.496,0.0,538 id 736; grade 0.9
+EMC Research,,0.496,2.03,538 id 130; grade 0.9
+Tulchin Research,,0.496,1.07,538 id 340; grade 0.9
+Beacon Research,,0.496,0.38,538 id 545; grade 0.9
+Tomahawk Strategies,,0.496,0.81,538 id 737; grade 0.9
+Zia Poll,,0.496,-1.94,538 id 393; grade 0.9
+Fort Hays State University Docking Institute of Public Affairs,,0.496,-1.03,538 id 101; grade 0.9
+Citizen Data,,0.496,3.07,538 id 616; grade 0.9
+Hendrix College,,0.496,2.96,538 id 138; grade 0.9
+Jayhawk Consulting Services,,0.496,3.04,538 id 157; grade 0.9
+African American Research Collaborative,,0.472,1.37,538 id 733; grade 0.8
+Hill Research Consultants,,0.472,0.0,538 id 140; grade 0.8
+Clearview Research,,0.472,1.24,538 id 405; grade 0.8
+Clout Research,,0.448,-1.97,538 id 55; grade 0.7
+FM3 Research,,0.448,1.5,538 id 91; grade 0.7
+"Normington, Petts & Associates",,0.448,2.5,538 id 232; grade 0.7
+Ascend Action,,0.448,4.48,538 id 726; grade 0.7
+Repass,,0.448,2.79,538 id 268; grade 0.7
+The Political Matrix/The Listener Group,,0.448,3.1,538 id 677; grade 0.7
+Trafalgar Group,,0.448,-2.55,538 id 338; grade 0.7
+Moore Information Group,,0.424,-0.66,538 id 217; grade 0.6
+University of Wyoming Survey & Analysis Center,,0.424,2.97,538 id 667; grade 0.6
+McLaughlin & Associates,,0.4,-2.47,538 id 203; grade 0.5
+A&A Research,,0.5,0.0,538 id 2; grade nan
+Abacus Associates,,0.5,0.0,538 id 6; grade nan
+Adrian Gray Consulting,,0.5,0.0,538 id 662; grade nan
+Alabama State University,,0.5,0.0,538 id 8; grade nan
+Analytical Group,,0.5,0.0,538 id 11; grade nan
+APC Research,,0.5,0.0,538 id 4; grade nan
+Arthur J. Finkelstein & Associates,,0.5,0.0,538 id 16; grade nan
+Aspen Media & Market Research,,0.5,0.0,538 id 17; grade nan
+AYTM,,0.5,0.61,538 id 635; grade nan
+Bainbridge Media Group,,0.5,0.0,538 id 656; grade nan
+Bannon Communications Research,,0.5,0.0,538 id 21; grade nan
+Baruch College Survey Research,,0.5,0.0,538 id 22; grade nan
+Baydoun Consulting,,0.5,0.0,538 id 25; grade nan
+Becker Institute,,0.5,0.0,538 id 26; grade nan
+Behavior Research Center (Rocky Mountain Poll),,0.5,0.0,538 id 27; grade nan
+Belden Russonello,,0.5,0.0,538 id 28; grade nan
+Bendixen & Amandi International/Tarrance Group,,0.5,0.0,538 id 801; grade nan
+Big Ten,,0.5,0.0,538 id 31; grade nan
+BIGresearch,,0.5,0.0,538 id 19; grade nan
+Bluegrass Community and Technical College,,0.5,0.99,538 id 632; grade nan
+Blum & Weprin Associates,,0.5,0.0,538 id 32; grade nan
+Brandwatch Qriously,,0.5,1.67,538 id 610; grade nan
+Brown University A. Alfred Taubman Center for American Politics and Policy,,0.5,0.0,538 id 35; grade nan
+BWD Global,,0.5,0.0,538 id 527; grade nan
+"California State University, Bakersfield",,0.5,0.0,538 id 41; grade nan
+"California State University, Sacramento",,0.5,0.28,538 id 807; grade nan
+CallFire,,0.5,0.0,538 id 42; grade nan
+Canisius College,,0.5,0.0,538 id 43; grade nan
+Capital Survey Research Center,,0.5,0.0,538 id 44; grade nan
+Carroll Strategies,,0.5,-1.98,538 id 450; grade nan
+CBS News,,0.5,0.63,538 id 810; grade nan
+CBS News/The New York Times,,0.5,0.19,538 id 36; grade nan
+ccAdvertising,,0.5,0.0,538 id 396; grade nan
+Central Surveys Inc.,,0.5,0.0,538 id 46; grade nan
+Centre College,,0.5,0.13,538 id 47; grade nan
+CJ&N,,0.5,0.0,538 id 63; grade nan
+Clarus Research Group,,0.5,0.0,538 id 53; grade nan
+Clemson University,,0.5,0.0,538 id 54; grade nan
+Colby College,,0.5,2.72,538 id 593; grade nan
+Columbus Dispatch,,0.5,0.41,538 id 57; grade nan
+Cometrends,,0.5,0.36,538 id 631; grade nan
+Constituent Dynamics/RT Strategies,,0.5,0.0,538 id 58; grade nan
+Consumer Logic,,0.5,0.0,538 id 59; grade nan
+Cooper & Secrest,,0.5,0.0,538 id 60; grade nan
+CPEC,,0.5,0.18,538 id 38; grade nan
+Craciun Research Group,,0.5,0.89,538 id 61; grade nan
+Cromer Group,,0.5,0.0,538 id 65; grade nan
+CrossTarget,,0.5,0.0,538 id 66; grade nan
+Dane & Associates,,0.5,0.0,538 id 71; grade nan
+Dartmouth College Nelson A. Rockefeller Center for Public Policy and the Social Sciences,,0.5,0.0,538 id 72; grade nan
+Data West Polling,,0.5,0.0,538 id 74; grade nan
+Datamar Analytics,,0.5,0.0,538 id 75; grade nan
+Decision Analyst,,0.5,0.0,538 id 765; grade nan
+Decision Forecasting,,0.5,0.0,538 id 77; grade nan
+DeSales University Kamran Afshar Data Analytics Center,,0.5,1.29,538 id 474; grade nan
+Detroit Free Press,,0.5,0.0,538 id 663; grade nan
+Diamond State Consulting Group,,0.5,0.0,538 id 78; grade nan
+Diversified Research Inc,,0.5,0.0,538 id 80; grade nan
+Dixie Strategies,,0.5,-1.47,538 id 81; grade nan
+DKC Analytics,,0.5,0.19,538 id 592; grade nan
+"Drake Research & Strategy, Inc.",,0.5,0.0,538 id 329; grade nan
+Dynamics Marketing,,0.5,0.0,538 id 83; grade nan
+Dynata,,0.5,0.0,538 id 283; grade nan
+East Tennessee State University Applied Social Research Laboratory,,0.5,0.9,538 id 456; grade nan
+Ed Renwick/Loyola University New Orleans,,0.5,0.0,538 id 85; grade nan
+Elucd,,0.5,0.0,538 id 549; grade nan
+Escalent,,0.5,0.0,538 id 189; grade nan
+Ethridge & Associates LLC,,0.5,0.0,538 id 89; grade nan
+"Fabrizio, Lee & Associates/McLaughlin & Associates",,0.5,0.0,538 id 814; grade nan
+Feldman Group,,0.5,0.0,538 id 93; grade nan
+Field Research Corp. (Field Poll),,0.5,0.0,538 id 94; grade nan
+Financial Dynamics,,0.5,0.0,538 id 95; grade nan
+Florida International University/Univision,,0.5,0.0,538 id 98; grade nan
+Forman Center,,0.5,0.0,538 id 100; grade nan
+Forward Strategies,,0.5,0.0,538 id 102; grade nan
+Frank N. Magid Associates Inc.,,0.5,0.0,538 id 105; grade nan
+Franklin Pierce University Marlin Fitzwater Center for Communication,,0.5,0.0,538 id 107; grade nan
+FTI Consulting,,0.5,0.0,538 id 812; grade nan
+Gannett New Jersey,,0.5,0.0,538 id 760; grade nan
+GaPundit.com,,0.5,0.0,538 id 111; grade nan
+Garin-Hart-Yang/Global Strategy Group,,0.5,0.0,538 id 412; grade nan
+Gazette Communications,,0.5,0.0,538 id 640; grade nan
+GfK Group,,0.5,1.11,538 id 115; grade nan
+Glascock Group,,0.5,0.0,538 id 116; grade nan
+Global Strategy Group/Lester & Associates,,0.5,-0.27,538 id 806; grade nan
+Global Strategy Group/National Research (Philadelphia Inquirer),,0.5,0.0,538 id 119; grade nan
+Glover Park Group,,0.5,0.0,538 id 120; grade nan
+Go Right Strategies,,0.5,-1.16,538 id 477; grade nan
+GOP Calls,,0.5,0.0,538 id 654; grade nan
+Gordon S. Black Corp.,,0.5,0.0,538 id 123; grade nan
+GQR Research/Public Opinion Strategies,,0.5,0.0,538 id 222; grade nan
+Great Lakes Strategies Group,,0.5,0.0,538 id 125; grade nan
+Greenberg Quinlan Rosner/American Viewpoint,,0.5,-0.29,538 id 127; grade nan
+Greg Smith & Associates,,0.5,0.0,538 id 128; grade nan
+Grove Insight,,0.5,0.0,538 id 129; grade nan
+Harper Polling,,0.5,1.05,538 id 132; grade nan
+Harper Polling/Clarity Campaign Labs,,0.5,0.33,538 id 513; grade nan
+Harvard University,,0.5,0.0,538 id 135; grade nan
+Hellenthal & Associates,,0.5,0.0,538 id 137; grade nan
+Howey Politics/DePauw University,,0.5,0.0,538 id 142; grade nan
+icitizen,,0.5,0.86,538 id 438; grade nan
+Illinois Public Opinion,,0.5,0.07,538 id 479; grade nan
+Illinois Wesleyan University Department of Political Science,,0.5,0.0,538 id 147; grade nan
+IMGE Insights,,0.5,-0.77,538 id 145; grade nan
+Independent Market Research,,0.5,0.0,538 id 148; grade nan
+Indiana State University Department of Multidisciplinary Studies,,0.5,0.0,538 id 658; grade nan
+Indiana University Public Opinion Laboratory,,0.5,0.0,538 id 149; grade nan
+Indiana University-Purdue University Fort Wayne Mike Downs Center for Indiana Politics,,0.5,0.0,538 id 150; grade nan
+Iona University Political Science Department,,0.5,0.0,538 id 152; grade nan
+IVR Polls,,0.5,0.0,538 id 146; grade nan
+Jeffrey Stonecash,,0.5,0.0,538 id 158; grade nan
+Jim Meader (KELOLAND-TV),,0.5,0.0,538 id 159; grade nan
+JMC Analytics/Bold Blue Campaigns,,0.5,-1.11,538 id 503; grade nan
+Keating Research/OnSight Public Affairs/Melanson,,0.5,-0.01,538 id 455; grade nan
+Kiley & Company,,0.5,0.0,538 id 162; grade nan
+Kimball Political Consulting,,0.5,0.0,538 id 163; grade nan
+Knowledge Networks,,0.5,0.0,538 id 164; grade nan
+KRC Research,,0.5,0.0,538 id 160; grade nan
+Landmark Communications/Rosetta Stone Communications,,0.5,1.42,538 id 751; grade nan
+Latino Decisions,,0.5,0.9,538 id 482; grade nan
+Lauer Johnson Research,,0.5,0.0,538 id 167; grade nan
+"Lauer, Lalley, Victoria",,0.5,0.0,538 id 168; grade nan
+Liberty Opinion Research,,0.5,0.0,538 id 169; grade nan
+Lincoln Institute,,0.5,0.0,538 id 170; grade nan
+Loras College Public Opinion Survey Center,,0.5,1.15,538 id 171; grade nan
+Los Angeles Times,,0.5,0.0,538 id 172; grade nan
+Louis Harris & Associates,,0.5,0.0,538 id 173; grade nan
+Louisville Courier-Journal,,0.5,0.0,538 id 174; grade nan
+Lucid,,0.5,3.54,538 id 175; grade nan
+Lycoming College Polling Institute,,0.5,0.0,538 id 176; grade nan
+Manhattanville College,,0.5,0.0,538 id 181; grade nan
+MarblePort,,0.5,0.0,538 id 182; grade nan
+Market Decisions Research,,0.5,0.0,538 id 184; grade nan
+Market Research Insight,,0.5,2.1,538 id 185; grade nan
+Market Research Institute Inc.,,0.5,0.0,538 id 186; grade nan
+Market Shares Corp.,,0.5,0.0,538 id 187; grade nan
+Market Solutions Group,,0.5,0.0,538 id 188; grade nan
+Market Trends Pacific,,0.5,0.0,538 id 190; grade nan
+MarketAide Services Inc.,,0.5,0.0,538 id 191; grade nan
+Marketing Research Institute,,0.5,0.0,538 id 192; grade nan
+Marketing Workshop,,0.5,0.0,538 id 194; grade nan
+Marshall Marketing,,0.5,0.0,538 id 196; grade nan
+Massie & Associates,,0.5,0.0,538 id 199; grade nan
+Master Image,,0.5,0.0,538 id 200; grade nan
+McKeon & Associates,,0.5,0.0,538 id 202; grade nan
+Mercury Public Affairs,,0.5,0.0,538 id 657; grade nan
+Mercyhurst University Center for Applied Politics,,0.5,0.1,538 id 422; grade nan
+Merrill Poll,,0.5,0.0,538 id 206; grade nan
+MFour Mobile Research,,0.5,0.0,538 id 177; grade nan
+Middle Tennessee State University,,0.5,0.67,538 id 208; grade nan
+Millersville University Center for Politics and Public Affairs,,0.5,0.0,538 id 210; grade nan
+Minneapolis Star Tribune,,0.5,0.0,538 id 315; grade nan
+Minnesota State University Moorhead Public Affairs Institute,,0.5,0.0,538 id 211; grade nan
+Missouri State University Center for Social Science and Public Policy Research,,0.5,0.0,538 id 212; grade nan
+Momentum Analysis,,0.5,0.0,538 id 214; grade nan
+MWR Strategies,,0.5,-0.04,538 id 617; grade nan
+Myers Research & Strategic Services,,0.5,0.0,538 id 319; grade nan
+Neighbor,,0.5,0.0,538 id 226; grade nan
+New England College Polling Center,,0.5,0.0,538 id 228; grade nan
+New Frontier Strategy,,0.5,0.0,538 id 229; grade nan
+New Mexico State University,,0.5,0.0,538 id 230; grade nan
+Nielson Brothers Polling,,0.5,3.37,538 id 231; grade nan
+Northern Arizona University Social Research Laboratory,,0.5,0.0,538 id 234; grade nan
+NRECA Market Research,,0.5,0.0,538 id 223; grade nan
+Ohio State University,,0.5,0.0,538 id 236; grade nan
+Ohio University,,0.5,0.0,538 id 237; grade nan
+Old Dominion University,,0.5,0.0,538 id 238; grade nan
+OnPoint,,0.5,0.0,538 id 240; grade nan
+Open Model Project,,0.5,-0.51,538 id 629; grade nan
+Opinion Consultants,,0.5,0.0,538 id 241; grade nan
+Opinion Dynamics,,0.5,0.0,538 id 104; grade nan
+Opinion Research Associates,,0.5,0.0,538 id 242; grade nan
+Penta,,0.5,0.0,538 id 576; grade nan
+Personal Marketing Research,,0.5,0.0,538 id 252; grade nan
+Polling Company/Global Strategy Group,,0.5,0.0,538 id 255; grade nan
+Potomac Incorporated,,0.5,0.0,538 id 256; grade nan
+Princeton Survey Research Associates International,,0.5,-0.28,538 id 258; grade nan
+PSI,,0.5,0.0,538 id 248; grade nan
+Public Policy Polling/Harper Polling,,0.5,0.0,538 id 647; grade nan
+Public Strategies Inc.,,0.5,0.0,538 id 264; grade nan
+Purple Strategies,,0.5,0.0,538 id 265; grade nan
+Quest Research Group,,0.5,0.0,538 id 285; grade nan
+Rainmaker Media Group,,0.5,0.0,538 id 276; grade nan
+RAND (American Life Panel),,0.5,0.67,538 id 270; grade nan
+Reconnect Research/Probolsky Research,,0.5,-0.15,538 id 651; grade nan
+Reconnect Research/Roanoke College Institute for Policy and Opinion Research,,0.5,0.45,538 id 587; grade nan
+Rice University,,0.5,0.0,538 id 286; grade nan
+Richard Day Research,,0.5,0.0,538 id 287; grade nan
+Richmond Times-Dispatch,,0.5,0.0,538 id 288; grade nan
+Riggs Research Services,,0.5,0.0,538 id 289; grade nan
+Rivercity Polling,,0.5,0.0,538 id 291; grade nan
+RKM Research and Communications Inc.,,0.5,0.13,538 id 272; grade nan
+RMS Research,,0.5,0.0,538 id 273; grade nan
+Rossman Group,,0.5,0.0,538 id 294; grade nan
+RT Strategies,,0.5,0.0,538 id 275; grade nan
+Schapiro Group,,0.5,0.0,538 id 300; grade nan
+Scott Rasmussen (Rasmussen Reports),,0.5,0.0,538 id 776; grade nan
+Scripps Howard,,0.5,0.0,538 id 303; grade nan
+Sky Research,,0.5,-0.42,538 id 665; grade nan
+SMS Research & Marketing Services,,0.5,0.0,538 id 296; grade nan
+Southeastern Louisiana University Social Science Research Center,,0.5,0.0,538 id 309; grade nan
+Southern Media & Opinion Research,,0.5,1.09,538 id 310; grade nan
+Southern Opinion Research,,0.5,0.0,538 id 311; grade nan
+Southern Research Group,,0.5,0.0,538 id 649; grade nan
+Strategy Research,,0.5,-1.28,538 id 322; grade nan
+Swayable,,0.5,3.99,538 id 543; grade nan
+TeleResearch Corporation,,0.5,0.0,538 id 335; grade nan
+Temple University Institute for Survey Research,,0.5,0.0,538 id 336; grade nan
+The Florida Poll,,0.5,0.0,538 id 99; grade nan
+The New York Times,,0.5,0.0,538 id 811; grade nan
+The Polling Company Inc.,,0.5,-1.78,538 id 337; grade nan
+The Polling Company Inc./National Research Inc.,,0.5,0.17,538 id 644; grade nan
+Thomas Partners Strategies/Øptimus,,0.5,-4.21,538 id 758; grade nan
+TMR Research,,0.5,0.0,538 id 328; grade nan
+Triton Polling & Research,,0.5,1.58,538 id 497; grade nan
+Triumph Campaigns,,0.5,0.0,538 id 339; grade nan
+Tulsa Surveys,,0.5,0.0,538 id 341; grade nan
+University of Alabama at Birmingham,,0.5,0.0,538 id 344; grade nan
+University of Cincinnati (Ohio Poll),,0.5,0.0,538 id 346; grade nan
+University of Colorado American Politics Research Lab,,0.5,0.61,538 id 580; grade nan
+University of Connecticut,,0.5,0.0,538 id 347; grade nan
+University of Florida Bob Graham Center for Public Service,,0.5,0.0,538 id 349; grade nan
+University of Georgia Survey Research Center,,0.5,0.0,538 id 674; grade nan
+University of Illinois at Chicago,,0.5,0.0,538 id 352; grade nan
+University of Iowa Hawkeye Poll Cooperative,,0.5,0.48,538 id 353; grade nan
+University of Massachusetts Department of Political Science,,0.5,0.0,538 id 354; grade nan
+University of Minnesota Hubert H. Humphrey School of Public Affairs,,0.5,0.0,538 id 143; grade nan
+University of Montana Social Science Research Laboratory,,0.5,0.53,538 id 499; grade nan
+"University of Nevada, Las Vegas Cannon Survey Center",,0.5,0.0,538 id 356; grade nan
+"University of Nevada, Las Vegas Lee Business School",,0.5,0.26,538 id 609; grade nan
+University of North Carolina School of Journalism and Mass Communication,,0.5,0.0,538 id 359; grade nan
+University of South Alabama Polling Group,,0.5,0.0,538 id 361; grade nan
+University of Tennessee,,0.5,0.0,538 id 362; grade nan
+University of Utah Hinckley Institute of Politics,,0.5,-0.78,538 id 500; grade nan
+University of Washington Center for Survey Research,,0.5,0.0,538 id 364; grade nan
+University of Wisconsin Survey Center,,0.5,0.0,538 id 365; grade nan
+University of Wisconsin-Milwaukee Center for Urban Initiatives and Research,,0.5,0.0,538 id 749; grade nan
+University of Wisconsin-Milwaukee Institute for Survey and Policy Research,,0.5,0.0,538 id 366; grade nan
+Univision/Latino Decisions/North Star Opinion Research,,0.5,1.22,538 id 516; grade nan
+Valley Research,,0.5,0.0,538 id 368; grade nan
+Voter/Consumer Research,,0.5,0.0,538 id 371; grade nan
+Vox Populi Communications,,0.5,0.0,538 id 529; grade nan
+Vox Populi Polling,,0.5,1.47,538 id 372; grade nan
+War Room Logistics,,0.5,0.0,538 id 374; grade nan
+WCIA-TV,,0.5,0.0,538 id 373; grade nan
+We Ask America,,0.5,0.11,538 id 376; grade nan
+West Chester University,,0.5,0.0,538 id 377; grade nan
+West Virginia Research Center,,0.5,0.0,538 id 378; grade nan
+Western Kentucky University Social Science Research Center,,0.5,0.52,538 id 379; grade nan
+Wick Communications,,0.5,0.0,538 id 381; grade nan
+Wiese Research Associates,,0.5,0.0,538 id 382; grade nan
+Wirthlin Worldwide,,0.5,0.0,538 id 387; grade nan
+Wood Communications Group,,0.5,0.0,538 id 388; grade nan
+WT&S Consulting,,0.5,-1.38,538 id 646; grade nan
+Yankelovich Partners Inc.,,0.5,0.0,538 id 390; grade nan
+Zata3,,0.5,0.0,538 id 392; grade nan
+Zimmerman & Associates/Marketing Intelligence,,0.5,0.0,538 id 394; grade nan
+Øptimus Analytics,,0.5,-0.38,538 id 245; grade nan

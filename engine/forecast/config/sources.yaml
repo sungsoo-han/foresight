@@ -1,0 +1,54 @@
+# Verified Nov 25, 2026 (see docs/DECISIONS.md).
+kalshi:
+  enabled: true
+  base: https://api.elections.kalshi.com/trade-api/v2
+  events: {pres: KXPRESPERSON-28, party: KXPRESPARTY-2028, nom_d: KXPRESNOMD-28, nom_r: KXPRESNOMR-28}
+polymarket:
+  enabled: true
+  venue: global (gamma-api.polymarket.com)
+  base: https://gamma-api.polymarket.com
+  events: {pres: presidential-election-winner-2028, party: which-party-wins-2028-us-presidential-election, nom_d: democratic-presidential-nominee-2028, nom_r: republican-presidential-nominee-2028}
+wiki_polls:
+  enabled: true
+  base: https://en.wikipedia.org/api/rest_v1/page/html/
+  pages:
+    - {title: Nationwide_opinion_polling_for_the_2028_Democratic_Party_presidential_primaries, race: D-primary, scope: national}
+    - {title: Nationwide_opinion_polling_for_the_2028_Republican_Party_presidential_primaries, race: R-primary, scope: national}
+    - {title: Statewide_opinion_polling_for_the_2028_Democratic_Party_presidential_primaries, race: D-primary, scope: state}
+    - {title: Statewide_opinion_polling_for_the_2028_Republican_Party_presidential_primaries, race: R-primary, scope: state}
+    - {title: 2028_United_States_presidential_election, race: general, scope: national}
+approval:
+  enabled: true
+  title: Opinion_polling_on_the_second_Trump_presidency
+fred:
+  enabled: true
+  base: https://api.stlouisfed.org/fred/series/observations
+  csv_fallback: https://fred.stlouisfed.org/graph/fredgraph.csv
+  series: {gdp: A191RL1Q225SBEA, rdpi_pc: A229RX0}
+  # Keyless fallback (FRED's own site blocks scripted CSV downloads from some networks):
+  # DBnomics mirrors BEA's NIPA tables. Same underlying BEA series as the FRED IDs above.
+  dbnomics:
+    base: https://api.db.nomics.world/v22/series
+    series: {A191RL1Q225SBEA: BEA/NIPA-T10101/A191RL-Q, A229RX0: BEA/NIPA-T20600/A229RX-M}
+fec:
+  enabled: true
+  base: https://api.open.fec.gov/v1
+  demo_key: DEMO_KEY      # used when FEC_API_KEY is not set (heavily rate-limited)
+status:
+  enabled: true
+  pages: {D: 2028_Democratic_Party_presidential_primaries, R: 2028_Republican_Party_presidential_primaries}
+  cnn_url: null       # optional cross-check; not verified, off
+wiki_bios:
+  enabled: true
+  base: https://en.wikipedia.org/api/rest_v1/page/summary/
+voteview:
+  enabled: true
+  url: https://voteview.com/static/data/out/members/HSall_members.csv
+gdelt:
+  enabled: true
+  base: https://api.gdeltproject.org/api/v2/doc/doc
+ddhq:
+  enabled: false      # keyed/paid API; comparison line only if Samuel adds a key
+realclearpolling:
+  enabled: false      # never scraped; UI shows a "Compare on RealClearPolling" link only
+  compare_url: https://www.realclearpolling.com/latest-polls/2028

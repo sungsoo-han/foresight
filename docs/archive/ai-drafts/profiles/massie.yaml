@@ -1,0 +1,16 @@
+id: massie
+status: draft
+intro: "Thomas Massie is a libertarian-leaning Republican U.S. representative from Kentucky's 4th district. [1]"
+current_role: "U.S. Representative, Kentucky (term ends January 2027)"
+record: "Massie has served in the House since 2012 and wrote the Epstein Files Transparency Act, which the House passed 427-1 in November 2025. [1][4] He lost his May 2026 primary to Trump-endorsed Ed Gallrein, then filed paperwork for a possible 2028 run without naming an office, and a coalition is recruiting him for the Libertarian presidential nomination. [1][2][3]"
+beliefs: ["Cut federal spending", "No wars without Congress", "End warrantless surveillance", "Abolish the Department of Education"]
+compass_why: "He sits on the libertarian right: small-government and anti-tariff on economics, and anti-surveillance, anti-war and pro-gun-rights on the social axis. [1]"
+flags:
+  never_national_campaign: true
+sources:
+  - {label: "Wikipedia: Thomas Massie", url: "https://en.wikipedia.org/wiki/Thomas_Massie"}
+  - {label: "AP via Hawaii Tribune-Herald: Massie opens door to 2028 run", url: "https://www.hawaiitribune-herald.com/2026/05/26/nation-world-news/after-defeat-massie-opens-door-to-a-2028-run-which-office-is-unclear/"}
+  - {label: "Axios: Libertarian 2028 recruitment (Nov 2026)", url: "https://www.axios.com/2026/11/08/massie-president-2028-libertarian"}
+  - {label: "NPR: House votes on Epstein files bill", url: "https://www.npr.org/2025/11/18/nx-s1-5611438/epstein-files-bill-house-vote"}
+  - {label: "NBC News: House votes to end Canada tariffs", url: "https://www.nbcnews.com/politics/congress/house-votes-end-trump-tariffs-canada-rcna258661"}
+last_reviewed: 2026-11-25

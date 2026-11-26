@@ -1,0 +1,16 @@
+node_modules/
+ui/dist/
+engine/.venv/
+engine/build/
+engine/dist/
+engine/*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+app/src-tauri/target/
+app/src-tauri/gen/
+# The sidecar at the target-triple name is generated: a copy of forecast-engine-dev.sh in dev,
+# the PyInstaller binary in release builds. Only the dev wrapper is committed.
+app/src-tauri/binaries/forecast-engine-*-*
+keys.env
+.DS_Store

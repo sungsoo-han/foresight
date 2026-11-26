@@ -1,0 +1,16 @@
+id: youngkin
+status: draft
+intro: "Glenn Youngkin is a Republican former governor of Virginia and a former co-CEO of the Carlyle Group. [1]"
+current_role: "Former Governor of Virginia; chairman, Red Cell Partners"
+record: "Youngkin served as governor from January 2022 to January 2026, when Democrat Abigail Spanberger succeeded him, and a Democratic state Senate blocked many of his priorities. [1] In 2026 he endorsed JD Vance as a 2028 nominee, became chairman of venture firm Red Cell Partners and launched a school-choice policy group. [3][2][5]"
+beliefs: ["Parents' rights in education and school choice", "Tax cuts", "A 15-week abortion limit with exceptions", "Election integrity and photo ID"]
+compass_why: "He sits on the right economically through tax cuts and school choice, and right of centre socially through his abortion, curriculum and election-rule positions. [1]"
+flags:
+  never_national_campaign: true
+sources:
+  - {label: "Wikipedia: Glenn Youngkin", url: "https://en.wikipedia.org/wiki/Glenn_Youngkin"}
+  - {label: "Axios: Youngkin joins Red Cell Partners (Jul 2026)", url: "https://www.axios.com/2026/07/15/glenn-youngkin-red-cell-partners"}
+  - {label: "Fox News: Youngkin backs Vance for 2028", url: "https://www.foxnews.com/politics/youngkin-backs-jd-vance-2028-calls-vice-president-great-gop-nominee"}
+  - {label: "Virginia Mercury: RGGI withdrawal ruled unlawful", url: "https://virginiamercury.com/2024/11/20/judge-deems-youngkins-actions-to-withdraw-virginia-from-rggi-unlawful/"}
+  - {label: "ABC News: Youngkin launches school-choice policy group", url: "https://www.goodmorningamerica.com/news/story/youngkin-launches-policy-group-focusing-education-school-choice-135402565"}
+last_reviewed: 2026-11-25

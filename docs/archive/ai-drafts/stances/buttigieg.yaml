@@ -1,0 +1,96 @@
+tax:
+  stance: "Wants to roll back Trump-era tax cuts for the very wealthy and also stresses deficit reduction."
+  plan: ["Repeal Trump tax cuts for the highest earners to fund college aid (2020 plan)"]
+  confidence: stated_plan
+  links: ["https://en.wikipedia.org/wiki/Political_positions_of_Pete_Buttigieg", "https://www.nbcnews.com/politics/2020-election/pete-buttigieg-calls-deficit-reduction-swiping-bernie-sanders-n1133206"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+health:
+  stance: "Backs 'Medicare for All Who Want It', a public option alongside private insurance, after supporting Medicare for All in 2018."
+  plan: ["Public option open to all (2020 plan)"]
+  confidence: stated_plan
+  links: ["https://www.npr.org/2019/11/08/774716877/just-the-right-policy-pete-buttigieg-on-his-medicare-for-all-who-want-it-plan"]
+  as_of: 2026-11-25
+  econ_score: -4
+  social_score: null
+immigration:
+  stance: "Says immigration laws must be enforced and criminals deported, but opposes current ICE tactics and backed the 2024 bipartisan border bill and more legal immigration."
+  plan: []
+  confidence: stated_plan
+  links: ["https://www.mediaite.com/politics/pete-buttigieg-isnt-down-with-democratic-socialists-immigration-policy-criminals-have-to-be-deported/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -1
+abortion:
+  stance: "Supports abortion rights, including repeal of the Hyde Amendment, and has said decisions late in pregnancy belong to women and their doctors."
+  plan: ["Repeal the Hyde Amendment"]
+  confidence: stated_plan
+  links: ["https://www.huffpost.com/entry/pete-buttigieg-fox-news-town-hall_n_5ce1db9be4b00e035b928161"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -6
+climate:
+  stance: "In his 2020 campaign he backed the Green New Deal resolution and proposed a carbon tax with a rebate to households and net-zero emissions by 2050."
+  plan: ["Carbon tax and dividend", "Net-zero emissions by 2050 (2020 plan)"]
+  confidence: stated_plan
+  links: ["https://assets.documentcloud.org/documents/6380609/Buttigieg-Climate-Plan.pdf"]
+  as_of: 2026-11-25
+  econ_score: -4
+  social_score: 1
+guns:
+  stance: "His 2020 platform backed universal background checks, red-flag laws, an assault-weapons ban and a national gun licensing system."
+  plan: ["Universal background checks", "Assault-weapons ban", "National gun licensing (2020 plan)"]
+  confidence: stated_plan
+  links: ["https://www.nytimes.com/2019/10/13/us/politics/2020-democrats-gun-policies.html"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4
+trade:
+  stance: "Calls tariffs a tax on Americans and has criticised Trump's tariffs as both bad policy and illegal."
+  plan: []
+  confidence: stated_plan
+  links: ["https://petebuttigieg.substack.com/p/talking-trumps-tariffs-billionaire", "https://reason.com/2019/05/23/buttigieg-would-lift-counterproductive-tariffs"]
+  as_of: 2026-11-25
+  econ_score: 1
+  social_score: null
+foreign:
+  stance: "Supported rebuilding Ukraine and U.S. alliances; in August 2025 he said he would have backed the Sanders arms embargo on Israel and would recognise a Palestinian state within a two-state solution."
+  plan: ["Recognise a Palestinian state as part of a two-state solution"]
+  confidence: stated_plan
+  links: ["https://www.timesofisrael.com/pete-buttigieg-sharpens-tone-on-israel-after-facing-backlash-for-supportive-stance/", "https://m.washingtontimes.com/news/2022/may/23/pete-buttigieg-calls-marshall-plan-style-rebuildin/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 0
+tech:
+  stance: "Warns AI could eliminate many entry-level jobs and concentrate wealth, and says government is not asking big enough questions, but has not published an AI plan."
+  plan: []
+  confidence: inferred
+  links: ["https://steveinskeep.substack.com/p/pete-buttigieg-has-a-warning-about"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: null
+crime:
+  stance: "In 2019-2020 he proposed halving the federal prison population, ending incarceration for drug possession, legalising marijuana and abolishing the death penalty."
+  plan: ["Douglass Plan: cut federal prison population by half", "End incarceration for drug possession", "Legalise marijuana"]
+  confidence: stated_plan
+  links: ["https://apnews.com/ede3a14f794e423388eef7162def7358", "https://en.wikipedia.org/wiki/Political_positions_of_Pete_Buttigieg"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4
+education:
+  stance: "Opposed universal free college in 2019 but proposed free public college for the bottom 80% of students on a sliding scale."
+  plan: ["Tuition-free public college for lower- and middle-income families (2020 plan)"]
+  confidence: stated_plan
+  links: ["https://www.washingtonpost.com/politics/2019/04/05/pete-buttigieg-argues-against-free-college-this-is-why-progressives-cant-agree-about-subsidizing-tuition/"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+democracy:
+  stance: "Since his 2020 campaign has favoured abolishing the Electoral College, a 15-member Supreme Court, D.C. statehood and restoring voting rights to people who finished their sentences."
+  plan: ["Abolish the Electoral College", "Expand the Supreme Court to 15 justices", "D.C. statehood"]
+  confidence: stated_plan
+  links: ["https://www.nbcnews.com/politics/2020-election/inside-pete-buttigieg-s-plan-overhaul-supreme-court-n1012491", "https://theintercept.com/2019/03/21/mayor-pete-buttigieg-on-trump-islamophobia-and-his-presidential-bid/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4

@@ -1,0 +1,22 @@
+id: harris
+status: draft
+intro: "Kamala Harris was vice president from 2021 to 2025 and the Democratic nominee for president in 2024. [1]"
+current_role: "Former Vice President"
+record: "She was California attorney general and a U.S. senator from California before becoming vice president, and she lost the 2024 presidential election to Donald Trump. [1] On July 30, 2025, she announced she would not run for governor of California in 2026, a decision reported as keeping a 2028 run open. [2] Her 2025 book \"107 Days\" recounts her 2024 campaign. [3] In 2026 she said she was \"thinking about\" another run but had not decided, while campaigning for Democrats in Michigan, Nevada and Georgia. [4][5]"
+beliefs: ["Restore federal abortion rights", "Lower costs for families: child tax credit, housing, drug prices", "Oppose the 2026 Iran war", "Supreme Court term limits and a binding ethics code"]
+signature_fights: ["Tie-breaking vote on the Inflation Reduction Act (2022)", "2024 presidential campaign platform", "Opposition to the 2026 Iran war"]
+path_to_win: "As the 2024 nominee she has national name recognition and an existing donor and organising network, and she has kept a 2028 run open. [1][4]"
+biggest_weakness: "She lost the 2024 election, and her 2025 book drew public criticism from some Democrats, including Pete Buttigieg and David Axelrod. [1][6]"
+compass_why: "She sits on the mainstream left: higher taxes on corporations and top earners, abortion rights and gun control, with a moderated 2024 stance on fracking and single-payer health care. [7][8]"
+flags:
+  former_nominee: true
+sources:
+  - {label: "Wikipedia: Kamala Harris", url: "https://en.wikipedia.org/wiki/Kamala_Harris"}
+  - {label: "PBS/AP: Harris will not run for California governor in 2026 (Jul 30, 2025)", url: "https://www.pbs.org/newshour/politics/former-vice-president-harris-will-not-run-for-california-governor-in-2026"}
+  - {label: "NBC News: 9 takeaways from Kamala Harris' new book '107 Days'", url: "https://www.nbcnews.com/politics/kamala-harris/9-takeaways-kamala-harris-new-book-107-days-rcna233036"}
+  - {label: "theGrio: Harris keeps 2028 on the table while campaigning in the midterms (Sep 18, 2026)", url: "https://thegrio.com/2026/09/18/kamala-harris-2028-presidential-decision-open-focus-2026-midterms/"}
+  - {label: "NewsNation: Harris says she hasn't decided on a 2028 run", url: "https://www.newsnationnow.com/politics/kamala-harris-undecided-2028-presidential-run/"}
+  - {label: "KATU/Sinclair: Kamala Harris' new book rubs some Democrats the wrong way", url: "https://katu.com/news/nation-world/kamala-harris-new-book-rubs-some-democrats-the-wrong-way-107-days-presidential-campaign-race-obama-pete-buttigieg-josh-shapiro"}
+  - {label: "CBS News: Kamala Harris' policy positions for the 2024 election", url: "https://www.cbsnews.com/news/kamala-harris-platform-policy-positions-2024"}
+  - {label: "Becker's: Kamala Harris and Medicare for All", url: "https://www.beckershospitalreview.com/strategy/kamala-harris-and-medicare-for-all-5-notes.html"}
+last_reviewed: 2026-11-25

@@ -1,0 +1,37 @@
+version: 2026-11-26
+market_cap: 0.20
+longshot_exponent: 1.15
+softmax_k: 1.6
+name_recognition_default: 0.6
+name_recognition_fade_date: 2028-01-01
+nomination:
+  anchors:
+    - date: 2026-11-01
+      weights: {polls: 0.30, market: 0.20, endorsements: 0.15, favorability: 0.15, structural: 0.10, early_states: 0.05, money: 0.05}
+    - date: 2027-12-31
+      weights: {polls: 0.30, market: 0.20, endorsements: 0.15, favorability: 0.15, structural: 0.10, early_states: 0.05, money: 0.05}
+    - date: 2028-02-01
+      weights: {polls: 0.25, market: 0.20, endorsements: 0.05, favorability: 0.10, structural: 0.10, early_states: 0.25, money: 0.05}
+someone_else: {floor: 0.10, final: 0.02, shrink_start: 2028-01-01}
+general:
+  anchors:
+    - date: 2026-11-01
+      weights: {fundamentals: 0.30, mood: 0.30, market: 0.20, base: 0.20, h2h: 0.00}
+    - date: 2028-06-30
+      weights: {fundamentals: 0.30, mood: 0.30, market: 0.20, base: 0.20, h2h: 0.00}
+    - date: 2028-07-01
+      weights: {fundamentals: 0.15, mood: 0.15, market: 0.20, base: 0.10, h2h: 0.40}
+    - date: 2028-10-25
+      weights: {fundamentals: 0.05, mood: 0.00, market: 0.20, base: 0.00, h2h: 0.75}
+# Time for Change, re-fitted on 1948–2024 excluding 2020's COVID quarter, with Abramowitz's first-term-incumbent
+# term (spec 6.3 G1 "re-fit … keep whichever is more stable"; Neon's Phase 3 review; docs/BACKTEST.md).
+# in-party two-party share = intercept + approval·net_approval + gdp·Q2_growth + first_term_incumbent·[first-term
+# president running] + two_terms·[party held 2+ terms]. Out-of-sample RMSE 2.06 points (spec values: 6.0).
+fundamentals: {intercept: 47.62, approval: 0.101, gdp: 0.573, first_term_incumbent: 4.01, two_terms: 0.0, in_party: R,
+               in_party_first_term_incumbent_running: false, in_party_two_plus_terms: false}
+mood: {generic_ballot: 0.4, party_fav_gap: 0.2, top_issue_trust_gap: 0.2, party_id_gap: 0.2, shrink: 0.8}
+electability: {cap: 3.0, shrink_anchors: {2026-11-01: 0.9, 2028-01-01: 0.75, 2028-07-01: 0.5, 2028-10-01: 0.25}}
+simulation: {n_central: 20000, n_range_runs: 1000, n_inner: 2000, sigma_now: 8.0, sigma_election_day: 3.0, sigma_start_date: 2026-11-01, election_day: 2028-11-07, ec_gap_mean: 1.0, ec_gap_sd: 2.0, third_party: 0.01, dirichlet_concentration: 60, k_lognormal_sd: 0.15}
+poll_half_life_days: {switch_date: 2028-07-01, before: 14, after: 7}
+endorsement_points: {president: 25, governor: 10, senator: 5, house: 1, union: 5, other: 0}
+structural_points: {sitting_vp: 10, prior_runner_up: 4, backed_by_sitting_president: 8, former_nominee: 4}

@@ -1,0 +1,14 @@
+id: whitmer
+status: draft
+intro: "Gretchen Whitmer is the Democratic governor of Michigan and a former state legislator. [1]"
+current_role: "Governor of Michigan (term ends January 2027)"
+record: "Whitmer has been governor since 2019, won re-election in 2022 and is term-limited, with Jocelyn Benson set to succeed her. [1] She appeared to rule out a 2028 presidential run in May 2026, then said 'never say never'. [1]"
+beliefs: ["Abortion rights in the state constitution", "100% clean electricity by 2040", "Free pre-K and tuition help", "Gun-safety laws"]
+compass_why: "She sits on the centre-left: tax credits, clean-energy mandates, abortion rights and voting access, with gun-safety laws pulling her socially toward the centre. [1][2]"
+flags:
+  never_national_campaign: true
+  won_swing_state: MI
+sources:
+  - {label: "Wikipedia: Gretchen Whitmer", url: "https://en.wikipedia.org/wiki/Gretchen_Whitmer"}
+  - {label: "Michigan governor's office: clean energy package (Nov 2023)", url: "https://www.michigan.gov/whitmer/news/press-releases/2023/11/28/governor-whitmer-signs-historic-clean-energy-climate-action-package"}
+last_reviewed: 2026-11-25

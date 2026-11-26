@@ -1,0 +1,96 @@
+tax:
+  stance: "Calls for a national billionaires' minimum tax and higher corporate rates, but opposed California's one-time 5% billionaire tax (Prop. 40), which voters rejected in 2026."
+  plan: ["Federal minimum tax on net worth above $100 million", "Restore corporate tax rates to pre-2017 levels", "End tax-free borrowing against stock portfolios"]
+  confidence: stated_plan
+  links: ["https://www.nbcbayarea.com/news/california/newsom-national-billionaires-tax/4104927/", "https://www.ktvu.com/news/prop-40-californias-billionaire-tax-fails-ballot-box"]
+  as_of: 2026-11-25
+  econ_score: -5
+  social_score: null
+health:
+  stance: "Expanded state health coverage and launched state-branded $11 insulin pens, but froze new Medi-Cal enrollment for undocumented adults to close a 2025 budget gap."
+  plan: ["CalRx insulin at about $11 a pen (from Jan 2026)", "Freeze on new Medi-Cal enrollment for undocumented adults (2025 budget)"]
+  confidence: voting_record
+  links: ["https://www.gov.ca.gov/2025/10/16/governor-newsom-announces-affordable-calrx-insulin-11-a-pen-will-soon-be-available-for-purchase/", "https://www.pbs.org/newshour/politics/california-gov-newsom-outlines-12-billion-deficit-and-freeze-on-immigrant-health-care-access"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+immigration:
+  stance: "Sued to end the federal takeover of California's National Guard during 2025 immigration raids and signed a ban on masked law-enforcement officers, including federal agents."
+  plan: ["No Secret Police Act (SB 627) banning identity-concealing masks for officers", "Limits on immigration enforcement at schools and hospitals"]
+  confidence: voting_record
+  links: ["https://www.gov.ca.gov/2025/09/20/governor-newsom-signs-laws-to-protect-school-children-and-hospital-patients-and-limit-fear-tactics-used-by-trumps-secret-police-force-to-terrorize-communities/", "https://www.gov.ca.gov/2025/12/10/federal-court-to-trump-keeping-a-standing-army-is-illegal-the-federalization-of-californias-national-guard-must-end"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4
+abortion:
+  stance: "Campaigned for Proposition 1, which put a right to abortion and contraception in California's constitution, and has signed laws shielding providers and patients."
+  plan: ["Proposition 1 constitutional amendment (2022)", "Shield laws for providers, patients and lawyers (2025, 2026)"]
+  confidence: voting_record
+  links: ["https://www.gov.ca.gov/2022/12/21/historic-california-constitutional-amendment-reinforcing-protections-for-reproductive-freedom-goes-into-effect", "https://www.gov.ca.gov/2025/09/26/governor-newsom-signs-new-landmark-laws-to-protect-reproductive-freedom-patient-privacy-amid-trumps-war-on-women/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -6
+climate:
+  stance: "Extended California's cap-and-trade programme to 2045 while also signing a 2025 law allowing more oil drilling permits in Kern County."
+  plan: ["Cap-and-invest extension through 2045 (2025)", "SB 237 easing Kern County drilling permits (2025)"]
+  confidence: voting_record
+  links: ["https://calmatters.org/environment/2025/09/newsom-climate-energy-overhaul-laws/"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: 1
+guns:
+  stance: "Proposed a 28th Amendment to raise the gun-buying age to 21, require universal background checks and waiting periods, and ban civilian assault-weapon purchases."
+  plan: ["28th Amendment proposal (2023)"]
+  confidence: stated_plan
+  links: ["https://www.gov.ca.gov/2023/06/08/28th-amendment"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4
+trade:
+  stance: "Sued the Trump administration over its emergency tariffs and later over its Section 122 global tariffs, arguing they hurt California's economy."
+  plan: ["California v. Trump IEEPA tariff lawsuit (April 2025)", "Section 122 tariff challenge (March 2026)"]
+  confidence: stated_plan
+  links: ["https://www.gov.ca.gov/2025/04/16/governor-newsom-files-lawsuit-to-end-president-trumps-tariffs/", "https://www.gov.ca.gov/2026/03/05/california-sues-trump-over-his-unlawful-use-of-tariffs-again"]
+  as_of: 2026-11-25
+  econ_score: 1
+  social_score: null
+foreign:
+  stance: "Backs Ukraine and U.S. alliances against Trump's approach, and has said the U.S. should consider rethinking military support for Israel's current government."
+  plan: ["California-Ukraine partnership memorandum (Feb 2026)"]
+  confidence: stated_plan
+  links: ["https://www.cbsnews.com/sanfrancisco/news/gavin-newsom-munich-security-conference-anti-trump-arguments-europe/", "https://www.yahoo.com/news/articles/newsom-questions-u-alliance-israel-204355476.html"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 0
+tech:
+  stance: "Signed SB 53, requiring frontier AI developers to publish safety frameworks and report incidents, after vetoing the stricter SB 1047 in 2024."
+  plan: ["Transparency in Frontier Artificial Intelligence Act (SB 53, 2025)"]
+  confidence: voting_record
+  links: ["https://www.gov.ca.gov/2025/09/29/governor-newsom-signs-sb-53-advancing-californias-world-leading-artificial-intelligence-industry/"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: 0
+crime:
+  stance: "Commuted all 548 California death sentences in 2026 and opposed the tougher Prop. 36 sentencing measure, while signing a 2024 package targeting organised retail theft."
+  plan: ["Commutation of all death sentences to life without parole (Nov 2026)", "Organised retail theft bill package (2024)"]
+  confidence: voting_record
+  links: ["https://calmatters.org/justice/2026/11/gavin-newsom-death-penalty-commutation/", "https://calmatters.org/justice/2024/08/retail-theft-new-laws/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -2
+education:
+  stance: "Made transitional kindergarten free for every 4-year-old and backs higher public school spending."
+  plan: ["Universal transitional kindergarten (fully in place 2025-26)", "Free school meals for every student"]
+  confidence: voting_record
+  links: ["https://www.gov.ca.gov/2026/08/19/as-school-begins-california-launches-universal-transitional-kindergarten-free-meals-for-every-student-and-historic-supports-for-kids/"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+democracy:
+  stance: "Led Proposition 50, a temporary partisan redraw of California's House map through 2030 framed as a response to Texas, after which the independent commission resumes."
+  plan: ["Proposition 50 (passed Nov 2025)"]
+  confidence: voting_record
+  links: ["https://www.npr.org/2025/11/04/nx-s1-5587742/election-results-california-proposition-50-redistricting"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -1

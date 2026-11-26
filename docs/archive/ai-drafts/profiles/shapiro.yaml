@@ -1,0 +1,27 @@
+id: shapiro
+status: draft
+intro: "Josh Shapiro is the Democratic governor of Pennsylvania, first elected in 2022 and re-elected in November 2026. [1][2]"
+current_role: "Governor of Pennsylvania"
+record: "Shapiro served in the Pennsylvania House, chaired the Montgomery County commission and was state attorney general from 2017 to 2023 before defeating Doug Mastriano for governor in 2022 by about 15 points. [1] On November 3, 2026 he defeated Republican Stacy Garrity, while Democrats won both chambers of the legislature, giving him a trifecta. [2] His November 2025 budget deal took Pennsylvania out of the Regional Greenhouse Gas Initiative, and in April 2025 an arsonist set fire to the governor's residence hours after his family's Passover Seder. [3][1] He has not said whether he will run in 2028. [2]"
+beliefs:
+  - "Getting stuff done: fast permits and infrastructure"
+  - "Raising the minimum wage to $15"
+  - "Reproductive freedom"
+  - "Lower energy costs, with data centers paying their own way"
+signature_fights:
+  - "Six-week rebuild of the collapsed I-95 section in Philadelphia (2023)"
+  - "Automatic voter registration (2023)"
+  - "GRID standards and executive order on AI data centers (2026)"
+path_to_win: "He has won statewide in Pennsylvania, a swing state, four times (twice for attorney general, twice for governor), and his 2026 re-election and new legislative majority were reported as a boost to a possible presidential run. [1][2]"
+biggest_weakness: "Criticism from the party's left over his support for Israel, his past backing of school vouchers and his exit from the regional climate pact. [1][4]"
+compass_why: "He sits just left of centre economically because he pairs higher school spending and a higher minimum wage with corporate tax cuts and an all-of-the-above energy policy, and slightly on the libertarian side for abortion rights, voting access and marijuana legalisation, offset by support for gun limits."
+flags:
+  never_national_campaign: true
+  won_swing_state: PA
+  former_nominee: false
+sources:
+  - {label: "Wikipedia: Josh Shapiro", url: "https://en.wikipedia.org/wiki/Josh_Shapiro"}
+  - {label: "Spotlight PA: 2026 governor election results", url: "https://www.spotlightpa.org/news/2026/11/election-results-pennsylvania-governor-josh-shapiro-stacy-garrity-elections/"}
+  - {label: "WHYY: Pa. budget deal ends RGGI (Nov 2025)", url: "https://whyy.org/articles/pennsylvania-budget-approval-climate/"}
+  - {label: "Axios: Shapiro's climate program exit and 2028 (Nov 2025)", url: "https://www.axios.com/2025/11/13/josh-shapiro-rggi-retreat-2028"}
+last_reviewed: 2026-11-25

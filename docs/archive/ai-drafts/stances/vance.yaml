@@ -1,0 +1,133 @@
+tax:
+  stance: "Cast the deciding vote for the 2025 tax-and-spending law, while backing some targeted taxes on large corporations, such as ending tax breaks for big mergers."
+  plan:
+    - "Tie-breaking Senate vote for the One Big Beautiful Bill Act (2025)"
+    - "Stop Subsidizing Giant Mergers Act, with Sen. Whitehouse (2024)"
+  confidence: voting_record
+  links:
+    - "https://news.ballotpedia.org/2025/07/02/vice-president-j-d-vance-casts-fifth-tie-breaking-vote-to-pass-one-big-beautiful-bill-act/"
+    - "https://thehill.com/homenews/senate/4547158-vance-whitehouse-tax-breaks-corporate-consolidation/"
+    - "https://www.npr.org/2024/07/17/nx-s1-5041742/examining-the-economic-policy-of-j-d-vance-trumps-vice-presidential-nominee"
+  as_of: 2026-11-25
+  econ_score: 3
+  social_score: null
+health:
+  stance: "Supports Medicare drug-price negotiation and insulin price caps, and has said he does not intend to repeal the ACA."
+  plan:
+    - "Cosponsored a bill to cap insulin prices (2022)"
+  confidence: stated_plan
+  links:
+    - "https://www.politico.com/newsletters/politico-pulse/2024/07/16/unpacking-vances-health-care-record-00168531"
+    - "https://www.nbcnews.com/politics/jd-vance/vance-falsely-says-trump-salvaged-obamacare-program-tried-repeal-rcna173568"
+  as_of: 2026-11-25
+  econ_score: -1
+  social_score: null
+immigration:
+  stance: "Backs large-scale ICE deportation operations and has called for much lower legal immigration."
+  plan:
+    - "Spend $3 billion to finish the southern border wall (2022 proposal)"
+    - "Make English the official U.S. language (2023 bill)"
+  confidence: stated_plan
+  links:
+    - "https://www.pbs.org/newshour/politics/watch-vance-calls-for-legal-immigration-reduction-during-turning-point-event-at-university-of-mississippi"
+    - "https://www.reuters.com/world/us/vance-heads-minneapolis-amid-tension-over-ice-crackdown-2026-01-22/"
+    - "https://www.cnn.com/2022/04/15/politics/jd-vance-republican-strategy-trump/index.html"
+    - "https://thehill.com/homenews/senate/3926341-jd-vance-bill-sets-english-as-official-language/"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 7
+abortion:
+  stance: "Opposes abortion; said in 2024 that states should set abortion law, after saying in 2022 he wanted it illegal nationally."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.nytimes.com/2024/07/15/us/politics/jd-vance-abortion-immigration-issues.html"
+    - "https://www.cnn.com/2024/07/17/politics/kfile-jd-vance-abortion-comments/index.html"
+    - "https://www.nbcnews.com/politics/2024-election/jd-vance-says-trump-veto-national-abortion-ban-rcna168084"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 3
+climate:
+  stance: "Favors more domestic fossil-fuel production and repealing clean-energy and EV tax credits."
+  plan:
+    - "Bill to end EV tax credits and add a $7,500 credit for U.S.-made gas cars (2023)"
+  confidence: stated_plan
+  links:
+    - "https://thehill.com/policy/energy-environment/4228180-vance-unveils-legislation-eliminating-ev-tax-credits/"
+    - "https://www.politico.com/newsletters/power-switch/2024/07/16/vance-changed-his-tune-on-climate-change-oil-cash-flowed-00168695"
+  as_of: 2026-11-25
+  econ_score: 4
+  social_score: null
+guns:
+  stance: "Opposes new gun restrictions, including assault-weapons bans, red-flag laws and private-sale background checks."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.ohiogunowners.org/wp-content/uploads/2022/04/JD-Vance-OGO-Survey.pdf"
+    - "https://www.tribtoday.com/news/local-news/2022/10/ryan-vance-outline-views-on-issues-in-their-own-words/"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -3
+trade:
+  stance: "Defends the administration's broad tariffs as a way to rebuild American manufacturing and self-reliance."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.huffpost.com/entry/jd-vance-trump-dolls-barbies-fox-news_n_681d4e26e4b0a178bc0012d6"
+    - "https://www.politico.com/news/2024/07/15/jd-vance-agenda-policies-00168467"
+  as_of: 2026-11-25
+  econ_score: 2
+  social_score: 1
+foreign:
+  stance: "Skeptical of foreign wars and open-ended aid to Ukraine; favors a negotiated peace and a focus on China, and has distanced himself from the 2026 Iran war."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.nytimes.com/2024/04/12/opinion/jd-vance-ukraine.html"
+    - "https://kyivindependent.com/jd-vance-opposes-military-aid-nato-membership-for-ukraine-hes-now-trumps-vp-pick/"
+    - "https://www.inquirer.com/politics/vance-2028-presiential-run-challengers-desantis-cruz-kemp-pence-trump-20261108.html"
+  as_of: 2026-11-25
+  econ_score: 1
+  social_score: 2
+tech:
+  stance: "Mixed: has called for breaking up Google, but opposes 'excessive' regulation of AI."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://ohiocapitaljournal.com/2024/03/04/critical-of-big-tech-u-s-sen-j-d-vance-stakes-out-antitrust-position-in-line-with-biden-admin/"
+    - "https://www.pbs.org/newshour/politics/vance-rails-against-excessive-regulation-at-paris-ai-summit"
+  as_of: 2026-11-25
+  econ_score: 1
+  social_score: null
+crime:
+  stance: "Backed the 2025 National Guard deployment in Washington, D.C.; the New York Times reported he privately urged invoking the Insurrection Act against protesters."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.militarytimes.com/news/pentagon-congress/2025/08/20/vance-hegseth-visit-troops-amid-growing-guard-presence-in-dc/"
+    - "https://www.nytimes.com/2026/06/15/us/politics/trump-scharf-habeas-corpus-insurrection-act.html"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 7
+education:
+  stance: "A critic of universities, which he has called 'the enemy'; sponsored a bill to end federal diversity, equity and inclusion programs."
+  plan:
+    - "Dismantle DEI Act (2024)"
+  confidence: stated_plan
+  links:
+    - "https://www.insidehighered.com/news/government/politics-elections/2024/07/16/trump-taps-jd-vance-sharp-critic-higher-ed-vp"
+    - "https://thehill.com/homenews/race-politics/4718195-dei-federal-government-ban-republicans/"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4
+democracy:
+  stance: "Favors broad presidential control of the executive branch, including replacing civil servants, and said he would not have certified the 2020 results."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.npr.org/2024/07/16/g-s1-11128/jd-vance-abortion-immigration-ukraine-jan-6"
+    - "https://www.washingtonpost.com/politics/2024/07/17/vance-trump-january-6-election-denial/"
+    - "https://www.nytimes.com/2025/02/09/us/politics/vance-trump-federal-courts-executive-order.html"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 6

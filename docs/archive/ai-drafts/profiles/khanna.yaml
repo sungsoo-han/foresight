@@ -1,0 +1,15 @@
+id: khanna
+status: draft
+intro: "Ro Khanna is a Democratic U.S. representative who has represented California's 17th congressional district since 2017. [1]"
+current_role: "U.S. Representative, California"
+record: "Khanna was a deputy assistant secretary of Commerce under Barack Obama and co-founded the Congressional Antitrust Caucus. [1] With Republican Thomas Massie he led the 2025 effort that passed the Epstein Files Transparency Act, and in 2026 he said he was seriously thinking about a 2028 presidential run as allies launched a 'Run Ro' draft committee. [3][2][4]"
+beliefs: ["Medicare for All", "Green New Deal", "'Economic patriotism' and rebuilding domestic manufacturing", "Get PAC money out of politics"]
+compass_why: "He sits on the economic left through Medicare for All, the Green New Deal and tuition-free college, and on the libertarian side through war-powers and anti-PAC positions. [1]"
+flags:
+  never_national_campaign: true
+sources:
+  - {label: "Wikipedia: Ro Khanna", url: "https://en.wikipedia.org/wiki/Ro_Khanna"}
+  - {label: "NPR: Ro Khanna on 2028 (Aug 2026)", url: "https://www.npr.org/2026/08/12/nx-s1-5887591/ro-khanna-democrats-2028-election"}
+  - {label: "Khanna press release: Epstein files bill passes House", url: "https://khanna.house.gov/media/press-releases/release-rep-khannas-bill-release-epstein-files-passes-house"}
+  - {label: "NBC: Khanna allies launch draft campaign", url: "https://www.nbcwashington.com/news/politics/ro-khanna-allies-launch-draft-campaign-2028-presidential-race/4178282/"}
+last_reviewed: 2026-11-25

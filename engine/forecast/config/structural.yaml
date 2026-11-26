@@ -1,0 +1,4 @@
+# Hand-kept structural facts (S9). Points live in weights.yaml.
+vance:  {sitting_vp: true,  prior_runner_up: false, backed_by_sitting_president: false, former_nominee: false, source_url: "https://en.wikipedia.org/wiki/Vice_President_of_the_United_States"}
+harris: {sitting_vp: false, prior_runner_up: false, backed_by_sitting_president: false, former_nominee: true,  source_url: "https://en.wikipedia.org/wiki/2024_United_States_presidential_election"}
+haley:  {sitting_vp: false, prior_runner_up: true,  backed_by_sitting_president: false, former_nominee: false, source_url: "https://en.wikipedia.org/wiki/2024_Republican_Party_presidential_primaries"}

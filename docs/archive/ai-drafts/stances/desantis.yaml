@@ -1,0 +1,127 @@
+tax:
+  stance: "Has pushed to eliminate homestead property taxes in Florida and kept the state's low-tax status; pledged in 2018 to cut corporate taxes."
+  plan:
+    - "Phased elimination of homestead property taxes via a 2026 ballot amendment"
+  confidence: stated_plan
+  links:
+    - "https://www.foxbusiness.com/politics/desantis-details-phased-approach-eliminate-florida-property-taxes-2026-ballot-requirement"
+    - "https://www.wusf.org/politics-issues/2026-06-30/desantis-property-tax-measure-november-ballot-was-not-my-proposal"
+    - "https://www.politifact.com/florida/promises/desant-o-meter/promise/1506/reduce-corporate-income-tax/"
+  as_of: 2026-11-25
+  econ_score: 5
+  social_score: null
+health:
+  stance: "Called for full repeal of the ACA and voted for the 2017 House repeal-and-replace bill."
+  plan: []
+  confidence: voting_record
+  links:
+    - "https://www.nytimes.com/interactive/2017/05/04/us/politics/house-vote-republican-health-care-bill.html"
+    - "http://www.politifact.com/truth-o-meter/statements/2013/jan/24/ron-desantis/desantis-says-obamacare-tax-cheaper-insurance/"
+  as_of: 2026-11-25
+  econ_score: 6
+  social_score: null
+immigration:
+  stance: "Signed anti-sanctuary-city and E-Verify laws, flew migrants to Martha's Vineyard, and opened the 'Alligator Alcatraz' detention site in 2025."
+  plan: []
+  confidence: voting_record
+  links:
+    - "https://www.nbcnews.com/news/us-news/advocates-say-florida-governor-sanctuary-bill-politically-motivated-n1017976"
+    - "https://www.tampabay.com/florida-politics/buzz/2020/06/30/desantis-quietly-signs-requirement-for-electronic-verification-of-immigration-status/"
+    - "https://www.nytimes.com/2022/10/02/us/migrants-marthas-vineyard-desantis-texas.html"
+    - "https://www.pbs.org/newshour/politics/desantis-says-deportation-flights-from-floridas-alligator-alcatraz-detention-center-have-begun"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 7
+abortion:
+  stance: "Signed a 15-week abortion ban in 2022 and a six-week ban in 2023."
+  plan: []
+  confidence: voting_record
+  links:
+    - "https://www.usatoday.com/story/news/local/state/2023/04/14/gov-ron-desantis-signs-6-week-abortion-ban-hours-after-legislature-passage-heartbeat-protection-act/70113986007/"
+    - "https://www.cnn.com/2022/04/14/politics/desantis-signs-abortion-ban-florida/index.html"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 6
+climate:
+  stance: "Has questioned climate science, opposed renewables and refused federal clean-energy funds, while funding Everglades restoration and flood protection."
+  plan: []
+  confidence: voting_record
+  links:
+    - "https://www.semafor.com/article/04/07/2023/ron-desantis-climate-contradictions"
+    - "https://www.politico.com/news/2023/08/30/desantis-refuses-biden-climate-ira-money-00113397"
+  as_of: 2026-11-25
+  econ_score: 3
+  social_score: null
+guns:
+  stance: "Signed permitless concealed carry into law in 2023 and opposes most gun restrictions."
+  plan: []
+  confidence: voting_record
+  links:
+    - "https://www.pbs.org/newshour/nation/desantis-signs-bill-allowing-floridians-to-carry-concealed-guns-without-a-permit"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -3
+trade:
+  stance: "Pledged in 2023 to keep tariffs on China, after saying in 2018 he was not a general advocate of tariffs."
+  plan: []
+  confidence: inferred
+  links:
+    - "https://politifact.com/factchecks/2023/aug/08/donald-trump/trump-keeps-saying-ron-desantis-opposed-china-tari/"
+  as_of: 2026-11-25
+  econ_score: 1
+  social_score: null
+foreign:
+  stance: "Opposes open-ended aid to Ukraine, calls China the larger threat, and has positioned himself against the 2026 Iran war."
+  plan: []
+  confidence: stated_plan
+  links:
+    - "https://www.politico.com/news/2023/02/20/desantis-russia-threat-biden-00083625"
+    - "https://www.inquirer.com/politics/vance-2028-presiential-run-challengers-desantis-cruz-kemp-pence-trump-20261108.html"
+  as_of: 2026-11-25
+  econ_score: 1
+  social_score: 2
+tech:
+  stance: "Proposed a state AI 'bill of rights' with chatbot disclosure and parental controls, and signed limits on data centers and an under-16 social media ban."
+  plan:
+    - "AI Bill of Rights proposal (Dec 2025; stalled in the Florida House)"
+    - "Data centers must pay their own utility costs (signed May 2026)"
+  confidence: stated_plan
+  links:
+    - "https://www.flgov.com/eog/news/press/2025/governor-ron-desantis-announces-proposal-citizen-bill-rights-artificial"
+    - "https://wusf.org/text/politics-issues/2026-05-07/desantis-signs-bill-adding-regulations-for-hyper-scale-ai-data-centers"
+    - "https://www.cbsnews.com/miami/news/group-urges-veto-of-florida-social-media-bill/"
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: 2
+crime:
+  stance: "Opposes defunding the police, signed an anti-riot law and police bonuses, and opposes legalizing recreational marijuana."
+  plan: []
+  confidence: voting_record
+  links:
+    - "https://www.clickorlando.com/news/local/2021/05/05/watch-live-gov-ron-desantis-to-speak-at-satellite-beach-police-department/"
+    - "https://www.miaminewtimes.com/news/whats-in-floridas-anti-riot-bill-hb-1-12147768"
+    - "https://www.wctv.tv/content/news/DeSantis-against-recreational-marijuana-despite-65-approval-511742852.html"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 5
+education:
+  stance: "Signed universal school vouchers and laws limiting classroom teaching on race, gender identity and sexual orientation."
+  plan: []
+  confidence: voting_record
+  links:
+    - "https://www.flgov.com/eog/news/press/2023/governor-ron-desantis-signs-historic-legislation-expand-school-choice-options-all"
+    - "https://www.nbcnews.com/news/us-news/florida-board-education-passes-rule-banning-critical-race-theory-classrooms-n1270363"
+    - "https://www.npr.org/2022/03/28/1089221657/dont-say-gay-florida-desantis"
+  as_of: 2026-11-25
+  econ_score: 5
+  social_score: 5
+democracy:
+  stance: "Created a state election-crimes police unit and backed tighter rules on mail voting and ballot drop boxes."
+  plan: []
+  confidence: voting_record
+  links:
+    - "https://apnews.com/article/2022-midterm-elections-covid-health-crime-florida-5fad57fac85e0944b6e8eeb423b195b7"
+    - "https://apnews.com/article/donald-trump-ron-desantis-legislation-florida-elections-a9737fcc3eab5aedc572fbcc7c19b984"
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4

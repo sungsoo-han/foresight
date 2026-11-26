@@ -1,0 +1,59 @@
+# Automated compass scoring (docs/RUBRIC.md, applied by rules — no AI). For each issue, the first rule whose pattern
+# appears in the quoted stance text gives the scores. A negation shortly before the match ("opposes", "against",
+# "voted against", "rejects", "criticized") flips the sign. Scores are −10..+10; null = this rule says nothing about
+# that axis. Patterns are case-insensitive regular expressions.
+negations: ["oppos", "against", "reject", "criticiz", "criticis", "condemn", "voted no", "repeal of", "end the", "ending",
+            "question", "doubt", "skeptic", "sceptic", "deny", "denies", "denied", "dismiss",
+            "abolish", "overturn", "eliminat", "scrap", "dismantle", "defund"]
+rules:
+  tax:
+    - {pattern: "wealth tax|tax(es)? on (the )?(wealthy|rich|billionaires|millionaires)|raise taxes|higher taxes", econ: -4}
+    - {pattern: "tax cuts?|cut taxes|lower taxes|extend(ing)? the .*tax|flat tax|eliminat\\w* .*income tax", econ: 4}
+  health:
+    - {pattern: "medicare for all|single[- ]payer|government-run health|universal (health|coverage)", econ: -7}
+    - {pattern: "public option", econ: -4}
+    - {pattern: "repeal (of )?(the )?(affordable care act|obamacare|aca)", econ: 6}
+    - {pattern: "affordable care act|obamacare|\\baca\\b|insulin|drug prices", econ: -3}
+  immigration:
+    - {pattern: "mass deportation|deport", social: 6}
+    - {pattern: "birthright citizenship", social: 6}
+    - {pattern: "path(way)? to citizenship|dreamers|daca|comprehensive immigration reform", social: -2}
+    - {pattern: "border wall|secure the border|border security|enforcement", social: 3}
+  abortion:
+    - {pattern: "(federal|national) (abortion )?ban|ban on abortion|abortion ban|heartbeat|six-week|15-week", social: 6}
+    - {pattern: "pro-life|anti-abortion|opposes abortion", social: 5}
+    - {pattern: "codify roe|roe v\\.? wade|abortion rights|reproductive rights|pro-choice", social: -4}
+  climate:
+    - {pattern: "green new deal", econ: -6}
+    - {pattern: "drill|fossil fuel|oil and gas|coal|paris (climate )?agreement withdraw", econ: 4}
+    - {pattern: "climate change|renewable|clean energy|emissions|inflation reduction act", econ: -3}
+  guns:
+    - {pattern: "assault[- ]weapons? ban|gun control|background checks|red[- ]flag", social: 3}
+    - {pattern: "second amendment|gun rights|concealed carry|constitutional carry|\\bnra\\b", social: -3}
+  trade:
+    - {pattern: "tariff", econ: 2, social: 1}
+    - {pattern: "free trade|free-trade", econ: 3}
+    - {pattern: "trade (deal|agreement)|nafta|usmca", econ: 0}
+  foreign:
+    - {pattern: "america first|non-?interventionis", econ: 1, social: 2}
+    - {pattern: "peace through strength|increase (the )?(defen[cs]e|military) (budget|spending)|hawk", econ: 1, social: 3}
+    - {pattern: "nato|ukraine|alliances?|multilateral", social: 0}
+  tech:
+    - {pattern: "surveillance", social: 5}
+    - {pattern: "antitrust|break up|big tech", econ: -4, social: 1}
+    - {pattern: "privacy", social: -4}
+    - {pattern: "artificial intelligence|\\bai\\b", econ: -2}
+  crime:
+    - {pattern: "national guard|tough on crime|law and order|death penalty|mandatory minimum", social: 5}
+    - {pattern: "defund|criminal justice reform|cash bail|incarceration", social: -4}
+    - {pattern: "marijuana|cannabis", social: -4}
+    - {pattern: "police|policing|law enforcement", social: 2}
+  education:
+    - {pattern: "school choice|voucher|charter school", econ: 5}
+    - {pattern: "department of education", econ: 6}
+    - {pattern: "student (loan|debt)|tuition-free|free college", econ: -5}
+    - {pattern: "public schools?|teachers", econ: -3}
+  democracy:
+    - {pattern: "voter id|election integrity|voter fraud", social: 3}
+    - {pattern: "voting rights|gerrymander|campaign finance|citizens united|stock trading|ethics", social: -3}
+    - {pattern: "stolen election|election was stolen|(rigged|stolen) (the )?2020|overturn(ing)? the 2020|2020 election (was )?(rigged|stolen|fraud)", social: 4}

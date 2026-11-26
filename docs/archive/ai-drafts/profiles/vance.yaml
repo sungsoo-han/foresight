@@ -1,0 +1,29 @@
+id: vance
+status: draft
+intro: "JD Vance is the 50th vice president of the United States and a former U.S. senator from Ohio. [1]"
+current_role: "Vice President of the United States"
+record: "Vance served in the Senate from 2023 to 2025 and, as vice president, cast the tie-breaking vote that passed the One Big Beautiful Bill Act in July 2025. [1][2] He led the U.S. delegation at the April 2026 talks with Iran in Islamabad, which ended without an agreement. [3] He has not declared a 2028 campaign and said in November 2026 that he would decide 'sometime next year.' [4][8]"
+beliefs:
+  - "Pro-family policy and higher birth rates"
+  - "Much lower immigration, legal and illegal"
+  - "Tariffs and reshoring of American manufacturing"
+  - "Restraint abroad and a focus on China"
+signature_fights:
+  - "One Big Beautiful Bill Act tie-breaking vote (2025)"
+  - "Islamabad talks with Iran (2026)"
+  - "Stop Subsidizing Giant Mergers Act, with Sen. Whitehouse (2024)"
+path_to_win: "As the sitting vice president he leads early Republican primary polling and betting markets, and Rubio has said he would back him if he runs. [5]"
+biggest_weakness: "Republicans' November 2026 midterm losses tied him to an agenda voters rejected, and some Republicans criticized his statement blaming the losses on the Iran war. [6][7]"
+compass_why: "Far right on immigration, policing and executive power, with populist economics (tariffs, antitrust, drug-price limits) that pull him toward the centre on the economic axis."
+flags:
+  former_nominee: false
+sources:
+  - {label: "Wikipedia: JD Vance", url: "https://en.wikipedia.org/wiki/JD_Vance"}
+  - {label: "Ballotpedia News: Vance casts tie-breaking vote to pass One Big Beautiful Bill Act (Jul 2, 2025)", url: "https://news.ballotpedia.org/2025/07/02/vice-president-j-d-vance-casts-fifth-tie-breaking-vote-to-pass-one-big-beautiful-bill-act/"}
+  - {label: "AP: Islamabad talks with Iran end without agreement (Apr 2026)", url: "https://apnews.com/article/iran-us-israel-trump-lebanon-april-11-2026-2be904aee3f804892336730279e054b9"}
+  - {label: "CNBC: Vance to decide 'sometime next year' about 2028 run (Nov 17, 2026)", url: "https://www.cnbc.com/2026/11/17/jd-vance-2028-presidential-run-decision.html"}
+  - {label: "Washington Post via Philadelphia Inquirer: Vance's would-be challengers after GOP losses (Nov 8, 2026)", url: "https://www.inquirer.com/politics/vance-2028-presiential-run-challengers-desantis-cruz-kemp-pence-trump-20261108.html"}
+  - {label: "Fox News: GOP midterm losses expose cracks in Vance's 2028 ambitions (Nov 14, 2026)", url: "https://www.foxnews.com/politics/gop-midterm-bloodbath-exposes-cracks-vances-2028-white-house-ambitions"}
+  - {label: "Politico: More Hill Republicans looking at Rubio for 2028 (Nov 11, 2026)", url: "https://www.politico.com/news/2026/11/11/hill-republicans-rubio-vance-2028-01160686"}
+  - {label: "Wikipedia: 2028 Republican Party presidential primaries", url: "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries"}
+last_reviewed: 2026-11-25

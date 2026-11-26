@@ -1,0 +1,535 @@
+"""Orchestrates a refresh (spec 4.3): pick due sources, fetch in parallel (per-host politeness lives in
+scrapers/base.py), validate, store, then run the model. A failing source never stops the others: it keeps its
+last good values and its dot goes amber/red."""
+from __future__ import annotations
+
+import json
+import logging
+import threading
+import time
+import traceback
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from typing import Any, Callable, Optional
+
+from .candidates import Registry
+from .clean import validate as V
+from .config_loader import settings, sources_cfg
+from .db import content, store
+from .scrapers import (ddhq, fec, fred, gdelt, kalshi, polymarket, status, voteview, wiki_bios, wiki_polls)
+from .scrapers.base import LayoutChanged, redact, save_failed
+from .scrapers.records import ScrapeResult
+
+MODEL_SOURCES = ["kalshi", "polymarket", "wiki_polls", "approval", "fred", "fec", "status"]
+DISPLAY_SOURCES = ["wiki_bios", "voteview", "gdelt"]
+ALL_SOURCES = MODEL_SOURCES + DISPLAY_SOURCES + ["ddhq"]
+
+
+@dataclass
+class Job:
+    id: str
+    force: bool
+    started_at: str
+    only: Optional[list[str]] = None
+    sources: dict[str, str] = field(default_factory=dict)
+    errors: dict[str, str] = field(default_factory=dict)
+    done: bool = False
+    finished_at: Optional[str] = None
+    error: Optional[str] = None
+    forecast_ready: bool = False
+    timings: dict[str, float] = field(default_factory=dict)
+    began: dict[str, str] = field(default_factory=dict)      # when each source started (for the progress screen)
+    model: str = "pending"                                     # pending → running → ok | skipped
+    lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+
+    def set(self, sid: str, state: str, err: Optional[str] = None) -> None:
+        with self.lock:
+            self.sources[sid] = state
+            if state == "running":
+                self.began[sid] = store.now_iso()
+            if err:
+                self.errors[sid] = err
+
+    def snapshot(self) -> tuple[dict[str, str], dict[str, str]]:
+        with self.lock:
+            return dict(self.sources), dict(self.errors)
+
+
+_jobs: dict[str, Job] = {}
+_jobs_lock = threading.Lock()
+_active: Optional[str] = None
+# The model step registers itself here (model/run.py) so refresh doesn't import the model eagerly.
+MODEL_HOOK: Optional[Callable[[Job], None]] = None
+
+
+def source_enabled(sid: str) -> bool:
+    cfg = sources_cfg()
+    key = "wiki_polls" if sid == "approval" else sid
+    if sid == "approval":
+        return bool(cfg.get("approval", {}).get("enabled", True))
+    if sid == "ddhq":
+        return ddhq.enabled()
+    return bool(cfg.get(key, {}).get("enabled", True))
+
+
+def is_due(sid: str, force: bool, now: Optional[datetime] = None) -> bool:
+    if not source_enabled(sid):
+        return False
+    if force:
+        return True
+    scfg = settings()["sources"].get(sid, {})
+    mins = scfg.get("refresh_min")
+    if mins is None:
+        return False
+    # FEC numbers only exist once someone files (Samuel: "a bit early to turn on FEC filings"): check weekly
+    # until a tracked candidate has filed, then on the normal daily schedule.
+    if sid == "fec" and scfg.get("refresh_min_before_filing") and not store.q1("SELECT 1 FROM fec_filings LIMIT 1"):
+        mins = scfg["refresh_min_before_filing"]
+    # Voteview rows saved before chamber percentiles existed: fetch once more to fill them in.
+    if sid == "voteview" and store.q1("SELECT 1 FROM voteview WHERE chamber_pct IS NULL LIMIT 1"):
+        return True
+    st = store.get_state(sid)
+    last = store.parse_iso(st.get("last_success"))
+    now = now or datetime.now(timezone.utc)
+    # Back off after a rate limit (HTTP 429) on any source, and after any failure of a display-only source.
+    fails = int(st.get("consecutive_failures") or 0)
+    limited = "HTTP 429" in (st.get("last_error") or "")
+    if fails > 0 and (limited or sid in DISPLAY_SOURCES):
+        tried = store.parse_iso(st.get("last_attempt"))
+        if tried and (now - tried) < timedelta(hours=float(settings()["http"].get("rate_limit_backoff_hours", 6))):
+            return False
+    if sid == "wiki_bios" and last is not None and (now - last) < timedelta(minutes=mins):
+        # Profiles are built automatically with the bios: if anyone tracked still lacks one (e.g. a new name from the
+        # markets, or a fresh install), run again, at most once an hour.
+        try:
+            from .db.content import current_registry
+            from .autoprofile import stale
+            missing = stale(list(current_registry()))
+            tried = store.parse_iso(st.get("last_attempt"))
+            if missing and (tried is None or (now - tried) >= timedelta(hours=1)):
+                return True
+        except Exception:
+            pass
+    return last is None or (now - last) >= timedelta(minutes=mins)
+
+
+# ───────────────────────── per-source store functions ─────────────────────────
+
+def _previous_prices() -> dict[tuple, float]:
+    rows = store.q("""SELECT venue, market, COALESCE(candidate_id, party) AS who, used_price FROM market_prices m
+                      WHERE fetched_at = (SELECT MAX(fetched_at) FROM market_prices m2 WHERE m2.venue = m.venue)""")
+    return {(r["venue"], r["market"], r["who"]): r["used_price"] for r in rows}
+
+
+def store_markets(sid: str, res: ScrapeResult, reg: Registry, job_id: str) -> tuple[int, list[str]]:
+    c = V.clean_markets(res.records, reg, _previous_prices())
+    t = store.now_iso()
+    for row in c.rows:
+        row["fetched_at"] = t
+        row["job_id"] = job_id
+    store.insert_many("market_prices", c.rows)
+    for raw, why in c.rejects:
+        store.reject(sid, raw, why)
+    for n in c.unmatched:
+        store.log_unmatched(n, sid)
+    for (venue, market), s in c.extra.get("sums", {}).items():
+        store.insert_many("market_event_flags", [dict(fetched_at=t, venue=venue, market=market, price_sum=s,
+                                                      flag=None if 0.9 <= s <= 1.3 else "prices don't add up")])
+    # Samuel's dynamic-roster rule: nomination-market names ≥1% become provisional candidates.
+    for p in V.provisional_from_new_names(c.new_names, reg):
+        with store.tx() as con:
+            con.execute("""INSERT INTO provisional_candidates(id, name, party, first_seen_at, source, max_price)
+                           VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET max_price=MAX(max_price, excluded.max_price)""",
+                        (p["id"], p["name"], p["party"], t, p["source"], p["max_price"]))
+            # Link this fetch's rows to the new ID now, so the model sees their prices in this same refresh.
+            con.execute("UPDATE market_prices SET candidate_id=? WHERE candidate_id IS NULL AND raw_name=? AND fetched_at=? AND venue=?",
+                        (p["id"], p["name"], t, sid))
+    for n in c.new_names:
+        if n["party"] is None:     # only in the winner market: no party to model with, so a notice only
+            store.log_unmatched(n["name"], f"{sid}:{n['market']}", n["price"], "new name in markets")
+    return len(c.rows), c.flags
+
+
+def store_polls(sid: str, res: ScrapeResult, reg: Registry) -> tuple[int, list[str]]:
+    now = datetime.now(timezone.utc)
+    c = V.clean_polls(res.records, reg, now)
+    t = store.now_iso()
+    with store.tx() as con:
+        for r in c.rows:
+            con.execute("""INSERT INTO polls(poll_key, pollster, start_date, end_date, sample_size, population, geography, race,
+                           matchup, candidate_id, share, source_url, wiki_revision, first_seen_at, last_seen_at, version_flag, fetched_at)
+                           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                           ON CONFLICT(poll_key, candidate_id) DO UPDATE SET share=excluded.share, last_seen_at=excluded.last_seen_at,
+                             wiki_revision=excluded.wiki_revision, sample_size=excluded.sample_size, population=excluded.population,
+                             version_flag=excluded.version_flag, fetched_at=excluded.fetched_at
+                           WHERE COALESCE(excluded.wiki_revision,0) >= COALESCE(polls.wiki_revision,0)""",
+                        (r["poll_key"], r["pollster"], r["start_date"], r["end_date"], r["sample_size"], r["population"],
+                         r["geography"], r["race"], r["matchup"], r["candidate_id"], r["share"], r["source_url"],
+                         r["wiki_revision"], t, t, r["version_flag"], t))
+    for raw, why in c.rejects:
+        store.reject(sid, raw, why)
+    for n in c.unmatched:
+        store.log_unmatched(n, sid)
+    return len(c.rows), c.flags
+
+
+def store_approval(sid: str, res: ScrapeResult) -> tuple[int, list[str]]:
+    c = V.clean_approval(res.records, datetime.now(timezone.utc))
+    t = store.now_iso()
+    with store.tx() as con:
+        for r in c.rows:
+            con.execute("""INSERT INTO approval_polls(poll_key, pollster, start_date, end_date, sample_size, population, approve,
+                           disapprove, source_url, wiki_revision, first_seen_at, fetched_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+                           ON CONFLICT(poll_key) DO UPDATE SET approve=excluded.approve, disapprove=excluded.disapprove,
+                             wiki_revision=excluded.wiki_revision, fetched_at=excluded.fetched_at
+                           WHERE COALESCE(excluded.wiki_revision,0) >= COALESCE(approval_polls.wiki_revision,0)""",
+                        (r["poll_key"], r["pollster"], r["start_date"], r["end_date"], r["sample_size"], r["population"],
+                         r["approve"], r["disapprove"], r["source_url"], r["wiki_revision"], t, t))
+    for raw, why in c.rejects:
+        store.reject(sid, raw, why)
+    return len(c.rows), c.flags
+
+
+def store_econ(sid: str, res: ScrapeResult) -> tuple[int, list[str]]:
+    c = V.clean_econ(res.records)
+    t = store.now_iso()
+    n = 0
+    with store.tx() as con:
+        for r in c.rows:
+            # A new vintage only when the value changed (revisions tracked, no daily duplicates).
+            last = con.execute("SELECT value FROM econ WHERE series_id=? AND obs_date=? ORDER BY realtime_start DESC LIMIT 1",
+                               (r["series_id"], r["obs_date"])).fetchone()
+            if last is not None and last["value"] == r["value"]:
+                continue
+            con.execute("INSERT OR REPLACE INTO econ VALUES (?,?,?,?,?,?)",
+                        (r["series_id"], r["obs_date"], r["value"], r["realtime_start"], t, r["source_url"]))
+            n += 1
+    for raw, why in c.rejects:
+        store.reject(sid, raw, why)
+    return len(c.rows), c.flags
+
+
+def store_fec(sid: str, res: ScrapeResult, reg: Registry) -> tuple[int, list[str]]:
+    prev = {r["candidate_id"]: r["cash_on_hand"] or 0 for r in store.q(
+        "SELECT candidate_id, cash_on_hand FROM fec_totals f WHERE fetched_at=(SELECT MAX(fetched_at) FROM fec_totals f2 WHERE f2.candidate_id=f.candidate_id)")}
+    c = V.clean_fec(res.records, prev)
+    t = store.now_iso()
+    with store.tx() as con:
+        for r in c.rows:
+            con.execute("INSERT OR REPLACE INTO fec_filings VALUES (?,?,?,?,?,?)",
+                        (r["candidate_id"], r["fec_candidate_id"], r["name"], r["party"], r["first_file_date"], t))
+            con.execute("""INSERT INTO fec_totals(candidate_id, fec_candidate_id, fetched_at, receipts, cash_on_hand,
+                           small_donor_receipts, coverage_end_date, flag) VALUES (?,?,?,?,?,?,?,?)""",
+                        (r["candidate_id"], r["fec_candidate_id"], t, r["receipts"], r["cash_on_hand"],
+                         r["small_donor_receipts"], r["coverage_end_date"], r["flag"]))
+    # Filing with the FEC is evidence of a declared run: propose it (Samuel accepts).
+    for r in c.rows:
+        cand = reg.get(r["candidate_id"])
+        if cand and cand.status not in ("declared", "nominee"):
+            propose_status(r["candidate_id"], cand.status, "declared",
+                           f"Filed FEC Form 2 as a 2028 presidential candidate ({r['fec_candidate_id']})",
+                           f"https://www.fec.gov/data/candidate/{r['fec_candidate_id']}/")
+    for raw, why in c.rejects:
+        store.reject(sid, raw, why)
+    return len(c.rows), c.flags
+
+
+def propose_status(cid: str, current: str, proposed: str, evidence: str, url: str) -> None:
+    key = f"{cid}:{proposed}"
+    with store.tx() as con:
+        con.execute("""INSERT INTO status_proposals(key, candidate_id, current_status, proposed_status, evidence, source_url, first_seen_at)
+                       VALUES (?,?,?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET evidence=excluded.evidence, current_status=excluded.current_status""",
+                    (key, cid, current, proposed, evidence, url, store.now_iso()))
+
+
+def store_status(sid: str, res: ScrapeResult, reg: Registry) -> tuple[int, list[str]]:
+    for r in res.records:
+        cand = reg.get(r.candidate_id)
+        if cand is None or r.status == cand.status:
+            continue
+        if r.status == "potential" and cand.status in ("potential", "declared"):
+            continue
+        propose_status(cand.id, cand.status, r.status, r.evidence, r.source_url)
+    return len(res.records), []
+
+
+def store_bios(sid: str, res: ScrapeResult) -> tuple[int, list[str]]:
+    t = store.now_iso()
+    with store.tx() as con:
+        old = {r["candidate_id"]: r["thumbnail_url"] for r in con.execute("SELECT candidate_id, thumbnail_url FROM wiki_bios")}
+        con.executemany("INSERT OR REPLACE INTO wiki_bios VALUES (?,?,?,?,?,?)",
+                        [(r.candidate_id, r.title, r.extract, r.thumbnail_url, r.page_url, t) for r in res.records])
+    from . import portraits
+    for r in res.records:                       # a new lead image on Wikipedia → re-process that portrait
+        if old.get(r.candidate_id) and old[r.candidate_id] != r.thumbnail_url:
+            portraits.photo_path(r.candidate_id).unlink(missing_ok=True)
+    # Black-and-white portraits: top candidates first, in the background (display only; ~3 s per photo to be
+    # polite to Wikimedia, so it must never hold up a refresh).
+    top = top_ids(10)
+    rest = [r.candidate_id for r in res.records if r.candidate_id not in top]
+    from . import autoprofile
+    from .db.content import current_registry
+
+    def profiles() -> None:
+        reg = current_registry()
+        order = [reg.get(i) for i in top + rest if reg.get(i)] + [c for c in reg if c.id not in set(top + rest)]
+        autoprofile.refresh_all(order)          # automated, AI-free profiles (weekly, with the bios)
+
+    # Profiles (Wikipedia/Wikidata API) and portraits (upload.wikimedia.org) use different hosts: run side by side.
+    threading.Thread(target=profiles, daemon=True, name="profiles").start()
+    threading.Thread(target=lambda: portraits.prefetch(top + rest), daemon=True, name="portraits").start()
+    return len(res.records), []
+
+
+def store_voteview(sid: str, res: ScrapeResult) -> tuple[int, list[str]]:
+    t = store.now_iso()
+    with store.tx() as con:
+        con.executemany("INSERT OR REPLACE INTO voteview(bioguide_id, congress, chamber, nominate_dim1, nominate_dim2, fetched_at,"
+                        " chamber_pct) VALUES (?,?,?,?,?,?,?)",
+                        [(r.bioguide_id, r.congress, r.chamber, r.nominate_dim1, r.nominate_dim2, t, r.chamber_pct) for r in res.records])
+    return len(res.records), []
+
+
+def store_gdelt(sid: str, res: ScrapeResult) -> tuple[int, list[str]]:
+    t = store.now_iso()
+    with store.tx() as con:
+        con.executemany("INSERT OR REPLACE INTO gdelt_buzz VALUES (?,?,?,?)",
+                        [(r.candidate_id, r.date, r.value, t) for r in res.records])
+    return len(res.records), res.warnings
+
+
+log = logging.getLogger("foresight.refresh")
+
+
+def expected_seconds() -> dict[str, float]:
+    """Typical time each source takes (median of its last successful pulls), so the progress screen can show how far
+    along a running source probably is."""
+    out: dict[str, float] = {}
+    rows = store.q("SELECT source_id, (julianday(finished_at) - julianday(started_at)) * 86400 AS s FROM fetch_log "
+                   "WHERE status IN ('ok','stale') AND finished_at IS NOT NULL ORDER BY id DESC LIMIT 400")
+    by: dict[str, list[float]] = {}
+    for r in rows:
+        if r["s"] is not None and len(by.setdefault(r["source_id"], [])) < 10:
+            by[r["source_id"]].append(float(r["s"]))
+    for sid, v in by.items():
+        v.sort()
+        out[sid] = round(max(1.0, v[len(v) // 2]), 1)
+    return out
+
+
+def background_progress() -> dict[str, list[int]]:
+    """Work that carries on after the sources are in: automated profiles and black-and-white portraits."""
+    from . import autoprofile, portraits
+    from .db.content import current_registry
+    reg = list(current_registry())
+    with_photo = [r["candidate_id"] for r in store.q("SELECT candidate_id FROM wiki_bios WHERE thumbnail_url IS NOT NULL AND thumbnail_url != ''")]
+    return {"profiles": [len(reg) - len(autoprofile.stale(reg)), len(reg)],
+            "portraits": [sum(1 for c in with_photo if portraits.photo_path(c).exists()), len(with_photo)]}
+
+
+def build_missing_profiles() -> None:
+    """At startup: build any automated profile that is missing or out of date (fresh install, new name from the
+    markets, or improved extraction rules), top candidates first. Cached pages make rebuilds cheap."""
+    from . import autoprofile
+    from .db.content import current_registry
+    try:
+        reg = current_registry()
+        todo = autoprofile.stale(list(reg))
+        if todo:
+            top = top_ids(10)
+            todo.sort(key=lambda c: top.index(c.id) if c.id in top else 99)
+            log.info("building %d automated profiles", len(todo))
+            autoprofile.refresh_all(todo)
+    except Exception as e:  # never take the engine down over display content
+        log.warning("startup profile build failed: %s", e)
+
+
+def top_ids(n: int = 10) -> list[str]:
+    row = store.q1("SELECT json FROM forecasts ORDER BY id DESC LIMIT 1")
+    if row:
+        return [b["id"] for b in json.loads(row["json"]).get("board", [])][:n]
+    from .config_loader import load_yaml
+    return [c["id"] for c in load_yaml("seed_snapshot.yaml")["candidates"]][:n]
+
+
+def run_source(sid: str, reg: Registry, force: bool, job_id: str) -> tuple[str, Optional[str], int]:
+    """Fetch + validate + store one source. Returns (status, error, records)."""
+    started = store.now_iso()
+    st = store.get_state(sid)
+    try:
+        if sid == "kalshi":
+            res = kalshi.scrape()
+        elif sid == "polymarket":
+            res = polymarket.scrape()
+        elif sid == "wiki_polls":
+            res = wiki_polls.scrape(force=force)
+        elif sid == "approval":
+            res = wiki_polls.scrape_approval(force=force)
+        elif sid == "fred":
+            res = fred.scrape()
+        elif sid == "fec":
+            res = fec.scrape(reg)
+        elif sid == "status":
+            res = status.scrape(reg)
+        elif sid == "wiki_bios":
+            from . import autoprofile
+            for c in reg:                      # new names from the markets: find their Wikipedia page first
+                if not c.wikipedia_title:
+                    try:
+                        ident = autoprofile.resolve_identity(c)
+                        if ident:
+                            c.wikipedia_title = ident["wikipedia_title"]
+                            c.bioguide_id = c.bioguide_id or ident["bioguide_id"]
+                    except Exception:
+                        pass
+            res = wiki_bios.scrape(list(reg))
+        elif sid == "voteview":
+            res = voteview.scrape({c.bioguide_id for c in reg if c.bioguide_id})
+        elif sid == "gdelt":
+            # Rate limits: a few candidates per refresh, oldest data first, rotating through the top 10.
+            ids = [i for i in top_ids() if reg.get(i)]
+            age = {r["candidate_id"]: r["t"] for r in store.q("SELECT candidate_id, MAX(fetched_at) AS t FROM gdelt_buzz GROUP BY candidate_id")}
+            ids.sort(key=lambda i: age.get(i) or "")
+            n = int(settings()["sources"]["gdelt"].get("per_refresh", 3))
+            res = gdelt.scrape([reg.get(i) for i in ids[:n]])
+        elif sid == "ddhq":
+            res = ddhq.scrape()
+        else:
+            raise ValueError(f"unknown source {sid}")
+
+        if res.unchanged:
+            store.put_state(sid, last_success=store.now_iso(), last_attempt=started, last_error=None,
+                            consecutive_failures=0, flag=None, meta=res.meta or st.get("meta", {}),
+                            note="Unchanged since last check")
+            _log(sid, started, "ok", None, res, 0, job_id)
+            return "ok", None, 0
+
+        # Layout-change guard: per page for Wikipedia (some pages are re-parsed alone), else per source.
+        if sid in ("wiki_polls", "approval"):
+            for title, info in res.meta.get("pages", {}).items():
+                if V.layout_guard(info["records"], info.get("previous")):
+                    raise LayoutChanged(f"{title}: {info['records']} rows (was {info.get('previous')})")
+        elif sid not in ("status", "fec", "gdelt") and V.layout_guard(len(res.records), st.get("last_records")):
+            raise LayoutChanged(f"{len(res.records)} records (was {st.get('last_records')})")
+
+        if sid in ("kalshi", "polymarket"):
+            n, flags = store_markets(sid, res, reg, job_id)
+        elif sid == "wiki_polls":
+            n, flags = store_polls(sid, res, reg)
+        elif sid == "approval":
+            n, flags = store_approval(sid, res)
+        elif sid == "fred":
+            n, flags = store_econ(sid, res)
+        elif sid == "fec":
+            n, flags = store_fec(sid, res, reg)
+        elif sid == "status":
+            n, flags = store_status(sid, res, reg)
+        elif sid == "wiki_bios":
+            n, flags = store_bios(sid, res)
+        elif sid == "voteview":
+            n, flags = store_voteview(sid, res)
+        elif sid == "gdelt":
+            n, flags = store_gdelt(sid, res)
+        else:
+            n, flags = 0, []
+        note = "; ".join(res.warnings + flags)[:400] or None
+        store.put_state(sid, last_success=store.now_iso(), last_attempt=started, last_error=None, consecutive_failures=0,
+                        last_records=len(res.records), flag="amber" if flags else None, note=note,
+                        meta=res.meta or st.get("meta", {}))
+        _log(sid, started, "ok", None, res, n, job_id)
+        return "ok", None, n
+    except Exception as e:  # never crash on a bad source (rule 8)
+        msg = redact(f"{type(e).__name__}: {e}")[:300]
+        if isinstance(e, LayoutChanged):
+            raw = locals().get("res")
+            payload = "\n\n----\n\n".join(raw.raw) if raw is not None and raw.raw else repr(raw)
+            save_failed(sid, sid, payload, msg)
+        store.put_state(sid, last_attempt=started, last_error=msg,
+                        consecutive_failures=int(st.get("consecutive_failures") or 0) + 1)
+        _log(sid, started, "failed", msg, None, 0, job_id, http_status=getattr(e, "status", None))
+        if not isinstance(e, (LayoutChanged,)) and "FetchError" not in type(e).__name__:
+            logging.getLogger("foresight.refresh").exception("source %s failed", sid)
+        return "failed", msg, 0
+
+
+def _log(sid, started, status, error, res, n, job_id, http_status=None) -> None:
+    with store.tx() as c:
+        c.execute("""INSERT INTO fetch_log(source_id, started_at, finished_at, status, http_status, error, bytes, records, job_id)
+                     VALUES (?,?,?,?,?,?,?,?,?)""",
+                  (sid, started, store.now_iso(), status, http_status or (res.http_status if res else None), error,
+                   res.bytes if res else None, n, job_id))
+
+
+# ───────────────────────── jobs ─────────────────────────
+
+def start(force: bool = False, wait: bool = False, only: Optional[list[str]] = None) -> Job:
+    """Start a refresh (or return the one already running). `only` re-fetches just those sources (e.g. the ones
+    that didn't finish last time), ignoring their schedule and any rate-limit back-off."""
+    global _active
+    only = [s for s in (only or []) if s in ALL_SOURCES] or None
+    with _jobs_lock:
+        if _active and not _jobs[_active].done:
+            return _jobs[_active]
+        job = Job(id=uuid.uuid4().hex[:12], force=force, only=only, started_at=store.now_iso())
+        _jobs[job.id] = job
+        _active = job.id
+    t = threading.Thread(target=_run, args=(job,), daemon=True, name=f"refresh-{job.id}")
+    t.start()
+    if wait:
+        t.join()
+    return job
+
+
+def get(job_id: str) -> Optional[Job]:
+    return _jobs.get(job_id)
+
+
+def _run(job: Job) -> None:
+    t0 = time.perf_counter()
+    try:
+        content.sync_yaml_mirrors()
+        reg = content.current_registry()
+        if job.only:
+            due = [s for s in job.only if source_enabled(s)]
+        else:
+            due = [s for s in ALL_SOURCES if is_due(s, job.force)]
+        for s in ALL_SOURCES:
+            job.set(s, "pending" if s in due else "skipped")
+        workers = int(settings()["http"]["workers"])
+
+        def one(sid: str) -> None:
+            job.set(sid, "running")
+            st, err, _n = run_source(sid, reg, job.force, job.id)
+            job.set(sid, st, err)
+
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            model_futs = [ex.submit(one, s) for s in due if s in MODEL_SOURCES]
+            display_futs = [ex.submit(one, s) for s in due if s not in MODEL_SOURCES]
+            for f in model_futs:
+                f.result()
+            job.timings["fetch_model_sources_s"] = round(time.perf_counter() - t0, 2)
+            # Model runs as soon as its inputs are in; display-only sources (bios, buzz) may still be loading.
+            # Nothing that feeds the model was fetched (e.g. only photos or buzz)? Then the forecast is unchanged.
+            model_inputs_ran = job.force or any(s in MODEL_SOURCES for s in due)
+            have_forecast = store.q1("SELECT 1 FROM forecasts LIMIT 1") is not None
+            if MODEL_HOOK is not None and (model_inputs_ran or not have_forecast):
+                job.model = "running"
+                t1 = time.perf_counter()
+                # Provisional candidates found in this refresh join the model immediately.
+                MODEL_HOOK(job)
+                job.timings["model_s"] = round(time.perf_counter() - t1, 2)
+                job.model = "ok"
+            else:
+                job.model = "skipped"
+            job.forecast_ready = True
+            for f in display_futs:
+                f.result()
+    except Exception as e:
+        job.error = f"{type(e).__name__}: {e}"
+        logging.getLogger("foresight.refresh").exception("refresh failed")
+    finally:
+        job.timings["total_s"] = round(time.perf_counter() - t0, 2)
+        job.done = True
+        job.finished_at = store.now_iso()

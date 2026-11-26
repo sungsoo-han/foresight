@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>ForeSight</title>
+    <style>
+      /* First paint, before the app's code arrives: the window's frame in the app's own colours (they mirror
+         src/styles/tokens.css), so launch never flashes white or blank. React replaces #boot when it mounts. */
+      html, body { margin: 0; height: 100%; background: #FBFAF7; }
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; background: #FBFAF7; }
+      #boot i { display: block; box-sizing: border-box; background: #E6E2DA; }
+      #boot .boot-bar { height: 52px; border-bottom: 1px solid #E3DFD7; }
+      #boot .boot-side { flex: 1; width: 220px; border-right: 1px solid #E3DFD7; }
+      @media (max-width: 900px) { #boot .boot-side { display: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot" aria-hidden="true"><i class="boot-bar"></i><i class="boot-side"></i></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

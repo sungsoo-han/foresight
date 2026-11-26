@@ -1,0 +1,23 @@
+id: ossoff
+status: draft
+intro: "Jon Ossoff is a Democratic U.S. senator from Georgia, first elected in a January 2021 runoff and re-elected on November 3, 2026. [1][2]"
+current_role: "U.S. Senator, Georgia"
+record: "Before the Senate he was a congressional aide and documentary film executive, and he lost a 2017 special House election runoff. [1] He wrote the Federal Prison Oversight Act, signed into law in July 2024, and has led a bill to ban stock trading by members of Congress. [3][4] He defeated Republican Rep. Mike Collins in November 2026 after raising more than $100 million. [2] In a June 2026 statement to the AJC he said, \"I have zero interest in running for President in 2028,\" and at an October 2026 debate he said he would serve a full six-year term. [5][6]"
+beliefs: ["Ban stock trading by members of Congress", "Lower health costs and extend ACA tax credits", "Fight corruption and corporate money in politics", "Oversight of federal prisons", "Clean-energy manufacturing in Georgia"]
+signature_fights: ["Federal Prison Oversight Act (2024)", "Ban Congressional Stock Trading Act", "Opposition to the 2026 Iran war"]
+path_to_win: "He has ruled out a 2028 run; any route would rest on his record of winning statewide in Georgia, a state Trump carried in 2024, and his national fundraising base. [2][5]"
+biggest_weakness: "A 2028 campaign would contradict his repeated public statements that he has no interest in running and will serve a full Senate term. [5][6]"
+compass_why: "He sits on the centre-left: mainstream Democratic on taxes, health care and abortion, with a heavy focus on ethics, and a vote for the 2025 Laken Riley Act on immigration. [1][7]"
+flags:
+  never_national_campaign: true
+  won_swing_state: GA
+  former_nominee: false
+sources:
+  - {label: "Wikipedia: Jon Ossoff", url: "https://en.wikipedia.org/wiki/Jon_Ossoff"}
+  - {label: "OPB/AP: Ossoff wins re-election, defeating Rep. Mike Collins (Nov 3, 2026)", url: "https://www.opb.org/article/2026/11/03/georgia-sen-jon-ossoff-wins-reelection-defeating-rep-mike-collins-to-hold-a-key-democratic-seat/"}
+  - {label: "Ossoff office: Federal Prison Oversight Act signed into law", url: "https://ossoff.senate.gov/press-releases/signed-into-law-sens-ossoff-braun-durbin-reps-mcbath-armstrongs-bipartisan-federal-prison-oversight-"}
+  - {label: "Ossoff office: Ossoff, Kelly introduce bill banning congressional stock trading", url: "https://www.ossoff.senate.gov/press-releases/sens-ossoff-kelly-introduce-bill-banning-stock-trading-by-members-of-congress"}
+  - {label: "AJC: Sorry, liberals, Jon Ossoff isn't running for president (Jun 3, 2026)", url: "https://www.ajc.com/politics/2026/06/sorry-liberals-jon-ossoff-isnt-running-for-president/"}
+  - {label: "WLOS/Sinclair: Ossoff denies potential presidential future, 'zero interest'", url: "https://wlos.com/news/nation-world/goergia-democratic-senator-jon-ossoff-denies-potential-presidential-future-zero-interest-2028-election"}
+  - {label: "Roll Call: Democrats who voted for the Laken Riley Act (Jan 2025)", url: "https://rollcall.com/2025/01/20/democrats-senate-laken-riley-act/"}
+last_reviewed: 2026-11-25

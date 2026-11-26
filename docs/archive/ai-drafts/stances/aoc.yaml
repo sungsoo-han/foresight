@@ -1,0 +1,96 @@
+tax:
+  stance: "Wants much higher taxes on the very rich, and has floated a top marginal rate of up to 70% on income above $10 million."
+  plan: ["Top marginal rate of 60-70% on income above $10 million (2019)", "Use revenue to fund climate and social programs"]
+  confidence: stated_plan
+  links: ["https://www.politifact.com/truth-o-meter/article/2019/jan/08/explaining-alexandria-ocasio-cortezs-70-percent-ta/"]
+  as_of: 2026-11-25
+  econ_score: -6
+  social_score: null
+health:
+  stance: "Supports single-payer Medicare for All."
+  plan: ["Medicare for All"]
+  confidence: stated_plan
+  links: ["https://en.wikipedia.org/wiki/Alexandria_Ocasio-Cortez"]
+  as_of: 2026-11-25
+  econ_score: -7
+  social_score: null
+immigration:
+  stance: "Has called for abolishing ICE and hosted 'know your rights' sessions for immigrants facing enforcement."
+  plan: ["Abolish ICE", "Know-your-rights guidance for residents dealing with ICE (2025 webinar)"]
+  confidence: stated_plan
+  links: ["https://en.wikipedia.org/wiki/Alexandria_Ocasio-Cortez", "https://ocasio-cortez.house.gov/media/press-releases/ocasio-cortez-sends-letter-ag-bondi-homan-threats"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -5
+abortion:
+  stance: "Supports codifying Roe, voted for the Women's Health Protection Act and wants the Hyde Amendment repealed so public funds can cover abortion."
+  plan: ["Codify Roe v. Wade (Women's Health Protection Act)", "Repeal the Hyde Amendment"]
+  confidence: voting_record
+  links: ["https://ocasio-cortez.house.gov/legislation/reproductive-rights"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -6
+climate:
+  stance: "Lead House author of the Green New Deal, a 10-year mobilisation to phase out fossil fuels, and backs a Green New Deal for public housing."
+  plan: ["Green New Deal resolution (2019)", "Green New Deal for Public Housing Act (reintroduced Aug 2026)"]
+  confidence: stated_plan
+  links: ["https://en.wikipedia.org/wiki/Alexandria_Ocasio-Cortez", "https://ocasio-cortez.house.gov/media/press-releases/ocasio-cortez-sanders-ramirez-reintroduce-green-new-deal-public-housing-act-1"]
+  as_of: 2026-11-25
+  econ_score: -6
+  social_score: 1
+guns:
+  stance: "Supports an assault-weapons ban and broader gun restrictions, while objecting to new criminal penalties in some gun bills."
+  plan: ["Assault-weapons ban (said she supports it, 2019)"]
+  confidence: stated_plan
+  links: ["https://ocasio-cortez.house.gov/legislation/gun-reform", "https://www.newsweek.com/alexandria-ocasio-cortez-has-four-point-plan-solve-americas-gun-issues-1371990"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4
+trade:
+  stance: "Voted against the USMCA, criticises Trump's tariffs as a cost paid by Americans, and wants action against price gouging blamed on tariffs."
+  plan: ["No GOUGE Act to let the FTC and state attorneys general pursue tariff-related price gouging (Dec 2025)"]
+  confidence: voting_record
+  links: ["https://ocasio-cortez.house.gov/media/press-releases/ocasio-cortez-delauro-craig-introduce-no-gouge-act-stop-corporate-abuse", "https://aflcio.org/scorecard/votes/353?page=14"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: null
+foreign:
+  stance: "Opposes offensive U.S. weapons for Israel's war in Gaza, called the 2025 Iran strikes without congressional approval grounds for impeachment, and voted against the 2025 defence spending bill."
+  plan: []
+  confidence: voting_record
+  links: ["https://www.axios.com/2025/06/22/aoc-trump-impeachment-iran-democrats", "https://forward.com/fast-forward/756928/aoc-faces-backlash-vandalism-after-voting-against-cutting-us-aid-from-israels-iron-dome/"]
+  as_of: 2026-11-25
+  econ_score: -1
+  social_score: -2
+tech:
+  stance: "Leads the DEFIANCE Act, which would let victims sue over sexually explicit AI deepfakes; favours targeted rules on AI harms."
+  plan: ["DEFIANCE Act (reintroduced May 2025)"]
+  confidence: stated_plan
+  links: ["https://ocasio-cortez.house.gov/media/press-releases/rep-ocasio-cortez-leads-bipartisan-bicameral-introduction-defiance-act-combat"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: 0
+crime:
+  stance: "Backed deeper cuts to the NYPD budget in 2020, saying money should shift to housing and health care."
+  plan: ["Cut police budgets and redirect funds to housing and health care (2020)"]
+  confidence: stated_plan
+  links: ["https://m.washingtontimes.com/news/2020/jun/30/aoc-says-nypd-budget-cuts-not-enough-defunding-pol/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -5
+education:
+  stance: "Supports tuition-free public college and broad cancellation of federal student debt."
+  plan: ["Tuition-free public college", "Broad federal student-debt cancellation (H.Res. 100 cosponsor)"]
+  confidence: stated_plan
+  links: ["https://en.wikipedia.org/wiki/Alexandria_Ocasio-Cortez", "https://fortune.com/education/business/articles/2021/11/29/aoc-presses-biden-to-use-executive-power-to-wipe-out-student-loan-debt/"]
+  as_of: 2026-11-25
+  econ_score: -5
+  social_score: null
+democracy:
+  stance: "Original cosponsor of a bipartisan bill banning stock trading by members of Congress, and pushes ethics limits on officials."
+  plan: ["Restore Trust in Congress Act (stock-trading ban, 2025)"]
+  confidence: stated_plan
+  links: ["https://ocasio-cortez.house.gov/media/press-releases/ocasio-cortez-joins-press-conference-discussing-stock-trading-ban-members"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -2

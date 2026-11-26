@@ -1,0 +1,53 @@
+/* Design tokens (spec 10.1). Light only in v1; dark mode is a later item (docs/DECISIONS.md). */
+@import "../fonts/fonts.css";
+
+:root {
+  /* surfaces */
+  --bg-window:   #D9D5CD;
+  --bg-sidebar:  #E6E2DA;
+  --bg-content:  #FBFAF7;
+  --bg-subtle:   #F7F5F1;
+  --bg-hover:    #F1EEE8;
+  --bg-nav-hover:#E6E2DA;
+  /* lines */
+  --line:        #E3DFD7;
+  --line-strong: #CFCAC0;
+  /* text */
+  --ink:         #1C1B19;
+  --ink-2:       #3A3833;
+  --ink-3:       #66625A;
+  --ink-4:       #8E897F;
+  /* meaning */
+  --dem:         #3F5A7A;
+  --rep:         #94493C;
+  --up:          #4A5E45;
+  --down:        #94493C;
+  --warn:        #B08A3E;
+  --ok:          #5E7A57;
+  /* compass quadrant tints */
+  --q-auth-left:  #EFDCD7;
+  --q-auth-right: #D9E3EA;
+  --q-lib-left:   #DEE6D5;
+  --q-lib-right:  #EFE9CD;
+  /* quadrant label inks (darker versions of the tints, readable on them) */
+  --q-auth-left-ink:  #8A4F45;
+  --q-auth-right-ink: #3E5A70;
+  --q-lib-left-ink:   #4A5E45;
+  --q-lib-right-ink:  #6A5D2C;
+  /* type */
+  --serif: "Newsreader", Georgia, serif;
+  --sans:  "Inter", system-ui, sans-serif;
+  /* layout */
+  --radius: 6px;
+  --sidebar-w: 220px;
+  --toolbar-h: 52px;
+  /* motion: quick and calm. Everything is switched off under prefers-reduced-motion (styles/motion.css). */
+  --ease:      cubic-bezier(0.22, 0.61, 0.36, 1);   /* things arriving, hover and press */
+  --ease-data: cubic-bezier(0.4, 0, 0.2, 1);        /* bars and dots moving to a new number */
+  --t-fast: 120ms;
+  --t:      200ms;
+  --t-slow: 420ms;
+  --t-data: 700ms;
+  /* a number that just changed gets a brief highlighter mark (the compass wheat) */
+  --mark: #EFE9CD;
+}

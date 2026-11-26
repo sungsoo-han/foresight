@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "foresight-engine"
+version = "1.0.0"
+description = "ForeSight engine: scrapers, model and local API"
+requires-python = ">=3.12"
+dependencies = [
+  "requests", "requests-cache", "beautifulsoup4", "lxml", "pandas", "numpy", "scipy",
+  "fastapi", "uvicorn", "pydantic", "pyyaml", "pillow", "reportlab",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx", "pyinstaller"]
+
+[tool.setuptools.packages.find]
+include = ["forecast*"]
+
+[tool.setuptools.package-data]
+forecast = ["config/*", "content/*.yaml", "content/*.md", "content/profiles/*.yaml", "content/stances/*.yaml", "db/*.sql", "db/migrations/*.sql", "assets/fonts/*.ttf"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

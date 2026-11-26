@@ -1,0 +1,16 @@
+id: kelly
+status: draft
+intro: "Mark Kelly is a Democratic U.S. senator from Arizona and a retired NASA astronaut and Navy captain. [1]"
+current_role: "U.S. Senator, Arizona"
+record: "Kelly won a 2020 special election, was re-elected in 2022, and spoke in August 2026 about possibly running for president in 2028. [1] After he appeared in a November 2025 video reminding service members they may refuse illegal orders, the Defense Department opened an investigation; a grand jury declined to indict him in February 2026 and a judge temporarily blocked proposed cuts to his retirement pay and rank. [1]"
+beliefs: ["Build on the ACA with a public option", "Border security alongside DACA protections", "Universal background checks", "Continued support for Ukraine"]
+compass_why: "He sits on the centre-left: mainstream Democratic on health care, abortion and guns, but more hawkish than most Democrats on border enforcement. [1][2]"
+flags:
+  never_national_campaign: true
+  won_swing_state: AZ
+sources:
+  - {label: "Wikipedia: Mark Kelly", url: "https://en.wikipedia.org/wiki/Mark_Kelly"}
+  - {label: "Yahoo/AZ: Senate passes Laken Riley Act with Kelly's support", url: "https://www.yahoo.com/news/senate-passes-laken-riley-crime-010603201.html"}
+  - {label: "Cronkite News: Kelly on Ukraine (Jun 2026)", url: "https://cronkitenews.azpbs.org/2026/06/03/ukraine-russia-kelly-stockpiles-trump/"}
+  - {label: "Kelly statement on Mexico, Canada tariffs", url: "https://www.kelly.senate.gov/newsroom/press-releases/kelly-statement-after-trump-backs-down-on-mexico-canada-tariffs/"}
+last_reviewed: 2026-11-25

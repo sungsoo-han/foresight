@@ -1,0 +1,54 @@
+@import "./tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg-window);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.45;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button { font: inherit; color: inherit; }
+a { color: var(--dem); text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--dem); outline-offset: 2px; border-radius: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.sans { font-family: var(--sans); }
+.label {
+  font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.kicker { font-family: var(--serif); font-variant-caps: all-small-caps; letter-spacing: 0.04em; font-size: 15px; color: var(--ink-3); }
+.muted { color: var(--ink-3); }
+.tail { color: var(--ink-4); }
+.headline { margin: 0; font-family: var(--serif); font-weight: 400; letter-spacing: -0.012em; line-height: 1.08; }
+.panel { background: var(--bg-content); border: 1px solid var(--line); border-radius: var(--radius); }
+.pill {
+  height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--bg-content); color: var(--ink-2); cursor: pointer; font-family: var(--sans); font-size: 12px;
+  white-space: nowrap;
+}
+.pill:hover { border-color: var(--ink-4); color: var(--ink); }
+.pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg-subtle); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 14px;
+  border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--bg-content);
+  cursor: pointer; font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--ink);
+}
+.btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--ink-4); }
+.btn:disabled { cursor: default; opacity: 0.7; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--dem); cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.linkbtn:hover:not(:disabled) { color: var(--ink); text-decoration-color: var(--ink-4); }
+.linkbtn:disabled { cursor: default; opacity: 0.55; }
+a:hover { text-decoration-color: var(--ink-4); }
+.tag { display: inline-block; font-family: var(--sans); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-3); vertical-align: middle; }
+.tag.warn { color: var(--warn); border-color: var(--warn); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* Samuel: the faded grey tail of a headline always starts on its own line. */
+.headline .tail { display: block; }

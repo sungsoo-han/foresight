@@ -1,0 +1,96 @@
+tax:
+  stance: "Voted against the 2025 tax-and-spending law, calling it a betrayal that cuts programs to pay for tax breaks for big corporations."
+  plan: []
+  confidence: voting_record
+  links: ["https://www.fox5atlanta.com/news/georgias-democratic-senators-vote-against-trumps-one-big-beautiful-bill", "https://www.warnock.senate.gov/newsroom/press-releases/by-the-numbers-what-the-gop-tax-bill-means-for-georgia/"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+health:
+  stance: "Supports expanding the ACA and Medicaid, including a federal Medicaid-style program for states like Georgia that have not expanded, and a $35 insulin cap for all."
+  plan: ["Medicaid Saves Lives Act (federal coverage in non-expansion states)", "INSULIN Act: $35 monthly cap for private insurance"]
+  confidence: stated_plan
+  links: ["https://en.wikipedia.org/wiki/Raphael_Warnock", "https://www.warnock.senate.gov/?p=77733"]
+  as_of: 2026-11-25
+  econ_score: -4
+  social_score: null
+immigration:
+  stance: "Voted for the 2025 Laken Riley Act and previously supported keeping Title 42 expulsions, while criticising Trump's immigration rhetoric."
+  plan: []
+  confidence: voting_record
+  links: ["https://rollcall.com/2025/01/20/democrats-senate-laken-riley-act/", "https://en.wikipedia.org/wiki/Raphael_Warnock"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 0
+abortion:
+  stance: "Describes himself as a pro-choice pastor and voted to advance the Women's Health Protection Act to codify abortion rights."
+  plan: ["Codify Roe (Women's Health Protection Act)"]
+  confidence: voting_record
+  links: ["https://en.wikipedia.org/wiki/Raphael_Warnock", "https://www.npr.org/2022/05/11/1097980529/senate-to-vote-on-a-bill-that-codifies-abortion-protections-but-it-will-likely-f"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4
+climate:
+  stance: "Calls climate a moral issue, voted for the Inflation Reduction Act, and in July 2025 offered an amendment to keep clean-energy tax credits, which failed 48-51."
+  plan: ["Preserve clean-energy tax credits"]
+  confidence: voting_record
+  links: ["https://www.warnock.senate.gov/?p=76799", "https://www.budget.senate.gov/chairman/newsroom/votearama/roll-call-vote-warnock-motion-to-commit", "https://en.wikipedia.org/wiki/Raphael_Warnock"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: null
+guns:
+  stance: "Has co-sponsored an assault-weapons ban and universal background checks, and voted for the 2022 Bipartisan Safer Communities Act."
+  plan: ["Assault-weapons ban (co-sponsor)", "Universal background checks (co-sponsor)"]
+  confidence: stated_plan
+  links: ["https://www.warnock.senate.gov/newsroom/press-releases/its-past-time-the-senate-got-something-done-senator-reverend-warnock-votes-in-favor-of-bipartisan-legislation-to-help-keep-georgians-safe-from-gun-violence/", "https://www.warnock.senate.gov/?p=77085"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4
+trade:
+  stance: "Opposes Trump's tariffs, citing grocery prices and costs for Georgia farmers, and in March 2026 introduced the Reclaim Trade Powers Act to end the president's 10% global tariff."
+  plan: ["Reclaim Trade Powers Act"]
+  confidence: stated_plan
+  links: ["https://www.warnock.senate.gov/newsroom/press-releases/senator-reverend-warnock-issues-statement-on-potential-harm-president-trumps-reckless-tariffs-will-put-on-price-of-groceries-everyday-goods/", "https://www.warnock.senate.gov/?p=77806"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: null
+foreign:
+  stance: "Introduced a War Powers Resolution to end the 2026 Iran war and voted against the FY2027 defense bill over it; has voted for some resolutions limiting arms sales to Israel."
+  plan: ["War Powers Resolution to end the Iran war"]
+  confidence: voting_record
+  links: ["https://www.warnock.senate.gov/newsroom/press-releases/warnock-introduces-war-powers-resolution-to-stop-president-trumps-war-in-iran/", "https://www.warnock.senate.gov/newsroom/press-releases/warnock-votes-no-on-blank-check-for-iran-war/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -2
+tech:
+  stance: "No clear public position yet."
+  plan: []
+  confidence: inferred
+  links: []
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: null
+crime:
+  stance: "Co-led the George Floyd Justice in Policing Act and opposes the death penalty; voted against a cannabis banking bill in 2023, saying it lacked criminal-justice reform."
+  plan: ["George Floyd Justice in Policing Act"]
+  confidence: stated_plan
+  links: ["https://www.booker.senate.gov/news/press/booker-durbin-warnock-butler-markey-hirono-padilla-duckworth-warren-announce-reintroduction-of-george-floyd-justice-in-policing-act", "https://www.marijuanamoment.net/lone-democrat-who-opposed-marijuana-banking-bill-in-senate-committee-explains-his-vote", "https://en.wikipedia.org/wiki/Raphael_Warnock"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -3
+education:
+  stance: "Has pushed for broad student-debt cancellation, including a 2022 call for $50,000 per borrower."
+  plan: ["Student-debt cancellation"]
+  confidence: stated_plan
+  links: ["https://rollcall.com/2022/05/05/senators-argue-over-who-benefits-from-student-debt-cancellation/", "https://www.warnock.senate.gov/newsroom/press-releases/senator-reverend-warnock-statement-on-supreme-court-student-debt-decision"]
+  as_of: 2026-11-25
+  econ_score: -4
+  social_score: null
+democracy:
+  stance: "Lead sponsor of the John R. Lewis Voting Rights Advancement Act; in May 2026 called for exempting voting-rights bills from the filibuster, Supreme Court reform and D.C. statehood."
+  plan: ["John R. Lewis Voting Rights Advancement Act", "Filibuster exemption for voting-rights bills", "D.C. statehood"]
+  confidence: stated_plan
+  links: ["https://www.warnock.senate.gov/?p=77957", "https://www.durbin.senate.gov/newsroom/press-releases/durbin-warnock-reintroduce-john-r-lewis-voting-rights-advancement-act"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4

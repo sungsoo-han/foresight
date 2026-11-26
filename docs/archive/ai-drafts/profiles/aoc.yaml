@@ -1,0 +1,30 @@
+id: aoc
+status: draft
+intro: "Alexandria Ocasio-Cortez is a Democratic U.S. Representative from New York's 14th District, in the Bronx and Queens, and a member of the Democratic Socialists of America. [1]"
+current_role: "U.S. Representative, New York's 14th District"
+record: "She entered Congress in 2019 after defeating House Democratic Caucus chair Joe Crowley in the 2018 primary, and won a fifth term in November 2026. [1][2] She introduced the Green New Deal resolution in 2019 and toured with Bernie Sanders on the 2025 'Fighting Oligarchy' tour. [1][3] As of November 2026 she had not said whether she will run for president or challenge Chuck Schumer for his Senate seat in 2028, and had filed FEC paperwork to run for her House seat in 2028. [4][6]"
+beliefs:
+  - "Medicare for All"
+  - "Taxing the very rich"
+  - "A Green New Deal on climate and jobs"
+  - "Fighting oligarchy and corporate power in politics"
+  - "Banning stock trading by members of Congress"
+signature_fights:
+  - "Green New Deal resolution (H.Res. 109, 2019)"
+  - "Fighting Oligarchy tour with Bernie Sanders (2025)"
+  - "DEFIANCE Act on sexually explicit deepfakes"
+path_to_win: "Her route would run through the party's progressive base, small-dollar donors and younger voters; several DSA chapters have passed resolutions urging her to run, and a November 2026 Economist/YouGov poll put her at 13% among likely Democratic primary voters. [5][6]"
+biggest_weakness: "Questions about her general-election electability, which she has said are part of her own thinking about a run. [7]"
+compass_why: "She sits on the economic left because she backs single-payer health care, high taxes on top earners and a Green New Deal, and on the libertarian side because she favours abolishing ICE, cutting police budgets and expanding abortion access."
+flags:
+  never_national_campaign: true
+  former_nominee: false
+sources:
+  - {label: "Wikipedia: Alexandria Ocasio-Cortez", url: "https://en.wikipedia.org/wiki/Alexandria_Ocasio-Cortez"}
+  - {label: "Newsweek: socialist candidates in the 2026 midterms", url: "https://newsweek.com/full-list-of-socialists-who-ran-for-office-biggest-winners-and-losers-12661132"}
+  - {label: "CBS News: Fighting Oligarchy rally in Denver (2025)", url: "https://www.cbsnews.com/colorado/news/thousands-attend-bernie-sanders-aoc-rally-denver-push-progressive-change"}
+  - {label: "Axios: AOC leaves 2028 options open (Aug 2026)", url: "https://www.axios.com/2026/08/09/aoc-2028-president-schumer-senate"}
+  - {label: "ABC News (Australia): a campaign builds behind Ocasio-Cortez (Nov 2026)", url: "https://www.abc.net.au/news/2026-11-21/alexandria-ocasio-cortez-aoc-possible-2028-presidential-campaign/107389828"}
+  - {label: "Newsweek: AOC files for House re-election (Nov 2026)", url: "https://www.newsweek.com/aoc-files-reelection-socialists-push-run-president-12725680"}
+  - {label: "Boston.com: Ocasio-Cortez on 2028 (Sept 2026)", url: "https://www.boston.com/news/politics/2026/09/22/alexandria-ocasio-cortez-on-2028-life-doesnt-wait-for-you-to-be-ready/"}
+last_reviewed: 2026-11-25

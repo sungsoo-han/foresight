@@ -1,0 +1,15 @@
+# Spec 3.3: Nov 25, 2026 market snapshot. Used only before the first live refresh (Phase 1 board)
+# and as test input. Live scrapers replace it. Source: WinDaily / RotoWire / Newsweek write-ups.
+as_of: 2026-11-25
+party: {D: {kalshi: 0.66, polymarket: 0.68}}
+candidates:
+  - {id: ossoff,    kalshi: 0.18,  polymarket: 0.16,  poll: 15.0}
+  - {id: vance,     kalshi: 0.12,  polymarket: 0.13,  poll: 34.0}
+  - {id: aoc,       kalshi: 0.12,  polymarket: 0.11,  poll: 14.0}
+  - {id: rubio,     kalshi: 0.095, polymarket: 0.082, poll: 35.4}
+  - {id: newsom,    kalshi: 0.073, polymarket: 0.066, poll: 11.3}
+  - {id: desantis,  kalshi: 0.051, polymarket: 0.041, poll: null}
+  - {id: buttigieg, kalshi: 0.030, polymarket: 0.032, poll: 14.0}
+  - {id: harris,    kalshi: 0.029, polymarket: 0.028, poll: 16.5}
+  - {id: shapiro,   kalshi: 0.028, polymarket: 0.033, poll: 3.5}
+  - {id: warnock,   kalshi: 0.023, polymarket: 0.021, poll: null}

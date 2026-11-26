@@ -1,0 +1,96 @@
+tax:
+  stance: "Has proposed faster cuts to Pennsylvania's corporate income tax, from 8.99% to 4.99%, while seeking new revenue from legal marijuana and skill games."
+  plan: ["Cut the corporate income tax to 4.99% sooner", "Tax legal adult-use marijuana at 20% (2026-27 budget proposal)"]
+  confidence: stated_plan
+  links: ["https://en.wikipedia.org/wiki/Josh_Shapiro", "https://www.spotlightpa.org/news/2026/02/cannabis-marijuana-recreational-legalization-pennsylvania-shapiro-legislature-capitol/"]
+  as_of: 2026-11-25
+  econ_score: 3
+  social_score: null
+health:
+  stance: "Opposes federal Medicaid cuts and proposed state money to buy up and cancel residents' medical debt."
+  plan: ["$4 million to erase up to $400 million in medical debt (2024 budget proposal)"]
+  confidence: stated_plan
+  links: ["https://www.pa.gov/governor/newsroom/2024-press-releases/governor-shapiro-and-rep--venkat-highlight-plan-to-erase-medical.html", "https://whyy.org/articles/medicaid-pennsylvania-cuts-shapiro/"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+immigration:
+  stance: "Has criticised ICE escalation in other states and says state police do not ask about immigration status, but has not ended all state cooperation with ICE."
+  plan: ["No state facilities leased to ICE or DHS"]
+  confidence: inferred
+  links: ["https://www.spotlightpa.org/news/2026/02/immigration-pennsylvania-shapiro-ice-trump-detention-josh-shapiro/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -1
+abortion:
+  stance: "Pledges to veto any bill restricting abortion access in Pennsylvania."
+  plan: ["Veto any abortion restriction"]
+  confidence: stated_plan
+  links: ["https://www.pa.gov/governor/newsroom/2026-press-releases/gov--shapiro-takes-action-to-protect-abortion-access", "https://www.spotlightpa.org/news/2026/06/josh-shapiro-stacy-garrity-abortion-access-medicaid-guide-governor-race-elections/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4
+climate:
+  stance: "Agreed to leave the Regional Greenhouse Gas Initiative in a 2025 budget deal, and instead proposes a state cap-and-trade programme and higher renewable requirements under his Lightning Plan."
+  plan: ["Lightning Plan: state-level cap-and-trade and a higher renewable energy standard"]
+  confidence: stated_plan
+  links: ["https://whyy.org/articles/pennsylvania-budget-approval-climate/"]
+  as_of: 2026-11-25
+  econ_score: -1
+  social_score: null
+guns:
+  stance: "Backs universal background checks, red-flag laws and a ban on untraceable ghost guns, and has funded violence-prevention programmes."
+  plan: ["Universal background checks", "Red-flag law", "$100 million for gun-violence prevention (2024-25 budget proposal)"]
+  confidence: stated_plan
+  links: ["https://whyy.org/articles/governor-josh-shapiro-gun-reform-bills-pennsylvania-legislature", "https://www.pa.gov/governor/newsroom/2024-press-releases/icymi--governor-shapiro-s-proposed-investments-to-combat-gun-vio.html"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 2
+trade:
+  stance: "Has called Trump's tariffs reckless and a disaster for Pennsylvania farmers and businesses, and backed the Supreme Court ruling against them."
+  plan: []
+  confidence: stated_plan
+  links: ["https://www.witf.org/2025/04/08/pa-gov-josh-shapiro-warns-trump-tariffs-roiled-our-domestic-markets-may-spark-trade-war/", "https://www.axios.com/local/pittsburgh/2026/02/23/gov-shapiro-backs-scotus-tariff-decision"]
+  as_of: 2026-11-25
+  econ_score: 1
+  social_score: null
+foreign:
+  stance: "Supports Israel but has criticised Netanyahu, calling his denial of starvation in Gaza abhorrent and saying the U.S. has a moral duty to send aid."
+  plan: []
+  confidence: inferred
+  links: ["https://jewishinsider.com/2025/08/josh-shapiro-u-s-moral-responsibility-gaza-aid-humanitarian-netanyahu-trump/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 0
+tech:
+  stance: "Courted AI data centers, then in 2026 required them to commit to his GRID standards, get local approval and cover their own infrastructure costs."
+  plan: ["Executive Order 2026-05 on data center permitting (Aug 2026)"]
+  confidence: voting_record
+  links: ["https://www.pa.gov/governor/newsroom/2026-press-releases/governor-shapiro-signs-executive-order-on-data-center-developmen.html", "https://axios.com/2026/08/19/josh-shapiro-ai-data-centers-pivot"]
+  as_of: 2026-11-25
+  econ_score: -1
+  social_score: null
+crime:
+  stance: "Has repeatedly proposed legalising recreational marijuana in his budgets, and dropped the college-credit requirement for state police cadets to expand recruiting."
+  plan: ["Legalise and tax adult-use marijuana", "Remove college-credit requirement for state troopers (2023)"]
+  confidence: stated_plan
+  links: ["https://www.spotlightpa.org/news/2026/02/cannabis-marijuana-recreational-legalization-pennsylvania-shapiro-legislature-capitol/", "https://en.wikipedia.org/wiki/Josh_Shapiro"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -1
+education:
+  stance: "Signed budgets adding about $500 million or more a year in 'adequacy' funding for underfunded school districts; backed a Republican voucher plan in 2023 before dropping it, and expanded a private-school tax-credit scholarship."
+  plan: ["$565 million adequacy increase (2025-26 and 2026-27 budgets)", "Expanded tax-credit scholarships"]
+  confidence: voting_record
+  links: ["https://whyy.org/articles/pennsylvania-budget-approval-schools/", "https://www.chalkbeat.org/philadelphia/2026/07/13/pennsylvania-budget-boosts-school-funding-670-million-but-no-cellphone-ban/"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: null
+democracy:
+  stance: "Introduced automatic voter registration at PennDOT license centers in 2023."
+  plan: ["Automatic voter registration (Sept 2023)"]
+  confidence: voting_record
+  links: ["https://www.pa.gov/governor/newsroom/2023-press-releases/governor-shapiro-implements-automatic-voter-registration-in-penn"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -3

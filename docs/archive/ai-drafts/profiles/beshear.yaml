@@ -1,0 +1,13 @@
+id: beshear
+status: draft
+intro: "Andy Beshear is the Democratic governor of Kentucky and a former Kentucky attorney general. [1]"
+current_role: "Governor of Kentucky"
+record: "Beshear has been governor since December 2019, was re-elected in 2023, chaired the Democratic Governors Association in 2026 and has said he is interested in running for president. [1] In April 2026 he vetoed bills to lower the concealed-carry age to 18 and to shield gun sellers from liability, and the legislature overrode both vetoes. [2]"
+beliefs: ["Protect Medicaid coverage and lower health costs", "Public schools, not public money for private schools", "Democrats should put electability first"]
+compass_why: "He sits left of centre on both axes because of his Medicaid, abortion and anti-voucher record, with a moderate, pro-coal-technology line on energy. [1]"
+flags:
+  never_national_campaign: true
+sources:
+  - {label: "Wikipedia: Andy Beshear", url: "https://en.wikipedia.org/wiki/Andy_Beshear"}
+  - {label: "WVXU: Beshear vetoes gun bills (Apr 2026)", url: "https://www.wvxu.org/2026-04-06/beshear-vetoes-bills-lowering-concealed-carry-age-protecting-gun-sellers-from-liability"}
+last_reviewed: 2026-11-25

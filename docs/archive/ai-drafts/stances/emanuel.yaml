@@ -1,0 +1,96 @@
+tax:
+  stance: "Proposes a 10% tax on online sports betting and prediction markets to fund federal research, and says the tax code rewards preserving wealth over creating it."
+  plan: ["10% tax on online sports gaming and prediction markets, with revenue for NIH, NSF and DARPA"]
+  confidence: stated_plan
+  links: ["https://www.thedartmouth.com/article/2026/05/former-chicago-mayor-rahm-emanuel-says-he-is-very-seriously-considering-a-presidential-run", "https://www.wbur.org/news/2026/05/29/rahm-emanuel-teases-run-president"]
+  as_of: 2026-11-25
+  econ_score: -1
+  social_score: null
+health:
+  stance: "Says expired Affordable Care Act subsidies should be restored, paid for with part of the Pentagon's war funding request."
+  plan: ["Restore ACA premium subsidies"]
+  confidence: stated_plan
+  links: ["https://www.semafor.com/article/04/01/2026/they-dont-care-and-i-dont-care-emanuel-on-trans-rights-israel-and-hyperloops"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+immigration:
+  stance: "Argues Democrats drifted from enforcing immigration law humanely, while proposing to move money for new ICE facilities into community colleges."
+  plan: ["Shift funding for new ICE facilities to community colleges (Mar 2026)"]
+  confidence: inferred
+  links: ["https://www.washingtonexaminer.com/in_focus/4520802/rahm-emanuel-case-against-democratic-party/", "https://www.axios.com/2026/03/31/rahm-emanuel-community-colleges-ice"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 1
+abortion:
+  stance: "Supports abortion rights; as mayor he criticised Texas clinic restrictions struck down by the Supreme Court in 2016."
+  plan: []
+  confidence: inferred
+  links: ["https://chicago.gov/city/en/depts/mayor/press_room/press_releases/2016/june/Statement-on-SCOTUS-Ruling-on-Texas-Abortion-Law.html"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4
+climate:
+  stance: "Favours an all-of-the-above energy strategy including renewables, geothermal, small nuclear reactors and natural gas, and frames energy mainly around prices."
+  plan: []
+  confidence: stated_plan
+  links: ["https://axios.com/2026/02/11/trump-rahm-emanuel-2028-climate-epa/"]
+  as_of: 2026-11-25
+  econ_score: -1
+  social_score: null
+guns:
+  stance: "No recent national plan; as Chicago mayor in 2012 he called for city, state and national assault-weapons bans, citing his support for the 1994 federal ban."
+  plan: []
+  confidence: inferred
+  links: ["https://www.nbcchicago.com/news/local/emanuel-assault-weapons-ban/1947906/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 3
+trade:
+  stance: "Criticises Trump's handling of China and favours building an economic bloc with allies to isolate China rather than going it alone."
+  plan: ["Allied economic bloc to counter China"]
+  confidence: stated_plan
+  links: ["https://www.chinatalk.media/p/rahm-on-trump-and-china-he-is-the", "https://www.shortform.com/podcast/episode/all-in-with-chamath-jason-sacks-friedberg-2026-08-13-episode-summary-rahm-emanuel-trump-s-foreign-policy-china-europe-s-decline-immigration-dsa-vs-democrats"]
+  as_of: 2026-11-25
+  econ_score: 1
+  social_score: null
+foreign:
+  stance: "Backs U.S. alliances in Asia and Europe, with a NATO division of labour, and in July 2026 proposed ending direct U.S. military financing for Israel while keeping arms sales."
+  plan: ["End direct U.S. military financing for Israel (July 2026)", "Regional peace push with Arab states recognising Israel"]
+  confidence: stated_plan
+  links: ["https://www.aljazeera.com/news/2026/7/8/democrat-rahm-emanuel-tells-israel-to-no-longer-expect-unconditional-us-aid", "https://www.diplo.news/en/articles/die-jetzige-us-administration-hat-alle-verletzbar-gemacht"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 1
+tech:
+  stance: "Calls for a single national AI standard rather than a patchwork of state rules, to protect jobs and prevent concentration of power."
+  plan: ["National AI framework"]
+  confidence: stated_plan
+  links: ["https://www.pulse.bot/ai/video/rahm-emanuel-ai-keeps-me-up-at-night-the-economist-bd20caf6-54e2-493d-a26c-6bc3104cb4c2/"]
+  as_of: 2026-11-25
+  econ_score: -1
+  social_score: null
+crime:
+  stance: "No recent national plan; as Chicago mayor his 2017 hiring plan brought in more than 2,000 new police officers."
+  plan: []
+  confidence: inferred
+  links: ["https://chicago.gov/city/en/depts/mayor/press_room/press_releases/2018/december/CPDHiringPlan.html"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 3
+education:
+  stance: "Has made education a lead issue, proposing caps on tuition increases, free tuition for households earning under $200,000, a three-year degree path and more community college funding."
+  plan: ["Federal caps on college tuition increases", "Free tuition for households under $200,000", "Shift new ICE facility money to community colleges"]
+  confidence: stated_plan
+  links: ["https://www.thedartmouth.com/article/2026/05/former-chicago-mayor-rahm-emanuel-says-he-is-very-seriously-considering-a-presidential-run", "https://www.axios.com/2026/03/31/rahm-emanuel-community-colleges-ice"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+democracy:
+  stance: "Proposes a mandatory retirement age of 75 for federal officials, a stock-trading ban across all three branches and tighter gift and lobbying rules."
+  plan: ["Retirement at 75 for the president, Congress, judges and Cabinet", "Stock-trading ban for all three branches", "Ban on federal employees betting on prediction markets"]
+  confidence: stated_plan
+  links: ["https://www.yahoo.com/news/articles/rahm-emanuel-calls-mandatory-retirement-202730996.html", "https://www.yahoo.com/news/articles/rahm-emanuel-proposes-banning-federal-015919819.html"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -2

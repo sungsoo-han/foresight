@@ -1,0 +1,27 @@
+id: desantis
+status: draft
+intro: "Ron DeSantis is the governor of Florida and a former U.S. representative. [1]"
+current_role: "Governor of Florida (term ends January 2027)"
+record: "Governor since 2019, he signed a six-week abortion ban and a law opening school vouchers to all Florida students, both in 2023. [1][2][3] He ran for the 2024 Republican nomination and withdrew in January 2024, endorsing Trump. [4] He is term-limited and leaves office in January 2027; after The Washington Post reported in November 2026 that he was preparing a 2028 bid, he called the report fabricated but did not rule out running. [5]"
+beliefs:
+  - "Fighting 'woke' policies in schools and business"
+  - "Low taxes, including ending homestead property taxes"
+  - "State limits on AI companies and data centers"
+  - "Strict immigration enforcement"
+signature_fights:
+  - "Heartbeat Protection Act (2023)"
+  - "Parental Rights in Education Act and dispute with Disney (2022-2023)"
+  - "Property tax amendment (2026)"
+path_to_win: "A route would run through Republican voters looking for an alternative to Vance; he has positioned himself against the Iran war and for limits on data centers and AI companies. [6]"
+biggest_weakness: "His 2024 campaign and allied super PACs spent about $160 million before he lost the Iowa caucuses and withdrew. [6]"
+compass_why: "Right on nearly every issue, using state power on schools, immigration, policing and elections, with a market-oriented economic record tempered by support for AI and tech regulation."
+flags:
+  former_nominee: false
+sources:
+  - {label: "Wikipedia: Ron DeSantis", url: "https://en.wikipedia.org/wiki/Ron_DeSantis"}
+  - {label: "USA Today: DeSantis signs six-week abortion ban (Apr 14, 2023)", url: "https://www.usatoday.com/story/news/local/state/2023/04/14/gov-ron-desantis-signs-6-week-abortion-ban-hours-after-legislature-passage-heartbeat-protection-act/70113986007/"}
+  - {label: "Florida Governor's Office: DeSantis signs school choice expansion for all students (Mar 27, 2023)", url: "https://www.flgov.com/eog/news/press/2023/governor-ron-desantis-signs-historic-legislation-expand-school-choice-options-all"}
+  - {label: "CNN: DeSantis ends 2024 campaign, endorses Trump (Jan 21, 2024)", url: "https://edition.cnn.com/2024/01/21/politics/desantis-ends-2024-campaign/index.html"}
+  - {label: "Fox News: DeSantis blasts Washington Post report on 2028 bid (Nov 7, 2026)", url: "https://www.foxnews.com/politics/desantis-blasts-washington-post-report-preparing-2028-presidential-bid"}
+  - {label: "Washington Post via Philadelphia Inquirer: Vance's would-be challengers after GOP losses (Nov 8, 2026)", url: "https://www.inquirer.com/politics/vance-2028-presiential-run-challengers-desantis-cruz-kemp-pence-trump-20261108.html"}
+last_reviewed: 2026-11-25

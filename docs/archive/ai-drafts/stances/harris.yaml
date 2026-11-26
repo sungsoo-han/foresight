@@ -1,0 +1,96 @@
+tax:
+  stance: "Her 2024 plan raised the corporate rate to 28% and capital-gains taxes on income over $1 million, while expanding the Child Tax Credit."
+  plan: ["Corporate tax rate from 21% to 28%", "28% capital-gains rate on income above $1 million", "Child Tax Credit up to $3,600, and $6,000 for newborns"]
+  confidence: stated_plan
+  links: ["https://budgetmodel.wharton.upenn.edu/p/2024-08-26-the-2024-harris-campaign-policy-proposals/", "https://www.cbsnews.com/news/kamala-harris-platform-policy-positions-2024"]
+  as_of: 2026-11-25
+  econ_score: -4
+  social_score: null
+health:
+  stance: "Ran in 2024 on strengthening the ACA and lowering drug prices; her campaign said she would not push Medicare for All, which she backed in 2017."
+  plan: ["Make enhanced ACA tax credits permanent", "Expand Medicare drug-price negotiation"]
+  confidence: stated_plan
+  links: ["https://www.beckershospitalreview.com/strategy/kamala-harris-and-medicare-for-all-5-notes.html", "https://www.cbsnews.com/news/trump-harris-health-care-2024", "https://en.wikipedia.org/wiki/Political_positions_of_Kamala_Harris"]
+  as_of: 2026-11-25
+  econ_score: -3
+  social_score: null
+immigration:
+  stance: "In 2024 pledged to revive the bipartisan border-security bill and supported an earned path to citizenship."
+  plan: ["Sign the 2024 bipartisan border bill", "Earned path to citizenship"]
+  confidence: stated_plan
+  links: ["https://www.cbsnews.com/news/kamala-harris-platform-policy-positions-2024", "https://en.wikipedia.org/wiki/Political_positions_of_Kamala_Harris"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -2
+abortion:
+  stance: "Would sign a law restoring Roe v. Wade and said in 2024 the filibuster should be eliminated to pass it."
+  plan: ["Restore Roe protections in federal law", "End the filibuster for abortion-rights legislation"]
+  confidence: stated_plan
+  links: ["https://www.npr.org/2024/09/23/nx-s1-5123955/kamala-harris-abortion-roe-v-wade-filibuster"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -5
+climate:
+  stance: "Cast the tie-breaking vote on the Inflation Reduction Act and backs a clean-energy economy, but said in 2024 she would not ban fracking."
+  plan: []
+  confidence: voting_record
+  links: ["https://www.cbsnews.com/news/kamala-harris-platform-policy-positions-2024", "https://whyy.org/articles/kamala-harris-immigration-gaza-abortion-environment-abortion/"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: null
+guns:
+  stance: "Her 2024 campaign called for an assault-weapons ban, a high-capacity magazine ban, universal background checks and red-flag laws."
+  plan: ["Assault-weapons ban", "Universal background checks", "Red-flag laws"]
+  confidence: stated_plan
+  links: ["https://www.cbsnews.com/news/trump-harris-guns-2024"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: 4
+trade:
+  stance: "Calls broad tariffs a sales tax on Americans; opposed the TPP and voted against USMCA, citing labour and climate concerns."
+  plan: []
+  confidence: stated_plan
+  links: ["https://fortune.com/2024/09/10/harris-and-trump-clash-in-first-debate-of-the-2024-race-for-president/", "https://en.wikipedia.org/wiki/Political_positions_of_Kamala_Harris"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: null
+foreign:
+  stance: "Pledged in 2024 to stand with Ukraine and NATO; in 2026 said she opposes the Iran war as a regime-change war of choice."
+  plan: []
+  confidence: stated_plan
+  links: ["https://www.cbsnews.com/news/kamala-harris-platform-policy-positions-2024", "https://www.yahoo.com/news/articles/iran-supreme-leader-killed-us-155422776.html", "https://www.washingtonexaminer.com/news/4519293/harris-calls-trump-threats-against-iran-abhorrent-no-plans-end-war/"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -1
+tech:
+  stance: "As vice president announced the U.S. AI Safety Institute and called for AI safety legislation covering bias, disinformation and privacy."
+  plan: ["AI safety legislation"]
+  confidence: stated_plan
+  links: ["https://bidenwhitehouse.archives.gov/briefing-room/speeches-remarks/2023/11/01/remarks-by-vice-president-harris-on-the-future-of-artificial-intelligence-london-united-kingdom", "https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2023/11/01/fact-sheet-vice-president-harris-announces-new-u-s-initiatives-to-advance-the-safe-and-responsible-use-of-artificial-intelligence"]
+  as_of: 2026-11-25
+  econ_score: -2
+  social_score: 0
+crime:
+  stance: "Supports federal marijuana legalization and expungement, voted for the First Step Act, and campaigns on her record as a prosecutor."
+  plan: ["Legalize marijuana federally"]
+  confidence: stated_plan
+  links: ["https://www.npr.org/2024/09/30/nx-s1-5133963/kamala-harris-marijuana-racial-identity", "https://en.wikipedia.org/wiki/Political_positions_of_Kamala_Harris"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -3
+education:
+  stance: "Promoted the Biden-Harris administration's student-debt relief for about 5 million borrowers; backed tuition-free public college for most families as a senator."
+  plan: []
+  confidence: stated_plan
+  links: ["https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2024/10/17/statement-from-vice-president-kamala-harris-on-one-million-public-service-workers-receiving-student-debt-cancellation", "https://en.wikipedia.org/wiki/Political_positions_of_Kamala_Harris"]
+  as_of: 2026-11-25
+  econ_score: -4
+  social_score: null
+democracy:
+  stance: "Backs Supreme Court term limits and a binding ethics code, and has supported ending the filibuster to pass voting-rights and abortion-rights laws."
+  plan: ["Supreme Court term limits", "Binding Supreme Court ethics code"]
+  confidence: stated_plan
+  links: ["https://lailluminator.com/2024/10/21/supreme-court-election/", "https://www.npr.org/2024/09/23/nx-s1-5123955/kamala-harris-abortion-roe-v-wade-filibuster"]
+  as_of: 2026-11-25
+  econ_score: null
+  social_score: -4

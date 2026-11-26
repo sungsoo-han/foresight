@@ -1,0 +1,7 @@
+{"event": {"event_ticker": "KXTEST-28", "title": "Legacy cents payload (edge case)", "markets": [
+  {"ticker": "A", "yes_sub_title": "Jon Ossoff", "yes_bid": 17, "yes_ask": 18, "last_price": 17, "volume": 1000, "volume_24h": 50, "status": "active"},
+  {"ticker": "B", "yes_sub_title": "Someone Unknown", "yes_bid": 0, "yes_ask": 3, "last_price": 2, "volume": 10, "volume_24h": 0, "status": "active"},
+  {"ticker": "C", "yes_sub_title": "Kamala Harris", "yes_bid": 40, "yes_ask": 20, "last_price": 30, "status": "active"},
+  {"ticker": "D", "yes_sub_title": "Gavin Newsom", "yes_bid": 5, "yes_ask": 30, "last_price": 9, "status": "active"},
+  {"ticker": "E", "yes_sub_title": "Pete Buttigieg", "yes_bid": 3, "yes_ask": 4, "last_price": 3, "status": "settled", "result": "no"}
+]}}

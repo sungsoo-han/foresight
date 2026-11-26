@@ -1,0 +1,14 @@
+id: talarico
+status: draft
+intro: "James Talarico is a Democratic Texas state representative and former teacher who was elected to the U.S. Senate from Texas in November 2026. [1][2]"
+current_role: "U.S. Senator-elect, Texas"
+record: "Talarico has served in the Texas House since 2018 and taught sixth grade in San Antonio before that. [1] He defeated Republican Ken Paxton on November 3, 2026, the first statewide Democratic win in Texas in more than 30 years, and takes office on January 3, 2027. [1][2][3]"
+beliefs: ["Repeal tax cuts for the top 1%", "'Medicare for Y'all' public option", "Public schools, not vouchers", "Get big money out of politics"]
+compass_why: "He sits on the centre-left: progressive on taxes, health care, abortion and campaign finance, but with an all-of-the-above energy plan and a self-described border-security stance. [1]"
+flags:
+  never_national_campaign: true
+sources:
+  - {label: "Wikipedia: James Talarico", url: "https://en.wikipedia.org/wiki/James_Talarico"}
+  - {label: "NPR/KUNC: Talarico wins Texas Senate seat", url: "https://www.kunc.org/npr-news/2026-11-03/democrat-james-talarico-wins-texas-senate-seat"}
+  - {label: "FOX 5 DC: Talarico defeats Paxton", url: "https://www.fox5dc.com/news/james-talarico-defeats-ken-paxton-become-next-us-senator-from-texas"}
+last_reviewed: 2026-11-25
