@@ -1,5 +1,7 @@
 # <img src="app/src-tauri/icons/icon.png" alt="ForeSight logo" width="32" height="32" align="absmiddle" /> ForeSight
 
+**Predict who the next U.S. president will be, backed by transparent public data.**
+
 ForeSight is an open-source desktop and web application for tracking and forecasting U.S. elections (currently configured for the **2028 presidential race**). It combines prediction markets, public polling, economic fundamentals, congressional voting records, and primary-source policy statements into one place, showing likely probability ranges rather than false precision and explaining in plain English why each number moved.
 
 ## Why I Built ForeSight
