@@ -16,12 +16,14 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
   const res = useApi<IssueResponse>(`issue:${issue}`, () => api.issue(issue), { version, keep: true });
   const [party, setParty] = useState<"all" | "D" | "R" | "I">("all");
   const data = res.data ?? res.previous;
-  const swapped = useSwapped(data ? `${data.issue_id}:${party}` : null);
+  const hasInd = (data?.rows ?? []).some((r) => r.party === "I");
+  const activeParty = party === "I" && !hasInd ? "all" : party;
+  const swapped = useSwapped(data ? `${data.issue_id}:${activeParty}` : null);
   if (data?.issues.length) knownIssues = data.issues;
   // An issue's pill shows for a party only when at least three of that party's tracked candidates have a scored
   // position and they differ. With "Everyone" it shows if either party passes. Until anything passes (a fresh
   // install still building profiles), every issue stays listed so the page is never empty.
-  const passes = (i: IssueResponse["issues"][number]) => (party === "all" ? (i.parties?.length ?? 0) > 0 : i.parties?.includes(party));
+  const passes = (i: IssueResponse["issues"][number]) => (activeParty === "all" ? (i.parties?.length ?? 0) > 0 : i.parties?.includes(activeParty));
   const admitted = knownIssues.filter(passes);
   const issues = admitted.length ? admitted : knownIssues;
   // An old issue id in a saved link (the list was renamed) follows the id the engine answered with. An issue that
@@ -29,6 +31,7 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
   const renamed = data && data.issue_id !== issue && !knownIssues.some((i) => i.id === issue) ? data.issue_id : null;
   const target = !knownIssues.length ? null : renamed ?? (issues.some((i) => i.id === issue) ? null : issues[0]?.id ?? null);
   useEffect(() => { if (target && target !== issue) onIssue(target); }, [target, issue, onIssue]);
+  useEffect(() => { if (party === "I" && data && !hasInd) setParty("all"); }, [party, data, hasInd]);
   if (!data && !issues.length) {
     return (
       <div className="page">
@@ -41,9 +44,6 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
   // The headline and pills follow the click at once; the rows follow when they have loaded.
   const current = knownIssues.find((i) => i.id === issue);
   const label = current?.inline ?? current?.label ?? data?.issue_label ?? "this issue";
-  const hasInd = (data?.rows ?? []).some((r) => r.party === "I");
-  const activeParty = party === "I" && !hasInd ? "all" : party;
-  useEffect(() => { if (party === "I" && data && !hasInd) setParty("all"); }, [party, data, hasInd]);
   const rows = (data?.rows ?? []).filter((r) => activeParty === "all" || r.party === activeParty);
   const partyPills: readonly (readonly ["all" | "D" | "R" | "I", string])[] = hasInd
     ? [["all", "Everyone"], ["D", "Democrats"], ["R", "Republicans"], ["I", "Independent / Third Party"]]
