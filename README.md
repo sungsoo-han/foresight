@@ -1,6 +1,6 @@
 # <img src="app/src-tauri/icons/icon.png" alt="ForeSight logo" width="32" height="32" align="absmiddle" /> ForeSight
 
-**Predict who the next U.S. president will be, backed by transparent public data.**
+_**Predict who the next U.S. president will be, backed by transparent public data.**_
 
 ForeSight is an open-source desktop and web application for tracking and forecasting U.S. elections (currently configured for the **2028 presidential race**). It combines prediction markets, public polling, economic fundamentals, congressional voting records, and primary-source policy statements into one place, showing likely probability ranges rather than false precision and explaining in plain English why each number moved.
 
@@ -8,7 +8,7 @@ ForeSight is an open-source desktop and web application for tracking and forecas
 
 This project exists to help people make informed decisions whenever they participate in the political process. Right now, ForeSight focuses on the U.S. presidential election, with the goal of expanding to congressional midterms and other races over time.
 
-The current media environment is more fragmented than at any point in modern history. Voters are increasingly divided along conservative and liberal lines across a wide range of issues, and public trust in government and media institutions is at an all-time low. ForeSight is designed to help with two practical questions: understanding where the candidates actually stand on the record, and understanding why a particular candidate is likely to win.
+The current media environment is more fragmented than at any point in modern history. Voters are increasingly divided along conservative and liberal lines across a wide range of issues, and public trust in government and media institutions is at an all-time low. ForeSight is designed to help with two practical questions: _understanding where the candidates actually stand on the record, and understanding why a particular candidate is likely to win._
 
 Garry Kasparov once observed:
 
