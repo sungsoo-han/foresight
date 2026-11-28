@@ -139,3 +139,63 @@ def test_prune_old_records_keeps_last_24h_and_latest_snapshots():
     assert len(store.q("SELECT * FROM market_prices WHERE venue='kalshi'")) == 1
     assert len(store.q("SELECT * FROM market_prices WHERE venue='polymarket'")) == 1
     assert [r["date"] for r in store.q("SELECT date FROM candidate_daily ORDER BY date")] == ["2026-11-26", "2026-11-27"]
+
+
+def test_unmatched_market_name_tracked_as_independent_and_reclassified(monkeypatch):
+    from urllib.parse import quote
+    c = client()
+    name = "Dwayne 'The Rock' Johnson"
+    store.log_unmatched(name, "kalshi:pres", 0.014, "new name in markets")
+    store.log_unmatched(name, "polymarket:pres", 0.012, "new name in markets")
+    now = store.now_iso()
+    with store.tx() as con:
+        con.execute("""INSERT INTO market_prices(fetched_at, venue, market, candidate_id, raw_name, used_price)
+                       VALUES (?,?,?,NULL,?,?)""", (now, "kalshi", "pres", name, 0.014))
+
+    notes = [n for n in c.get("/api/notices").json() if n.get("key") == f"unmatched:{name}"]
+    assert len(notes) == 1          # deduplicated across venues
+
+    key = quote(f"unmatched:{name}", safe="")
+    res = c.post(f"/api/notices/{key}?accept=true&party=I")
+    assert res.status_code == 200
+    assert not [n for n in c.get("/api/notices").json() if n.get("key") == f"unmatched:{name}"]
+
+    cands = c.get("/api/candidates").json()
+    rock = next(x for x in cands if x["name"] == name)
+    assert rock["party"] == "I" and rock["party_name"] == "Independent / Third Party"
+    assert rock["status"] == "declared" and rock["provisional"] is False and rock["from_market"] is True
+    assert next(x for x in cands if x["id"] == "harris")["from_market"] is False
+    linked = store.q1("SELECT candidate_id FROM market_prices WHERE raw_name=?", (name,))
+    assert linked["candidate_id"] == rock["id"]
+
+    prof = c.get(f"/api/candidates/{rock['id']}").json()
+    assert prof["basic"]["party"] == "I" and prof["basic"]["from_market"] is True
+    assert prof["stats"]["p_nom"] is None
+    assert prof["stats"]["market_pres"] == 0.014
+    assert prof["verdict"]
+
+    # Undeclared (potential) candidates cannot be moved to Independent / Third Party without declared=true.
+    assert c.post("/api/candidates/harris/party?party=I").status_code == 422
+    # Seeded (non-market) candidates cannot be removed via /remove.
+    assert c.post("/api/candidates/harris/remove").status_code == 404
+    # Unconfirmed/undeclared independent rows stay hidden from /api/candidates.
+    with store.tx() as con:
+        con.execute("""INSERT INTO provisional_candidates(id, name, party, first_seen_at, source, max_price, state)
+                       VALUES ('speculative_ind', 'Speculative Ind', 'I', ?, 'kalshi:pres', 0.02, 'active')""", (now,))
+    assert not any(x["id"] == "speculative_ind" for x in c.get("/api/candidates").json())
+
+    # Reclassify to Republican if they later run on a major-party ticket.
+    assert c.post(f"/api/candidates/{rock['id']}/party?party=R").status_code == 200
+    rock_r = next(x for x in c.get("/api/candidates").json() if x["id"] == rock["id"])
+    assert rock_r["party"] == "R" and rock_r["party_name"] == "Republican"
+
+    # Security invariant: write endpoints enforce require_writer.
+    monkeypatch.setenv("FORECAST_ENGINE_TOKEN", "secret")
+    assert c.post(f"/api/candidates/{rock['id']}/party?party=D").status_code == 401
+    assert c.post(f"/api/candidates/{rock['id']}/party?party=D",
+                  headers={"Authorization": "Bearer secret"}).status_code == 200
+    assert c.post(f"/api/candidates/{rock['id']}/remove").status_code == 401
+    assert c.post(f"/api/candidates/{rock['id']}/remove",
+                  headers={"Authorization": "Bearer secret"}).status_code == 200
+    assert not any(x["id"] == rock["id"] for x in c.get("/api/candidates").json())
+    assert store.q1("SELECT context FROM unmatched_names WHERE name=?", (name,))["context"] == "dismissed"

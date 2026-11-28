@@ -173,7 +173,7 @@ def _accept(c: Candidate, title: str, qid: str, f: dict, seeded: bool, *, allow_
     label = re.sub(r"\s*\(.*?\)\s*$", "", raw)        # "John McEntee (political aide)" → "John McEntee"
     lp, cp = normalize_name(label).split(), normalize_name(c.name).split()
     parties = {PARTY_QID[p] for p in f["P102"] if p in PARTY_QID}
-    if parties and c.party not in parties:
+    if c.party in ("D", "R") and parties and c.party not in parties:
         return False
     if political:
         return bool(lp and cp and lp[-1] == cp[-1])

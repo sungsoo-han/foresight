@@ -100,8 +100,8 @@ def notices() -> list[S.Notice]:
         out.append(S.Notice(kind="new_name", candidate_id=r["id"], key=f"provisional:{r['id']}",
                             text=f"New name in betting markets: {r['name']} ({r['party']}, up to {r['max_price'] * 100:.1f}%). "
                                  "Added provisionally."))
-    for r in store.q("""SELECT name, source_id, max_price FROM unmatched_names WHERE context='new name in markets'
-                        ORDER BY max_price DESC"""):
+    for r in store.q("""SELECT name, MAX(max_price) AS max_price FROM unmatched_names WHERE context='new name in markets'
+                        GROUP BY name ORDER BY max_price DESC"""):
         out.append(S.Notice(kind="new_name", key=f"unmatched:{r['name']}",
                             text=f"New name in betting markets: {r['name']} ({(r['max_price'] or 0) * 100:.1f}% in the presidency market, "
                                  "not yet in a nomination market)."))

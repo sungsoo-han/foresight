@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CompassPoint } from "../types";
+import { partyColor } from "../format";
 import { useEnter } from "../motion";
 
 /** Four-quadrant political compass, laid out like Samuel's reference image: tinted quadrants, arrowed axes,
@@ -102,7 +103,7 @@ export function QuadrantChart({ points, selected, onSelect }: { points: CompassP
 
 interface Lab { x: number; y: number; anchor: "start" | "end"; leader: boolean; lx: number; ly: number }
 
-const partyFill = (p: CompassPoint) => (p.party === "D" ? "var(--dem)" : "var(--rep)");
+const partyFill = (p: CompassPoint) => partyColor(p.party);
 
 function Dot({ p, on, r, lab, order, onSelect, onFocusChange }: { p: CompassPoint; on: boolean; r: number; lab: Lab; order: number; onSelect: (id: string) => void; onFocusChange: (focused: boolean) => void }) {
   const cx = X(p.x!), cy = Y(p.y!);

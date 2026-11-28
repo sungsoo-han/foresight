@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { IssueResponse } from "../types";
-import { rangeTxt } from "../format";
+import { PARTY_ORDER, partyGroupLabel, rangeTxt } from "../format";
 import { useApi } from "../useApi";
 import { Bone, BoneLines, LoadProblem, Skeleton } from "../components/Skeleton";
 import { EvidenceList, StanceScale, evidenceTally } from "../components/Evidence";
@@ -14,14 +14,16 @@ let knownIssues: IssueResponse["issues"] = [];
 export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: string; onIssue: (i: string) => void; onOpen: (id: string) => void; version?: string }) {
   // Picking another issue keeps the current rows on screen until the new ones arrive, then swaps them.
   const res = useApi<IssueResponse>(`issue:${issue}`, () => api.issue(issue), { version, keep: true });
-  const [party, setParty] = useState<"all" | "D" | "R">("all");
+  const [party, setParty] = useState<"all" | "D" | "R" | "I">("all");
   const data = res.data ?? res.previous;
-  const swapped = useSwapped(data ? `${data.issue_id}:${party}` : null);
+  const hasInd = (data?.rows ?? []).some((r) => r.party === "I");
+  const activeParty = party === "I" && !hasInd ? "all" : party;
+  const swapped = useSwapped(data ? `${data.issue_id}:${activeParty}` : null);
   if (data?.issues.length) knownIssues = data.issues;
   // An issue's pill shows for a party only when at least three of that party's tracked candidates have a scored
   // position and they differ. With "Everyone" it shows if either party passes. Until anything passes (a fresh
   // install still building profiles), every issue stays listed so the page is never empty.
-  const passes = (i: IssueResponse["issues"][number]) => (party === "all" ? (i.parties?.length ?? 0) > 0 : i.parties?.includes(party));
+  const passes = (i: IssueResponse["issues"][number]) => (activeParty === "all" ? (i.parties?.length ?? 0) > 0 : i.parties?.includes(activeParty));
   const admitted = knownIssues.filter(passes);
   const issues = admitted.length ? admitted : knownIssues;
   // An old issue id in a saved link (the list was renamed) follows the id the engine answered with. An issue that
@@ -29,6 +31,7 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
   const renamed = data && data.issue_id !== issue && !knownIssues.some((i) => i.id === issue) ? data.issue_id : null;
   const target = !knownIssues.length ? null : renamed ?? (issues.some((i) => i.id === issue) ? null : issues[0]?.id ?? null);
   useEffect(() => { if (target && target !== issue) onIssue(target); }, [target, issue, onIssue]);
+  useEffect(() => { if (party === "I" && data && !hasInd) setParty("all"); }, [party, data, hasInd]);
   if (!data && !issues.length) {
     return (
       <div className="page">
@@ -41,7 +44,10 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
   // The headline and pills follow the click at once; the rows follow when they have loaded.
   const current = knownIssues.find((i) => i.id === issue);
   const label = current?.inline ?? current?.label ?? data?.issue_label ?? "this issue";
-  const rows = (data?.rows ?? []).filter((r) => party === "all" || r.party === party);
+  const rows = (data?.rows ?? []).filter((r) => activeParty === "all" || r.party === activeParty);
+  const partyPills: readonly (readonly ["all" | "D" | "R" | "I", string])[] = hasInd
+    ? [["all", "Everyone"], ["D", "Democrats"], ["R", "Republicans"], ["I", "Independent / Third Party"]]
+    : [["all", "Everyone"], ["D", "Democrats"], ["R", "Republicans"]];
   return (
     <div className="page">
       <div className="kicker">Issues</div>
@@ -51,20 +57,20 @@ export function IssuesScreen({ issue, onIssue, onOpen, version }: { issue: strin
       </div>
       <div className="pill-row" role="group" aria-label="Party">
         <span className="sans small muted">Show</span>
-        {([["all", "Everyone"], ["D", "Democrats"], ["R", "Republicans"]] as const).map(([k, l]) => (
-          <button key={k} className="pill" aria-pressed={party === k} onClick={() => setParty(k)}>{l}</button>
+        {partyPills.map(([k, l]) => (
+          <button key={k} className="pill" aria-pressed={activeParty === k} onClick={() => setParty(k)}>{l}</button>
         ))}
       </div>
       {res.error && <LoadProblem what="this issue" detail={`${res.error} You can try again, or pick another issue above.`} onRetry={res.reload} />}
       {!data && !res.error && <IssuesSkeleton rowsOnly />}
-      {data && <div key={`${data.issue_id}:${party}`} className={`${swapped ? "swap-in" : ""}${res.data ? "" : " is-leaving"}`} aria-busy={!res.data}>
+      {data && <div key={`${data.issue_id}:${activeParty}`} className={`${swapped ? "swap-in" : ""}${res.data ? "" : " is-leaving"}`} aria-busy={!res.data}>
         {rows.length === 0 && <p className="muted empty-note">No candidates to show for this filter yet.</p>}
-        {(party === "all" ? (["D", "R"] as const) : [party]).map((pk) => {
+        {(activeParty === "all" ? PARTY_ORDER : [activeParty]).map((pk) => {
           const group = rows.filter((r) => r.party === pk);
           if (!group.length) return null;
           return (
-            <section key={pk} className={`issue-group party-${pk}`} aria-label={pk === "D" ? "Democrats" : "Republicans"}>
-              <h2 className={`party-heading party-${pk} issue-group-head`}><span className="party-dot" aria-hidden />{pk === "D" ? "Democrats" : "Republicans"}</h2>
+            <section key={pk} className={`issue-group party-${pk}`} aria-label={partyGroupLabel(pk)}>
+              <h2 className={`party-heading party-${pk} issue-group-head`}><span className="party-dot" aria-hidden />{partyGroupLabel(pk)}</h2>
               <div className="issue-rows">
                 {group.map((r) => (
                   <div key={r.id} className="issue-row">

@@ -35,7 +35,12 @@ export function Portrait({ id, name, size = 120, photoUrl }: { id: string; name:
     return () => clearTimeout(t);
   }, [src, failedSrc, attempt, who]);
 
-  const initials = name.split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join("");
+  const words = name
+    .replace(/['"“”‘’][^'"“”‘’]*['"“”‘’]/g, " ")
+    .split(/\s+/)
+    .map((p) => p.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""))
+    .filter((p) => p && !/^(jr|sr|ii|iii|iv)$/i.test(p));
+  const initials = (words.length >= 2 ? words[0][0] + words[words.length - 1][0] : (words[0] ?? name).slice(0, 2)).toUpperCase();
   const instant = !!src && seen.has(src);
   const show = !!src && !failed;
   const loaded = show && (instant || loadedSrc === src);

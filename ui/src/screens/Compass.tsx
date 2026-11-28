@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { CompassResponse } from "../types";
-import { partyColor } from "../format";
+import { partyColor, partySingular } from "../format";
 import { useApi } from "../useApi";
 import { useSwapped } from "../motion";
 import { Bone, BoneLines, LoadProblem, Skeleton } from "../components/Skeleton";
@@ -63,7 +63,7 @@ export function CompassScreen({ pick, onPick, onOpen, version }: { pick: string 
         {data && pts.length > 0 && !!data.building && <p className="muted small sans">Still placing {data.building} more…</p>}
         {sel && (
           <div key={sel.id} className={`compass-pick${swapped ? " swap-in" : ""}`}>
-            <div className="label" style={{ color: partyColor(sel.party) }}>{sel.party === "D" ? "Democrat" : "Republican"}</div>
+            <div className="label" style={{ color: partyColor(sel.party) }}>{partySingular(sel.party)}</div>
             <h2 className="profile-name" style={{ fontSize: 36 }}>{sel.name}</h2>
             <div className="muted">{sel.quadrant}</div>
             <div className="stats">

@@ -204,7 +204,7 @@ def data_points(cand, inputs: dict, details: dict, cycle_year: int) -> list[S.Da
     Fixed templates over the stored numbers; a source with nothing on them is skipped (FEC says so explicitly)."""
     from .candidates import PARTY_NAMES
     out: list[S.DataPoint] = []
-    party_word = "Democratic" if cand.party == "D" else "Republican"
+    party_word = {"D": "Democratic", "R": "Republican", "I": "Independent / third-party"}.get(cand.party, cand.party)
     nom = (((inputs.get("nomination") or {}).get(cand.party) or {}).get("candidates") or {}).get(cand.id) or {}
     det = (details.get("candidates") or {}).get(cand.id) or {}
 
@@ -218,7 +218,7 @@ def data_points(cand, inputs: dict, details: dict, cycle_year: int) -> list[S.Da
                                     f"{f' ({_ord(rank)} in the field)' if rank else ''} across {poll.get('n_polls', 0)} polls"
                                     f"{latest}.",
                                source="Wikipedia polls", url=src["source_url"] if src else None))
-    if nom.get("market_raw") is not None:
+    if cand.party in ("D", "R") and nom.get("market_raw") is not None:
         r = det.get("market_rank_in_party")
         out.append(S.DataPoint(kind="markets", label="Nomination markets",
                                text=f"Betting markets give them a {nom['market_raw'] * 100:.1f}% chance to win the {party_word} nomination"
@@ -233,8 +233,10 @@ def data_points(cand, inputs: dict, details: dict, cycle_year: int) -> list[S.Da
     nr = nom.get("name_recognition")
     known = f"; about {nr * 100:.0f}% know enough to form an opinion" if nr is not None else ""
     if fav is not None:
-        out.append(S.DataPoint(kind="polls", label="Standing in their party",
-                               text=f"{fav:.0f}% of {PARTY_NAMES.get(cand.party, party_word)}s view them favorably"
+        group_word = "Democrats" if cand.party == "D" else "Republicans" if cand.party == "R" else "voters"
+        fav_label = "Favorability" if cand.party == "I" else "Standing in their party"
+        out.append(S.DataPoint(kind="polls", label=fav_label,
+                               text=f"{fav:.0f}% of {group_word} view them favorably"
                                     f"{f' and {unf:.0f}% unfavorably' if unf is not None else ''}"
                                     f"{known}.",
                                source="Party favorability polls", url=None))
@@ -307,10 +309,15 @@ def signal_line(cid: str, party: str, inputs: dict, reg) -> Optional[str]:
     """Compact "Polls 33.7% · Markets 33% · Votes: more conservative than 80% of the Senate" for list rows."""
     nom = (((inputs.get("nomination") or {}).get(party) or {}).get("candidates") or {}).get(cid) or {}
     bits = []
-    if (nom.get("poll") or {}).get("value") is not None:
-        bits.append(f"Primary polls {nom['poll']['value']:.1f}%")
-    if nom.get("market_raw") is not None:
-        bits.append(f"Nomination markets {nom['market_raw'] * 100:.1f}%")
+    if party == "I":
+        comp = ((inputs.get("comparison") or {}).get(cid) or {}).get("avg")
+        if comp is not None:
+            bits.append(f"Presidency markets {comp * 100:.1f}%")
+    else:
+        if (nom.get("poll") or {}).get("value") is not None:
+            bits.append(f"Primary polls {nom['poll']['value']:.1f}%")
+        if nom.get("market_raw") is not None:
+            bits.append(f"Nomination markets {nom['market_raw'] * 100:.1f}%")
     c = reg.get(cid) if reg else None
     if c is not None and c.bioguide_id:
         v = store.q1("SELECT chamber, chamber_pct FROM voteview WHERE bioguide_id=? AND chamber_pct IS NOT NULL ORDER BY congress DESC LIMIT 1",

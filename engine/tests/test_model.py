@@ -117,3 +117,45 @@ def test_party_odds_identity_late_in_cycle():
     res = central(s, CFG)
     for p in ("D", "R"):
         assert abs(res.party_odds[p][0] - res.p_generic[p][0]) < 0.005
+
+
+def test_independent_candidates_preserve_probabilities_and_market_cap():
+    from forecast.model.run import _range, build
+    s = snapshot()
+    s["candidates"]["ind_a"] = {"name": "Dwayne Johnson", "short": "Johnson", "party": "I", "role": "New in the markets",
+                                "status": "potential", "provisional": False}
+    s["candidates"]["ind_b"] = {"name": "Third Party B", "short": "PartyB", "party": "I", "role": "New in the markets",
+                                "status": "potential", "provisional": False}
+    s["nomination"]["I"] = {
+        "candidates": {
+            "ind_a": {"poll": None, "market": 0.04, "market_raw": 0.04, "market_half_spread": 0.005, "market_rv": None,
+                      "endorsements": 0.0, "endorsement_count": 0, "top_endorser": None, "favorability": None,
+                      "unfavorable": None, "name_recognition": None, "attention_widen": 1.0, "structural": 0.0,
+                      "structural_flags": {}, "early_states": None, "money": None},
+            "ind_b": {"poll": None, "market": 0.01, "market_raw": 0.01, "market_half_spread": 0.005, "market_rv": None,
+                      "endorsements": 0.0, "endorsement_count": 0, "top_endorser": None, "favorability": None,
+                      "unfavorable": None, "name_recognition": None, "attention_widen": 1.0, "structural": 0.0,
+                      "structural_flags": {}, "early_states": None, "money": None},
+        },
+        "first_contest": None, "early_states": [], "tracked_market_sum": 0.05,
+    }
+    s["comparison"]["ind_a"] = {"kalshi": 0.04, "polymarket": 0.04, "avg": 0.04}
+    s["comparison"]["ind_b"] = {"kalshi": 0.01, "polymarket": 0.01, "avg": 0.01}
+
+    c = central(s, CFG)
+    r = ranges(s, CFG)
+    ia, ib = c.ids.index("ind_a"), c.ids.index("ind_b")
+    assert c.p_pres[0, ia] > c.p_pres[0, ib] > 0
+    # Market cap (20%) limits how much the third-party pool moves from base 1% toward 5% market sum.
+    assert c.third_party == pytest.approx(0.8 * 0.01 + 0.2 * 0.05, abs=1e-6)
+    assert sum(c.party_odds[p][0] for p in ("D", "R", "I")) == pytest.approx(1.0, abs=1e-6)
+    total = c.p_pres[0].sum() + sum(c.someone_else_party[p][0] * c.p_generic[p][0] for p in ("D", "R", "I"))
+    assert total == pytest.approx(1.0, abs=1e-6)
+    for i in (ia, ib):
+        rg = _range(c.p_pres[0, i], r.p_pres[:, i])
+        assert rg.lo <= rg.median <= rg.hi
+    # Building a forecast against an older snapshot that had no "I" nomination block must work seamlessly.
+    old = snapshot()
+    f, details = build(s, CFG, {"inputs": old, "board": {"board": []}}, {})
+    assert "ind_a" in details["candidates"] and details["candidates"]["ind_a"]["p_nom"] is None
+    assert f.party.third_party == pytest.approx(c.third_party, abs=1e-6)

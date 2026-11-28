@@ -8,7 +8,8 @@ export function pct(p: number | null | undefined, withSign = true): string {
 export function pctNum(p: number | null | undefined): string { return pct(p, false); }
 export function rangeTxt(r: { lo: number; hi: number } | null | undefined): string {
   if (!r) return "n/a";
-  return `${pctNum(r.lo)}–${pct(r.hi)}`;
+  const lo = pctNum(r.lo), hi = pctNum(r.hi);
+  return lo === hi ? pct(r.hi) : `${lo}–${pct(r.hi)}`;
 }
 export function rangeWords(r: { lo: number; hi: number }): string { return `${pctNum(r.lo)} to ${pct(r.hi)}`; }
 export function points(d: number | null | undefined): string {
@@ -42,4 +43,10 @@ export function longDate(iso: string | null | undefined): string {
   const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
-export const partyColor = (p: string) => (p === "D" ? "var(--dem)" : p === "R" ? "var(--rep)" : "var(--ink-3)");
+export const PARTY_ORDER = ["D", "R", "I"] as const;
+export type PartyKey = (typeof PARTY_ORDER)[number];
+export const partyColor = (p: string) => (p === "D" ? "var(--dem)" : p === "R" ? "var(--rep)" : p === "I" ? "var(--ind)" : "var(--ink-3)");
+export const partyGroupLabel = (p: string) =>
+  p === "D" ? "Democrats" : p === "R" ? "Republicans" : p === "I" ? "Independent / Third Party" : p;
+export const partySingular = (p: string) =>
+  p === "D" ? "Democrat" : p === "R" ? "Republican" : p === "I" ? "Independent / Third Party" : p;

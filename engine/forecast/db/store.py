@@ -115,7 +115,7 @@ def log_unmatched(name: str, source_id: str, price: float | None = None, context
                      VALUES (?,?,?,?,1,?,?)
                      ON CONFLICT(name, source_id) DO UPDATE SET count=count+1, last_seen_at=excluded.last_seen_at,
                        max_price=MAX(COALESCE(max_price,0), COALESCE(excluded.max_price,0)),
-                       context=CASE WHEN context='dismissed' THEN 'dismissed' ELSE COALESCE(excluded.context, context) END""",
+                       context=CASE WHEN context IN ('dismissed', 'tracked') THEN context ELSE COALESCE(excluded.context, context) END""",
                   (name, source_id, t, t, price, context))
 
 

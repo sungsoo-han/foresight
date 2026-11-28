@@ -9,7 +9,7 @@ from .text import fill, ordinal, pct_txt, pts, rule, templates
 
 
 def _party_word(p: str) -> str:
-    return "Democratic" if p == "D" else "Republican"
+    return {"D": "Democratic", "R": "Republican", "I": "Independent / third-party"}.get(p, p)
 
 
 def bullets(cid: str, inputs: dict, details: dict, profile: Optional[dict], board_row: Optional[dict],
@@ -20,7 +20,7 @@ def bullets(cid: str, inputs: dict, details: dict, profile: Optional[dict], boar
         return [], [], T["verdict_rules"][-1]["text"]
     party = cand["party"]
     pw = _party_word(party)
-    C = inputs["nomination"][party]["candidates"]
+    C = ((inputs.get("nomination") or {}).get(party) or {}).get("candidates") or {}
     me = C.get(cid, {})
     det = details.get("candidates", {}).get(cid, {})
     drivers: dict[str, float] = dict(det.get("drivers", {}))
@@ -41,6 +41,8 @@ def bullets(cid: str, inputs: dict, details: dict, profile: Optional[dict], boar
             r = det.get("market_rank_in_party")
             if me.get("market_raw") is None:
                 return None
+            if party == "I":
+                return fill(w["market_pres_ind"], value=pct_txt(me["market_raw"]))
             if r == 1:
                 return fill(w["market_lead"], party=pw, value=pct_txt(me["market_raw"]))
             return fill(w["market_good"], party=pw, value=pct_txt(me["market_raw"]), rank=ordinal(r))
@@ -81,8 +83,14 @@ def bullets(cid: str, inputs: dict, details: dict, profile: Optional[dict], boar
     def lose_text(k: str) -> Optional[str]:
         l = T["lose"]
         if k == "market":
-            return fill(l["market_low"], party=pw, value=pct_txt(me.get("market_raw"))) if me.get("market_raw") is not None else None
+            if me.get("market_raw") is None:
+                return None
+            if party == "I":
+                return fill(l["market_low_ind"], value=pct_txt(me.get("market_raw")))
+            return fill(l["market_low"], party=pw, value=pct_txt(me.get("market_raw")))
         if k == "polls":
+            if party == "I":
+                return None
             v = (me.get("poll") or {}).get("value")
             if v is None:
                 return l["no_polls"]
@@ -137,6 +145,10 @@ def bullets(cid: str, inputs: dict, details: dict, profile: Optional[dict], boar
         add(lose, lose_text(k), k)
     if flags.get("never_national_campaign"):
         add(lose, T["lose"]["no_national"], "profile")
+    if party == "I" and me.get("market_raw") is not None and not win:
+        add(win, fill(T["win"]["market_pres_ind"], value=pct_txt(me["market_raw"])), "market")
+    if party == "I":
+        add(lose, T["lose"]["third_party_hurdle"], "party")
     if cand.get("status") in ("declined", "withdrawn"):
         lose.insert(0, Bullet(text=T["lose"]["declined"], input_id="status"))
     if board_row and "model_market_disagree" in (board_row.get("flags") or []) and len(lose) < 3:

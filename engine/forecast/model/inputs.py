@@ -126,7 +126,7 @@ def gather(reg: Registry, on: Optional[date] = None) -> dict[str, Any]:
     hl = half_life(cfg, on)
     pol = Pollsters()
     exp = float(cfg["longshot_exponent"])
-    active = [c for c in reg if c.active and c.party in ("D", "R")]
+    active = [c for c in reg if c.active and c.party in ("D", "R", "I")]
 
     # Markets (with the order-book summary from market_depth: time-weighted price if adopted, realised volatility)
     micro = _latest_micro()
@@ -237,6 +237,43 @@ def gather(reg: Registry, on: Optional[date] = None) -> dict[str, Any]:
         tracked_sum = sum(nom[party][cid]["raw_avg"] for cid in cands if cid in nom[party])
         nomination[party] = {"candidates": cands, "first_contest": first, "early_states": early_states,
                              "tracked_market_sum": tracked_sum}
+
+    # Independent / third-party contenders (no primary nomination market; presidency market + endorsements/money/fav).
+    cands_i = {}
+    for c in active:
+        if c.party != "I":
+            continue
+        fav = manual.get(("in_party_fav", c.id))
+        m = money.get(c.id)
+        mval = None
+        if m and (m.get("small_donor_receipts") is not None or m.get("cash_on_hand") is not None):
+            mval = 0.7 * math.log1p(m.get("small_donor_receipts") or 0) + 0.3 * math.log1p(m.get("cash_on_hand") or 0)
+        pm = pres.get(c.id)
+        pvs = pv_stats.get(c.id)
+        spike = bool(pvs and spike_ratio > 0 and pvs["median"] >= 50 and pvs["recent"] >= spike_ratio * pvs["median"])
+        cands_i[c.id] = {
+            "poll": None,
+            "market": pm["p"] if pm else None,
+            "market_raw": pm["raw_avg"] if pm else None,
+            "market_half_spread": pm["half_spread"] if pm else None,
+            "market_rv": pm.get("rv") if pm else None,
+            "endorsements": endorse.get(c.id, 0.0),
+            "endorsement_count": endorse_n.get(c.id, 0),
+            "top_endorser": top_endorser.get(c.id, (0, None))[1],
+            "favorability": (fav["favorable"] - fav["unfavorable"]) if fav else None,
+            "unfavorable": fav["unfavorable"] if fav else None,
+            "name_recognition": (1 - (fav["no_opinion"] or 0) / 100) if fav and fav.get("no_opinion") is not None else None,
+            "pageviews_median": pvs["median"] if pvs else None,
+            "attention_widen": spike_widen if spike else 1.0,
+            "structural": structural.get(c.id, 0.0),
+            "structural_flags": structural_flags.get(c.id, {}),
+            "early_states": None,
+            "early_states_n": None,
+            "money": mval,
+        }
+    tracked_i_sum = sum(pres[cid]["raw_avg"] for cid in cands_i if cid in pres)
+    nomination["I"] = {"candidates": cands_i, "first_contest": None, "early_states": [],
+                       "tracked_market_sum": tracked_i_sum}
 
     # Party race inputs
     appr_rows = [dict(r) for r in store.q("SELECT pollster, end_date, sample_size, population, approve, disapprove FROM approval_polls")]

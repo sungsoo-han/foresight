@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import { api } from "../api";
+import { useEffect, useState } from "react";
+import { api, READ_ONLY } from "../api";
 import type { CandidateBasic, Forecast, Profile } from "../types";
-import { longDate, partyColor, pct, rangeTxt, share } from "../format";
+import { longDate, partyColor, partySingular, pct, rangeTxt, share } from "../format";
 import { linkLabels } from "../links";
 import { useApi } from "../useApi";
 import { Flash, useSwapped } from "../motion";
@@ -12,9 +12,13 @@ import { SourceLink } from "../components/SourceLink";
 import { EvidenceList, StanceScale } from "../components/Evidence";
 import { Bone, BoneLines, LoadProblem, Skeleton } from "../components/Skeleton";
 
-interface Props { forecast: Forecast | null; id: string | null; onOpen: (id: string | null) => void; onCompass: (id: string) => void; onIssue: (issue: string) => void }
+interface Props {
+  forecast: Forecast | null; id: string | null; onOpen: (id: string | null) => void;
+  onCompass: (id: string) => void; onIssue: (issue: string) => void;
+  onChanged?: () => void; readOnly?: boolean;
+}
 
-export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue }: Props) {
+export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue, onChanged, readOnly = READ_ONLY }: Props) {
   const version = forecast?.created_at;
   const roster = useApi<CandidateBasic[]>("candidates", () => api.candidates(), { version });
   // Switching between profiles keeps the one on screen until the next has arrived, then swaps them.
@@ -30,51 +34,71 @@ export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue }: P
   }, [prof.data, reloadProf]);
   const swapped = useSwapped(profile?.basic.id ?? null);     // chip clicks slide the next profile in
 
-  const parties: { key: string; label: string }[] = [{ key: "D", label: "Democrats" }, { key: "R", label: "Republicans" }];
+  const majorParties: { key: string; label: string }[] = [{ key: "D", label: "Democrats" }, { key: "R", label: "Republicans" }];
+  const switcherParties: { key: string; label: string }[] = [
+    ...majorParties,
+    { key: "I", label: "Ind. / 3rd Party" },
+  ];
   const byParty = (p: string) => list.filter((c) => c.party === p);     // everyone stays listed; out-of-race last
+  const indList = byParty("I");
+  const hasInd = indList.length > 0;
+  const visibleParties = hasInd ? [...majorParties, { key: "I", label: "Independent / Third Party" }] : majorParties;
+
+  const renderCard = (c: CandidateBasic) => (
+    <li key={c.id}>
+      <button className="cand-card" onClick={() => onOpen(c.id)}>
+        <Portrait id={c.id} name={c.name} size={44} photoUrl={c.photo_url} />
+        <span className="cand-card-text">
+          <span className="cand-name">{c.name}{c.provisional && <span className="tag">New</span>}
+            {(c.status === "declined" || c.status === "withdrawn") && <span className="tag">{c.status}</span>}</span>
+          <span className="cand-sub">{c.role}</span>
+        </span>
+        <span className="cand-card-chance num">{c.p_pres ? rangeTxt(c.p_pres) : "n/a"}{c.rank && <span className="muted small sans"> · #{c.rank}</span>}</span>
+      </button>
+    </li>
+  );
 
   if (!id) {
     return (
-      <div className="page">
+      <div className={`page candidates-page${hasInd ? " has-ind" : ""}`}>
         <div className="kicker">Candidates</div>
         <h1 className="headline page-headline">Every contender we track, <span className="tail">grouped by party and chance to win.</span></h1>
         {roster.error && <LoadProblem what="the candidates" detail={roster.error} onRetry={roster.reload} />}
         {roster.loading && <IndexSkeleton />}
         {roster.data && roster.data.length === 0 && <p className="muted empty-note">No candidates yet. They will appear here after the first refresh.</p>}
-        {list.length > 0 && <div className="party-columns">
-          {parties.map((p) => (
-            <section key={p.key} className="party-section" aria-labelledby={`sec-${p.key}`}>
-              <h2 id={`sec-${p.key}`} className={`party-heading party-${p.key}`}><span className="party-dot" aria-hidden />{p.label}</h2>
-              {byParty(p.key).length === 0 && <p className="muted small empty-note">No candidates tracked in this party yet.</p>}
-              <ul className="cand-cards">
-                {byParty(p.key).map((c) => (
-                  <li key={c.id}>
-                    <button className="cand-card" onClick={() => onOpen(c.id)}>
-                      <Portrait id={c.id} name={c.name} size={44} photoUrl={c.photo_url} />
-                      <span className="cand-card-text">
-                        <span className="cand-name">{c.name}{c.provisional && <span className="tag">New</span>}
-                          {(c.status === "declined" || c.status === "withdrawn") && <span className="tag">{c.status}</span>}</span>
-                        <span className="cand-sub">{c.role}</span>
-                      </span>
-                      <span className="cand-card-chance num">{c.p_pres ? rangeTxt(c.p_pres) : "n/a"}{c.rank && <span className="muted small sans"> · #{c.rank}</span>}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>}
+        {list.length > 0 && (
+          <div className={`party-columns${hasInd ? " has-ind" : ""}`}>
+            {visibleParties.map((p) => (
+              <section key={p.key} className={`party-section${p.key === "I" ? " party-section-ind" : ""}`} aria-labelledby={`sec-${p.key}`}>
+                <h2 id={`sec-${p.key}`} className={`party-heading party-${p.key}`}><span className="party-dot" aria-hidden />{p.label}</h2>
+                {byParty(p.key).length === 0 && <p className="muted small empty-note">No candidates tracked in this party yet.</p>}
+                <ul className="cand-cards">{byParty(p.key).map(renderCard)}</ul>
+              </section>
+            ))}
+          </div>
+        )}
         {list.length > 0 && <p className="footnote page-foot">Each range shows a candidate's likely chance of winning the presidency. Candidates who say they will not run
           stay listed here after you confirm the update in Notices, so their past numbers are kept.</p>}
       </div>
     );
   }
 
+  const handlePartyChanged = () => {
+    roster.reload();
+    prof.reload();
+    onChanged?.();
+  };
+  const handleRemoved = () => {
+    onOpen(null);
+    roster.reload();
+    onChanged?.();
+  };
+
   return (
     <div className="page profile">
       <nav className="switcher" aria-label="Switch candidate">
         <button className="linkbtn switcher-back sans small" onClick={() => onOpen(null)}>← All candidates</button>
-        {parties.map((p) => {
+        {switcherParties.map((p) => {
           // Each party's leaders in order of chance (the list arrives sorted), same count per party so the rows
           // balance; people who are out of the race only appear if you're viewing them.
           const PER_PARTY = 8;
@@ -99,23 +123,86 @@ export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue }: P
       {prof.error && <LoadProblem what="this profile" detail={prof.error} onRetry={prof.reload} />}
       {profile && !prof.error && (
         <div key={profile.basic.id} className={`${swapped ? "swap-in" : "fade-in"}${prof.data ? "" : " is-leaving"}`} aria-busy={!prof.data}>
-          <ProfileView p={profile} onCompass={onCompass} onIssue={onIssue} />
+          <ProfileView p={profile} onCompass={onCompass} onIssue={onIssue} onPartyChanged={handlePartyChanged} onRemoved={handleRemoved} readOnly={readOnly} />
         </div>
       )}
     </div>
   );
 }
 
-function ProfileView({ p, onCompass, onIssue }: { p: Profile; onCompass: (id: string) => void; onIssue: (issue: string) => void }) {
+function ProfileView({ p, onCompass, onIssue, onPartyChanged, onRemoved, readOnly }: {
+  p: Profile; onCompass: (id: string) => void; onIssue: (issue: string) => void;
+  onPartyChanged: () => void; onRemoved: () => void; readOnly: boolean;
+}) {
   const b = p.basic;
   const srcs = p.sources;
   const s = p.stats;
+  const [editingParty, setEditingParty] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [savingParty, setSavingParty] = useState(false);
+  const [partyErr, setPartyErr] = useState<string | null>(null);
+  const changeParty = async (next: "D" | "R" | "I") => {
+    if (next === b.party) { setEditingParty(false); return; }
+    setSavingParty(true); setPartyErr(null);
+    try {
+      await api.setCandidateParty(b.id, next);
+      setEditingParty(false);
+      onPartyChanged();
+    } catch (e) {
+      setPartyErr(String((e as Error).message ?? e));
+    } finally {
+      setSavingParty(false);
+    }
+  };
+  const remove = async () => {
+    setSavingParty(true); setPartyErr(null);
+    try {
+      await api.removeCandidate(b.id);
+      onRemoved();
+    } catch (e) {
+      setPartyErr(String((e as Error).message ?? e));
+      setSavingParty(false);
+    }
+  };
   return (
     <article className="profile-body">
       <header className="profile-head">
         <Portrait id={b.id} name={b.name} size={120} photoUrl={b.photo_url} />
         <div className="profile-id">
-          <div className="label" style={{ color: partyColor(b.party) }}>{b.party_name}{b.provisional && " · New in the markets"}</div>
+          <div className="profile-party-row">
+            <div className="label" style={{ color: partyColor(b.party) }}>{b.party_name}{b.provisional && " · New in the markets"}</div>
+            {!readOnly && !editingParty && !confirmRemove && (
+              <>
+                <button className="linkbtn sans small muted" onClick={() => setEditingParty(true)}>Change party</button>
+                {b.from_market && (
+                  <button className="linkbtn sans small muted" onClick={() => setConfirmRemove(true)}>Remove</button>
+                )}
+              </>
+            )}
+            {!readOnly && editingParty && (
+              <span className="party-edit" role="group" aria-label="Change party">
+                {(["D", "R", "I"] as const).map((pk) => {
+                  const lockedInd = pk === "I" && b.party !== "I" && b.status !== "declared" && b.status !== "nominee";
+                  return (
+                    <button key={pk} className="chip" aria-pressed={b.party === pk} disabled={savingParty || lockedInd}
+                      title={lockedInd ? "Independent / third-party is only available once this candidate has officially declared." : undefined}
+                      onClick={() => changeParty(pk)}>
+                      {partySingular(pk)}
+                    </button>
+                  );
+                })}
+                <button className="linkbtn sans small muted" disabled={savingParty} onClick={() => { setEditingParty(false); setPartyErr(null); }}>Cancel</button>
+              </span>
+            )}
+            {!readOnly && confirmRemove && (
+              <span className="party-edit" role="group" aria-label="Confirm removal">
+                <span className="sans small muted">Remove from forecast?</span>
+                <button className="chip" disabled={savingParty} onClick={remove}>Remove</button>
+                <button className="linkbtn sans small muted" disabled={savingParty} onClick={() => { setConfirmRemove(false); setPartyErr(null); }}>Cancel</button>
+              </span>
+            )}
+          </div>
+          {partyErr && <div className="small sans" style={{ color: "var(--down)" }} role="alert">{partyErr}</div>}
           <h1 className="profile-name">{b.name}</h1>
           <div className="muted sans">{b.role}{b.status !== "potential" && <> · <span className="tag">{b.status}</span></>}</div>
         </div>
@@ -176,10 +263,11 @@ function ProfileView({ p, onCompass, onIssue }: { p: Profile; onCompass: (id: st
             </section>
           )}
           <div className="stats">
-            <Stat label="Chance to win the nomination" value={pct(s.p_nom)} />
-            <Stat label="Party's chance if nominated" value={pct(s.p_party_if_nom)} />
-            <Stat label="Primary poll average" value={share(s.poll_avg)} />
-            <Stat label="Nomination market" value={pct(s.market_nom)} />
+            {b.party !== "I" && <Stat label="Chance to win the nomination" value={pct(s.p_nom)} />}
+            {b.party !== "I" && <Stat label="Party's chance if nominated" value={pct(s.p_party_if_nom)} />}
+            {b.party !== "I" && <Stat label="Primary poll average" value={share(s.poll_avg)} />}
+            {b.party !== "I" && <Stat label="Nomination market" value={pct(s.market_nom)} />}
+            {b.party === "I" && <Stat label="Ind. / 3rd party odds" value={pct(s.p_party_if_nom)} />}
             <Stat label="Presidency markets" value={pct(s.market_pres)} />
             <Stat label="Major endorsements" value={s.endorsements != null ? String(s.endorsements) : "n/a"} />
           </div>
