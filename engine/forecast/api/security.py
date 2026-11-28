@@ -88,6 +88,13 @@ def require_writer(authorization: str | None = Header(default=None)) -> None:
         raise HTTPException(status_code=401, detail="Missing or wrong engine token.")
 
 
+def require_direct_refresh(authorization: str | None = Header(default=None)) -> None:
+    """Direct manual refresh is allowed only when writable and no admin password is configured."""
+    require_writer(authorization)
+    if has_admin_password():
+        raise HTTPException(status_code=403, detail="Manual refresh requires the admin password.")
+
+
 def require_admin(request: Request, authorization: str | None = Header(default=None)) -> None:
     """Password check for emergency refreshes (works even in read-only mode), with per-IP brute-force throttling."""
     pw_hash = admin_password_hash()

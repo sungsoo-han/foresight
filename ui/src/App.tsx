@@ -59,12 +59,26 @@ export default function App() {
   const refreshing = !!job && !job.done;
   const busy = useRef(false);
   const [checking, setChecking] = useState(false);     // website: re-reading the server's latest numbers
+  const [healthLoaded, setHealthLoaded] = useState(false);
+  const [serverReadOnly, setServerReadOnly] = useState(false);
   const [canEmergency, setCanEmergency] = useState(false);
   const [scheduleMins, setScheduleMins] = useState(240);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
+  const [emergencyOnly, setEmergencyOnly] = useState<string[]>([]);
+
+  const effectiveReadOnly = READ_ONLY || serverReadOnly;
+  const passwordRequired = !healthLoaded || effectiveReadOnly || canEmergency;
 
   const [panel, setPanel] = useState<"manual" | "notices" | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const checkHealth = useCallback(() => {
+    api.health().then((h) => {
+      setHealthLoaded(true);
+      if (typeof h.read_only === "boolean") setServerReadOnly(h.read_only);
+      if (typeof h.emergency_refresh === "boolean") setCanEmergency(h.emergency_refresh);
+      if (typeof h.auto_refresh_minutes === "number" && h.auto_refresh_minutes > 0) setScheduleMins(h.auto_refresh_minutes);
+    }).catch(() => {});
+  }, []);
   const load = useCallback(async () => {
     try {
       setForecast(await api.forecast());
@@ -99,8 +113,17 @@ export default function App() {
     await load();
   }, [load]);
 
+  const openEmergency = useCallback((only: string[] = []) => {
+    setEmergencyOnly(only);
+    setEmergencyOpen(true);
+  }, []);
+
   const refresh = useCallback(async (force = false, only: string[] = [], quiet = false) => {
-    if (READ_ONLY) {                           // website: the server refreshes; we just re-read
+    if (canEmergency) {
+      if (!quiet) openEmergency(only);
+      return;
+    }
+    if (passwordRequired) {                    // read-only / server-scheduled: re-read the server's latest numbers
       if (busy.current) return;
       busy.current = true;
       setChecking(true);
@@ -129,11 +152,12 @@ export default function App() {
     } finally {
       busy.current = false;
     }
-  }, [load, trackJob]);
+  }, [canEmergency, load, openEmergency, passwordRequired, trackJob]);
 
   const startEmergency = useCallback(async (password: string, force: boolean) => {
-    const { job_id } = await api.emergencyRefresh(password, force);
+    const { job_id } = await api.emergencyRefresh(password, force, emergencyOnly);
     setEmergencyOpen(false);
+    setEmergencyOnly([]);
     if (busy.current) return;
     busy.current = true;
     setRefreshError(null);
@@ -148,39 +172,43 @@ export default function App() {
     } finally {
       busy.current = false;
     }
-  }, [load, trackJob]);
+  }, [emergencyOnly, load, trackJob]);
 
   useEffect(() => {
     load();
-    api.health().then((h) => {
-      if (typeof h.emergency_refresh === "boolean") setCanEmergency(h.emergency_refresh);
-      if (typeof h.auto_refresh_minutes === "number" && h.auto_refresh_minutes > 0) setScheduleMins(h.auto_refresh_minutes);
-    }).catch(() => {});
-  }, [load]);
+    checkHealth();
+  }, [checkHealth, load]);
 
-  // First launch with an empty database: pull the first numbers automatically.
-  useEffect(() => { if (!READ_ONLY && forecast?.is_seed && !busy.current && !job) refresh(false, [], true); }, [forecast?.is_seed, job, refresh]);
-  // Website with nothing to show yet (the server hasn't finished its first pull): keep looking until it has.
+  // If the sidecar took longer than health's initial timeout on cold start, fetch health once forecast connects.
   useEffect(() => {
-    if (!READ_ONLY || !forecast?.is_seed) return;
+    if (forecast && !healthLoaded) checkHealth();
+  }, [checkHealth, forecast, healthLoaded]);
+
+  // First launch with an empty database: pull the first numbers automatically when direct refresh is enabled.
+  useEffect(() => {
+    if (healthLoaded && !passwordRequired && forecast?.is_seed && !busy.current && !job) refresh(false, [], true);
+  }, [forecast?.is_seed, healthLoaded, job, passwordRequired, refresh]);
+  // Server/sidecar scheduler handles the initial pull when direct refresh is locked; poll until numbers arrive.
+  useEffect(() => {
+    if (!passwordRequired || !forecast?.is_seed) return;
     const t = setInterval(load, 20 * 1000);
     return () => clearInterval(t);
-  }, [forecast?.is_seed, load]);
+  }, [forecast?.is_seed, load, passwordRequired]);
 
   // If the engine looked down, keep checking quietly and recover on its own as soon as it answers.
   useEffect(() => {
     if (!engineDown) return;
-    const t = setInterval(() => { api.health().then(() => load()).catch(() => {}); }, 4000);
+    const t = setInterval(() => { api.health().then(() => { checkHealth(); load(); }).catch(() => {}); }, 4000);
     return () => clearInterval(t);
-  }, [engineDown, load]);
+  }, [checkHealth, engineDown, load]);
 
   // Quiet auto-refresh on schedule while open; relabel "Updated x ago" every 30 s.
   useEffect(() => {
-    const pollMs = READ_ONLY ? 15 * 60 * 1000 : scheduleMins * 60 * 1000;
-    const a = setInterval(() => (READ_ONLY ? load() : refresh(false, [], true)), pollMs);
+    const pollMs = passwordRequired ? 15 * 60 * 1000 : scheduleMins * 60 * 1000;
+    const a = setInterval(() => (passwordRequired ? load() : refresh(false, [], true)), pollMs);
     const b = setInterval(() => setTick((t) => t + 1), 30 * 1000);
     return () => { clearInterval(a); clearInterval(b); };
-  }, [refresh, load, scheduleMins]);
+  }, [load, passwordRequired, refresh, scheduleMins]);
 
   // ⌘R comes from the Mac app's native menu (it emits "menu-refresh"). In a browser ⌘R stays the browser's own
   // reload: the page never takes over browser shortcuts.
@@ -189,11 +217,14 @@ export default function App() {
     let unlisten: (() => void) | undefined;
     let cancelled = false;
     import("@tauri-apps/api/event").then(({ listen }) =>
-      listen<boolean>("menu-refresh", (ev) => refresh(!!ev.payload)).then((u) => {
+      listen<boolean>("menu-refresh", (ev) => {
+        if (canEmergency) openEmergency([]);
+        else if (!passwordRequired) refresh(!!ev.payload);
+      }).then((u) => {
         if (cancelled) u(); else unlisten = u;   // StrictMode mounts twice: drop the stale listener
       }));
     return () => { cancelled = true; unlisten?.(); };
-  }, [refresh]);
+  }, [canEmergency, openEmergency, passwordRequired, refresh]);
 
   // ⌘1–⌘5 switch between the sidebar's sections, in the Mac app only (in a browser those keys switch tabs).
   useEffect(() => {
@@ -225,9 +256,9 @@ export default function App() {
   const cadenceLabel = scheduleMins >= 60 && scheduleMins % 60 === 0 ? `${scheduleMins / 60} h` : `${scheduleMins} min`;
   const updatedLabel = refreshing ? "Updating markets, polls, and economy…"
     : checking ? "Checking for updates…"
-    : forecast && !forecast.is_seed ? (READ_ONLY ? `Updated ${agoText(forecast.created_at)} · auto-updates every ${cadenceLabel}` : `Updated ${agoText(forecast.created_at)}`)
+    : forecast && !forecast.is_seed ? (passwordRequired ? `Updated ${agoText(forecast.created_at)} · auto-updates every ${cadenceLabel}` : `Updated ${agoText(forecast.created_at)}`)
     : !forecast ? ""
-    : READ_ONLY ? "Waiting for the first numbers" : "Not refreshed yet";
+    : passwordRequired ? "Waiting for the first numbers" : "Not refreshed yet";
   // Screens that show the pull history re-read it when the forecast changes or any refresh job ends (a job that only
   // fetched photos or retried failed sources finishes without a new forecast).
   const dataVersion = `${forecast?.created_at ?? ""}|${job?.done ? (job.finished_at ?? job.job_id) : ""}`;
@@ -235,7 +266,8 @@ export default function App() {
   return (
     <div className={`app ${api.inTauri() ? "tauri" : "web"}`}>
       <Toolbar updatedLabel={updatedLabel} refreshing={refreshing || checking} onRefresh={refresh} appName={forecast?.app_name ?? "ForeSight"} cycleYear={forecast?.cycle_year}
-        job={job} hideProgress={!forecast || forecast.is_seed} canEmergency={canEmergency} onEmergency={() => setEmergencyOpen(true)} />
+        job={job} hideProgress={!forecast || forecast.is_seed} healthLoaded={healthLoaded} passwordRequired={passwordRequired}
+        canEmergency={canEmergency} onEmergency={() => openEmergency([])} />
       <div className="body">
         <Sidebar onRetry={(ids) => refresh(false, ids)} refreshing={refreshing} job={job} ready={!!forecast} view={view} onView={(v) => { if (v === "candidates") setCand(null); setView(v); }} sources={forecast?.sources ?? []} notices={forecast?.notices ?? []}
           onManual={() => setPanel("manual")} onNotices={() => setPanel("notices")} />
@@ -260,8 +292,8 @@ export default function App() {
       <Dialog open={panel === "notices"} onClose={() => setPanel(null)} title="Notices" wide>
         <Notices notices={forecast?.notices ?? []} onChanged={load} />
       </Dialog>
-      <Dialog open={emergencyOpen} onClose={() => setEmergencyOpen(false)} title="Emergency refresh">
-        {emergencyOpen && <EmergencyRefreshForm onSubmit={startEmergency} onCancel={() => setEmergencyOpen(false)} />}
+      <Dialog open={emergencyOpen} onClose={() => { setEmergencyOpen(false); setEmergencyOnly([]); }} title="Manual refresh">
+        {emergencyOpen && <EmergencyRefreshForm onSubmit={startEmergency} onCancel={() => { setEmergencyOpen(false); setEmergencyOnly([]); }} />}
       </Dialog>
     </div>
   );
@@ -290,7 +322,7 @@ function EmergencyRefreshForm({ onSubmit, onCancel }: { onSubmit: (password: str
   return (
     <form className="form" onSubmit={submit}>
       <p className="muted small sans" style={{ margin: 0 }}>
-        Run an immediate live pull outside the 4-hour schedule. Requires the server admin password.
+        Run an immediate live pull outside the 4-hour schedule. Requires the admin password.
       </p>
       <label className="field">
         <span className="sans small muted">Admin password</span>
@@ -304,7 +336,7 @@ function EmergencyRefreshForm({ onSubmit, onCancel }: { onSubmit: (password: str
       <div className="field-row" style={{ justifyContent: "flex-end", marginTop: 4 }}>
         <button type="button" className="btn" onClick={onCancel} disabled={submitting}>Cancel</button>
         <button type="submit" className="btn" disabled={submitting || !password.trim()}>
-          {submitting ? "Starting…" : "Run emergency refresh"}
+          {submitting ? "Starting…" : "Run manual refresh"}
         </button>
       </div>
     </form>

@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 
 from . import schemas as S
-from .security import allowed_origins, has_admin_password, read_only, require_admin, require_writer
+from .security import allowed_origins, has_admin_password, read_only, require_admin, require_direct_refresh, require_writer
 from .. import freshness, refresh
 from ..clean.validate import validate_manual
 from ..config_loader import current_cycle, settings
@@ -90,7 +90,7 @@ def create_app(schedule: bool = False) -> FastAPI:
     def forecast() -> S.Forecast:
         return latest_forecast()
 
-    @app.post("/api/refresh", response_model=S.RefreshStarted, dependencies=[Depends(require_writer)])
+    @app.post("/api/refresh", response_model=S.RefreshStarted, dependencies=[Depends(require_direct_refresh)])
     def start_refresh(force: bool = Query(False), only: str = Query("")) -> S.RefreshStarted:
         ids = [s.strip() for s in only.split(",") if s.strip()]
         return S.RefreshStarted(job_id=refresh.start(force=force, only=ids or None).id)

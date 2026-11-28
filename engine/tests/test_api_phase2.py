@@ -96,6 +96,24 @@ def test_emergency_refresh_password_and_rate_limit(monkeypatch):
     security.reset_admin_failures()
 
 
+def test_direct_refresh_blocked_when_admin_password_configured(monkeypatch):
+    from forecast import refresh
+    from forecast.api import security
+
+    security.reset_admin_failures()
+    monkeypatch.delenv("FORECAST_READ_ONLY", raising=False)
+    monkeypatch.setenv("FORECAST_ADMIN_PASSWORD_HASH", security.hash_admin_password("local-pass"))
+    c = client()
+    # Even when not read-only (e.g. local Mac app), /api/refresh is blocked once an admin password is set.
+    assert c.post("/api/refresh").status_code == 403
+    started = []
+    monkeypatch.setattr(refresh, "start", lambda force=False, wait=False, only=None: (started.append((force, only)) or type("J", (), {"id": "job456"})()))
+    ok = c.post("/api/refresh/emergency?force=true", headers={"Authorization": "Bearer local-pass"})
+    assert ok.status_code == 200 and ok.json()["job_id"] == "job456"
+    assert started == [(True, None)]
+    security.reset_admin_failures()
+
+
 def test_prune_old_records_keeps_last_24h_and_latest_snapshots():
     from datetime import datetime, timezone
 
