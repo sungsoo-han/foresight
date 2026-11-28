@@ -77,8 +77,8 @@ export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue, onC
             ))}
           </div>
         )}
-        {list.length > 0 && <p className="footnote page-foot">Each range shows a candidate's likely chance of winning the presidency. Candidates who say they will not run
-          stay listed here after you confirm the update in Notices, so their past numbers are kept.</p>}
+        {list.length > 0 && <p className="footnote page-foot">Each range shows a candidate's likely chance of winning the presidency. Candidates who have declined to run
+          or withdrawn stay listed here with their past numbers, and return automatically if they re-enter the race.</p>}
       </div>
     );
   }

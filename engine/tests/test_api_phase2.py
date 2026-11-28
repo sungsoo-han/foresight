@@ -56,13 +56,66 @@ def test_cors_allows_only_known_origins():
 def test_status_proposal_accept_changes_status():
     c = client()
     from forecast.refresh import propose_status
-    propose_status("haley", "potential", "declined", "Wikipedia: listed under “Declined to run”", "https://x")
+    propose_status("haley", "potential", "declined", "Wikipedia: listed under “Declined to run”", "https://x#Candidates")
+    # Re-proposing updates source_url in place without duplicating the notice.
+    propose_status("haley", "potential", "declined", "Wikipedia: listed under “Declined to run”", "https://x#Declined_to_run:~:text=Nikki%20Haley")
     notes = c.get("/api/notices").json()
-    key = next(n["key"] for n in notes if n["kind"] == "status_change")
-    assert "Nikki Haley" in next(n["text"] for n in notes if n["kind"] == "status_change")
+    note = next(n for n in notes if n["kind"] == "status_change")
+    key = note["key"]
+    assert "Nikki Haley" in note["text"]
+    assert note["source_url"] == "https://x#Declined_to_run:~:text=Nikki%20Haley"
     assert c.post(f"/api/notices/{key}?accept=true").status_code == 200
     assert store.q1("SELECT status FROM status_overrides WHERE candidate_id='haley'")["status"] == "declined"
     assert next(x for x in c.get("/api/candidates").json() if x["id"] == "haley")["status"] == "declined"
+
+
+def test_store_status_auto_removes_restores_and_flags_uncertain():
+    c = client()
+    from forecast.db.content import current_registry
+    from forecast.refresh import store_status
+    from forecast.scrapers.records import ScrapeResult, StatusRecord
+
+    # 1. Confident declined auto-removes; uncertain declined queues a deep-linked notice for human review.
+    res1 = ScrapeResult(
+        source_id="status",
+        meta={"parsed_parties": ["D", "R"]},
+        records=[
+            StatusRecord(raw_name="Jon Ossoff", party="D", status="declined", candidate_id="ossoff",
+                         evidence="Wikipedia: listed under “Declined to run”",
+                         source_url="https://en.wikipedia.org/wiki/Dem#Declined_to_run:~:text=Jon%20Ossoff",
+                         confident=True),
+            StatusRecord(raw_name="Tim Walz", party="D", status="declined", candidate_id="walz",
+                         evidence="Wikipedia: listed under “Declined to run”",
+                         source_url="https://en.wikipedia.org/wiki/Dem#Declined_to_run:~:text=Tim%20Walz",
+                         confident=False, uncertainty_reason="no citation on Wikipedia"),
+        ],
+    )
+    store_status("status", res1, current_registry())
+    cands = {x["id"]: x for x in c.get("/api/candidates").json()}
+    assert cands["ossoff"]["status"] == "declined"
+    assert cands["walz"]["status"] == "potential"
+    notes = [n for n in c.get("/api/notices").json() if n["kind"] == "status_change"]
+    assert len(notes) == 1 and notes[0]["candidate_id"] == "walz"
+    assert "needs review (no citation on Wikipedia)" in notes[0]["text"]
+    assert notes[0]["source_url"] == "https://en.wikipedia.org/wiki/Dem#Declined_to_run:~:text=Tim%20Walz"
+
+    # 2. Dismissing a notice prevents future refreshes from auto-removing that candidate.
+    assert c.post(f"/api/notices/{notes[0]['key']}?accept=false").status_code == 200
+    res2 = ScrapeResult(
+        source_id="status",
+        meta={"parsed_parties": ["D"]},
+        records=[
+            StatusRecord(raw_name="Tim Walz", party="D", status="declined", candidate_id="walz",
+                         evidence="Wikipedia: listed under “Declined to run”",
+                         source_url="https://en.wikipedia.org/wiki/Dem#Declined_to_run:~:text=Tim%20Walz",
+                         confident=True),
+        ],
+    )
+    store_status("status", res2, current_registry())
+    cands2 = {x["id"]: x for x in c.get("/api/candidates").json()}
+    assert cands2["walz"]["status"] == "potential"
+    # 3. Meanwhile Ossoff disappeared from Declined to run on a parsed D page -> automatically restored!
+    assert cands2["ossoff"]["status"] == "potential"
 
 
 def test_emergency_refresh_password_and_rate_limit(monkeypatch):

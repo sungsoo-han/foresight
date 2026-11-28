@@ -239,14 +239,20 @@ def store_fec(sid: str, res: ScrapeResult, reg: Registry) -> tuple[int, list[str
                            small_donor_receipts, coverage_end_date, flag) VALUES (?,?,?,?,?,?,?,?)""",
                         (r["candidate_id"], r["fec_candidate_id"], t, r["receipts"], r["cash_on_hand"],
                          r["small_donor_receipts"], r["coverage_end_date"], r["flag"]))
-    # Filing with the FEC is evidence of a declared run: propose it (Samuel accepts).
+    # Filing with the FEC is official evidence of a declared run: auto-apply unless the user dismissed it.
     yr = current_cycle().year
+    proposals = {r["key"]: r["resolved"] for r in store.q("SELECT key, resolved FROM status_proposals")}
     for r in c.rows:
         cand = reg.get(r["candidate_id"])
         if cand and cand.status not in ("declared", "nominee"):
-            propose_status(r["candidate_id"], cand.status, "declared",
-                           f"Filed FEC Form 2 as a {yr} presidential candidate ({r['fec_candidate_id']})",
-                           f"https://www.fec.gov/data/candidate/{r['fec_candidate_id']}/")
+            if proposals.get(f"{cand.id}:declared") == "dismissed":
+                continue
+            apply_status_auto(
+                cand.id, cand.status, "declared",
+                f"Filed FEC Form 2 as a {yr} presidential candidate ({r['fec_candidate_id']})",
+                f"https://www.fec.gov/data/candidate/{r['fec_candidate_id']}/",
+            )
+            cand.status = "declared"
     for raw, why in c.rejects:
         store.reject(sid, raw, why)
     return len(c.rows), c.flags
@@ -256,18 +262,69 @@ def propose_status(cid: str, current: str, proposed: str, evidence: str, url: st
     key = f"{cid}:{proposed}"
     with store.tx() as con:
         con.execute("""INSERT INTO status_proposals(key, candidate_id, current_status, proposed_status, evidence, source_url, first_seen_at)
-                       VALUES (?,?,?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET evidence=excluded.evidence, current_status=excluded.current_status""",
+                       VALUES (?,?,?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET evidence=excluded.evidence, current_status=excluded.current_status,
+                         source_url=excluded.source_url""",
                     (key, cid, current, proposed, evidence, url, store.now_iso()))
 
 
+def apply_status_auto(cid: str, current: str, new_status: str, evidence: str, url: str) -> None:
+    """Apply a high-confidence status change automatically and mark any matching/stale open notice as auto-resolved."""
+    key = f"{cid}:{new_status}"
+    now = store.now_iso()
+    with store.tx() as con:
+        con.execute("INSERT OR REPLACE INTO status_overrides(candidate_id, status, accepted_at) VALUES (?,?,?)",
+                    (cid, new_status, now))
+        con.execute("""INSERT INTO status_proposals(key, candidate_id, current_status, proposed_status, evidence, source_url, first_seen_at, resolved)
+                       VALUES (?,?,?,?,?,?,?, 'auto')
+                       ON CONFLICT(key) DO UPDATE SET evidence=excluded.evidence, current_status=excluded.current_status,
+                         source_url=excluded.source_url, resolved='auto'
+                       WHERE COALESCE(status_proposals.resolved, '') != 'dismissed'""",
+                    (key, cid, current, new_status, evidence, url, now))
+        con.execute("UPDATE status_proposals SET resolved='auto' WHERE candidate_id=? AND resolved IS NULL", (cid,))
+
+
 def store_status(sid: str, res: ScrapeResult, reg: Registry) -> tuple[int, list[str]]:
+    proposals = {r["key"]: r["resolved"] for r in store.q("SELECT key, resolved FROM status_proposals")}
+    seen_status: dict[str, str] = {}
     for r in res.records:
         cand = reg.get(r.candidate_id)
-        if cand is None or r.status == cand.status:
+        if cand is None:
+            continue
+        seen_status[cand.id] = r.status
+        if r.status == cand.status:
             continue
         if r.status == "potential" and cand.status in ("potential", "declared"):
             continue
-        propose_status(cand.id, cand.status, r.status, r.evidence, r.source_url)
+        key = f"{cand.id}:{r.status}"
+        if proposals.get(key) == "dismissed":
+            continue
+        if r.confident:
+            apply_status_auto(cand.id, cand.status, r.status, r.evidence, r.source_url)
+            proposals[key] = "auto"
+            cand.status = r.status
+        else:
+            ev = f"{r.evidence} — needs review ({r.uncertainty_reason})" if r.uncertainty_reason else f"{r.evidence} — needs review"
+            propose_status(cand.id, cand.status, r.status, ev, r.source_url)
+
+    # Auto-restore candidates who were previously auto-marked declined/withdrawn if Wikipedia no longer lists them
+    # under Declined to run / Withdrawn (so anyone who re-enters comes back automatically on refresh).
+    parsed_parties = set((res.meta or {}).get("parsed_parties") or [])
+    if parsed_parties:
+        overrides = store.q("SELECT candidate_id, status FROM status_overrides")
+        for row in overrides:
+            cid, st = row["candidate_id"], row["status"]
+            if st not in ("declined", "withdrawn"):
+                continue
+            cand = reg.get(cid)
+            if cand is None or cand.party not in parsed_parties:
+                continue
+            if proposals.get(f"{cid}:{st}") != "auto":
+                continue
+            if seen_status.get(cid) not in ("declined", "withdrawn"):
+                with store.tx() as con:
+                    con.execute("DELETE FROM status_overrides WHERE candidate_id=?", (cid,))
+                    con.execute("UPDATE status_proposals SET resolved='auto' WHERE candidate_id=? AND resolved IS NULL", (cid,))
+                cand.status = "potential"
     return len(res.records), []
 
 
