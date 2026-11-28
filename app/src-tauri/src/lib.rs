@@ -69,7 +69,7 @@ fn start_engine(app: &AppHandle) {
 
     let cmd = match app.shell().sidecar("forecast-engine") {
         Ok(c) => c
-            .args(["--port", "0", "--parent-pid", &std::process::id().to_string()])
+            .args(["--port", "0", "--schedule", "--parent-pid", &std::process::id().to_string()])
             .env("FORECAST_ENGINE_TOKEN", &state.token),
         Err(e) => {
             state.tx.send_replace(Phase::Failed(format!("Forecast engine binary is missing: {e}")));

@@ -46,7 +46,10 @@ export function PullHistory({ version, shortName }: { version?: string; shortNam
   const rows = all ? list : list.slice(0, VISIBLE);
   return (
     <section className="panel side-panel pulls" aria-labelledby="pulls-h">
-      <h2 id="pulls-h" className="side-title">Update history</h2>
+      <div className="side-title-row">
+        <h2 id="pulls-h" className="side-title">Update history</h2>
+        <span className="tag" title="Automatic read-only log of recent updates">Read-only</span>
+      </div>
       {!data && !error && (
         <Skeleton label="Loading update history">
           {[0, 1, 2].map((i) => <span key={i} className="pull"><Bone w="70%" h={11} /><Bone w="90%" h={14} /></span>)}
@@ -66,7 +69,7 @@ export function PullHistory({ version, shortName }: { version?: string; shortNam
           {all ? "Show fewer" : `Show ${list.length - VISIBLE} more`}
         </button>
       )}
-      <p className="muted small">Every refresh is recorded here. You can check each source's track record in Methodology.</p>
+      <p className="muted small">Read-only log of refreshes from the last 24 hours. You can check each source's track record in Methodology.</p>
     </section>
   );
 }

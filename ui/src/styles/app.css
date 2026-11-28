@@ -82,6 +82,7 @@
 .forecast-headline { font-size: 46px; margin-top: 8px; }
 .forecast-side { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 20px; padding-top: 8px; }
 .side-panel { padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px; }
+.side-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .side-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 21px; }
 .partybar { display: flex; flex-direction: column; gap: 8px; }
 .partybar-labels { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--serif); font-size: 18px; }

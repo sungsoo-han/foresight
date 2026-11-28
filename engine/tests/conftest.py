@@ -13,6 +13,8 @@ def isolated_home(tmp_path, monkeypatch):
     monkeypatch.setenv("FORESIGHT_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("FORECAST_ENGINE_TOKEN", raising=False)
     monkeypatch.delenv("FORECAST_READ_ONLY", raising=False)
+    monkeypatch.delenv("FORECAST_ADMIN_PASSWORD", raising=False)
+    monkeypatch.delenv("FORECAST_ADMIN_PASSWORD_HASH", raising=False)
     for k in ("FRED_API_KEY", "FEC_API_KEY", "DDHQ_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     from forecast import config_loader

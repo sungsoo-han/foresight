@@ -51,7 +51,7 @@ async function req<T>(path: string, init?: RequestInit, timeoutMs = 20000): Prom
   const t = setTimeout(() => ctl.abort(), timeoutMs);
   const headers: Record<string, string> = { ...((init?.headers as Record<string, string>) ?? {}) };
   if (init?.body) headers["Content-Type"] = "application/json";
-  if (eng.token && init?.method && init.method !== "GET") headers["Authorization"] = `Bearer ${eng.token}`;
+  if (eng.token && init?.method && init.method !== "GET" && !headers["Authorization"]) headers["Authorization"] = `Bearer ${eng.token}`;
   let res: Response;
   try {
     res = await fetch(eng.base + path, { ...init, signal: ctl.signal, headers });
