@@ -78,8 +78,16 @@ def status_overrides() -> dict[str, str]:
     return {r["candidate_id"]: r["status"] for r in store.q("SELECT candidate_id, status FROM status_overrides")}
 
 
+def party_overrides() -> dict[str, str]:
+    try:
+        return {r["candidate_id"]: r["party"] for r in store.q("SELECT candidate_id, party FROM party_overrides")}
+    except Exception:
+        return {}
+
+
 def current_registry() -> Registry:
-    reg = load_registry(extra=provisional_candidates(), status_overrides=status_overrides())
+    reg = load_registry(extra=provisional_candidates(), status_overrides=status_overrides(),
+                        party_overrides=party_overrides())
     # Identities found automatically (Wikipedia/Wikidata) fill in pages and IDs we didn't have, e.g. for new names.
     try:
         for r in store.q("SELECT * FROM identities"):

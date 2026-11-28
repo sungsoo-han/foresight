@@ -28,8 +28,8 @@ from .paths import PKG_DIR
 PAPER = HexColor("#FBFAF7")
 INK, INK2, INK3, INK4 = HexColor("#1C1B19"), HexColor("#3A3833"), HexColor("#66625A"), HexColor("#8E897F")
 LINE, LINE_STRONG = HexColor("#E3DFD7"), HexColor("#CFCAC0")
-DEM, REP, MID = HexColor("#3F5A7A"), HexColor("#94493C"), HexColor("#B9B3A8")
-DEM_SOFT, REP_SOFT = HexColor("#D9E3EA"), HexColor("#EFDCD7")
+DEM, REP, IND, MID = HexColor("#3F5A7A"), HexColor("#94493C"), HexColor("#6D597A"), HexColor("#B9B3A8")
+DEM_SOFT, REP_SOFT, IND_SOFT = HexColor("#D9E3EA"), HexColor("#EFDCD7"), HexColor("#E5DFE9")
 
 _fonts_ready = False
 
@@ -140,8 +140,8 @@ def _range_bar(r: S.Range, party: str, width: float = 1.35 * inch, scale: Option
     scale = scale or 0.5
     d = Drawing(width, 12)
     d.add(Rect(0, 5.5, width, 1, fillColor=LINE, strokeColor=None))
-    col = DEM if party == "D" else REP if party == "R" else INK3
-    soft = DEM_SOFT if party == "D" else REP_SOFT if party == "R" else LINE
+    col = DEM if party == "D" else REP if party == "R" else IND if party == "I" else INK3
+    soft = DEM_SOFT if party == "D" else REP_SOFT if party == "R" else IND_SOFT if party == "I" else LINE
     lo, hi, med = (min(1.0, v / scale) * width for v in (r.lo, r.hi, r.median))
     d.add(Rect(lo, 3, max(1.5, hi - lo), 6, fillColor=soft, strokeColor=None))
     d.add(Circle(med, 6, 2.6, fillColor=col, strokeColor=None))
@@ -207,7 +207,7 @@ def build_pdf(f: S.Forecast, party_leaders: list[tuple[S.BoardRow, str, list[str
              Paragraph("<font name='SansBold'>Wins nomination</font>", st["cell"]),
              Paragraph("<font name='SansBold'>Change</font>", st["cell"])]]
     for r in f.board[:10]:
-        col = "#3F5A7A" if r.party == "D" else "#94493C"
+        col = "#3F5A7A" if r.party == "D" else "#94493C" if r.party == "R" else "#6D597A" if r.party == "I" else "#66625A"
         rows.append([
             Paragraph(f"{r.rank}", st["cell"]),
             Paragraph(f"{r.name}<br/><font name='Sans' size='7.5' color='{col}'>{r.party_name}</font>", st["cellname"]),
@@ -235,8 +235,9 @@ def build_pdf(f: S.Forecast, party_leaders: list[tuple[S.BoardRow, str, list[str
     # ── each party's front-runner ──
     s.append(Paragraph("The front-runners", st["h2"]))
     for row, verdict, win, lose in party_leaders:
+        nom_part = f", {_p(row.p_nom)} to win the nomination" if row.p_nom is not None else ""
         block = [Paragraph(f"{row.name} <font color='#8E897F' size='11'>· {row.party_name}, {_p(row.p_pres.median)} to win the "
-                           f"presidency, {_p(row.p_nom)} to win the nomination</font>", ParagraphStyle("n", parent=st["h2"], fontSize=14,
+                           f"presidency{nom_part}</font>", ParagraphStyle("n", parent=st["h2"], fontSize=14,
                                                                                                          spaceBefore=8, spaceAfter=4)),
                  Paragraph(verdict, st["verdict"])]
         if win:

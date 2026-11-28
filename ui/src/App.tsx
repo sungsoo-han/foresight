@@ -280,7 +280,7 @@ export default function App() {
           {refreshError && <div className="banner sans" role="status"><span>Could not finish refreshing: {refreshError}</span> <button className="linkbtn" onClick={() => setRefreshError(null)}>Dismiss</button></div>}
           <div className="view" key={pageKey}>
             {view === "forecast" && <ForecastScreen forecast={forecast} job={job} dataVersion={dataVersion} onOpen={openCandidate} onRetry={(ids) => refresh(false, ids)} />}
-            {view === "candidates" && <CandidatesScreen forecast={forecast} id={cand} onOpen={openCandidate} onCompass={openCompass} onIssue={openIssue} />}
+            {view === "candidates" && <CandidatesScreen forecast={forecast} id={cand} onOpen={openCandidate} onCompass={openCompass} onIssue={openIssue} onChanged={load} readOnly={effectiveReadOnly} />}
             {view === "issues" && <IssuesScreen issue={issue} onIssue={setIssue} onOpen={openCandidate} version={forecast?.created_at} />}
             {view === "methodology" && <SettingsScreen onManual={() => setPanel("manual")} onChanged={load} version={dataVersion} />}
             {view === "compass" && <CompassScreen pick={pick} onPick={setPick} onOpen={openCandidate} version={forecast?.created_at} />}
@@ -294,7 +294,7 @@ export default function App() {
         {panel === "manual" && <ManualData onSaved={load} />}
       </Dialog>
       <Dialog open={panel === "notices"} onClose={() => setPanel(null)} title="Notices" wide>
-        <Notices notices={forecast?.notices ?? []} onChanged={load} />
+        <Notices notices={forecast?.notices ?? []} onChanged={load} readOnly={effectiveReadOnly} />
       </Dialog>
       <Dialog open={emergencyOpen} onClose={() => { setEmergencyOpen(false); setEmergencyOnly([]); }} title="Manual refresh">
         {emergencyOpen && <EmergencyRefreshForm onSubmit={startEmergency} onCancel={() => { setEmergencyOpen(false); setEmergencyOnly([]); }} />}

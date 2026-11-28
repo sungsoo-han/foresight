@@ -98,7 +98,16 @@ export const api = {
   reliability: (days = 30) => req<SourceReliability[]>(`/api/reliability?days=${days}`),
   addManual: (m: ManualInput) => req<{ ok: boolean }>("/api/manual", { method: "POST", body: JSON.stringify(m) }),
   manual: () => req<ManualInput[]>("/api/manual"),
-  acceptNotice: (key: string, accept: boolean) => req<{ ok: boolean }>(`/api/notices/${encodeURIComponent(key)}?accept=${accept}`, { method: "POST" }),
+  acceptNotice: (key: string, accept: boolean, party?: "D" | "R" | "I") => {
+    const q = new URLSearchParams({ accept: String(accept) });
+    if (party) q.set("party", party);
+    return req<{ ok: boolean }>(`/api/notices/${encodeURIComponent(key)}?${q.toString()}`, { method: "POST" });
+  },
+  setCandidateParty: (id: string, party: "D" | "R" | "I", declared = false) => {
+    const q = new URLSearchParams({ party });
+    if (declared) q.set("declared", "true");
+    return req<{ ok: boolean; party: string }>(`/api/candidates/${encodeURIComponent(id)}/party?${q.toString()}`, { method: "POST" });
+  },
   settings: () => req<import("./types").SettingsOut>("/api/settings"),
   toggleSource: (id: string, enabled: boolean) => req<{ ok: boolean }>(`/api/settings/sources/${encodeURIComponent(id)}?enabled=${enabled}`, { method: "POST" }),
   setKey: (name: string, value: string) => req<{ ok: boolean; set: boolean }>("/api/settings/keys", { method: "POST", body: JSON.stringify({ name, value }) }),

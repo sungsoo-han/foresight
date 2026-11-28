@@ -6,6 +6,7 @@ import os
 import threading
 import time
 from pathlib import Path
+from typing import Literal, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -126,7 +127,8 @@ def create_app(schedule: bool = False) -> FastAPI:
         return freshness.notices()
 
     @app.post("/api/notices/{key:path}", dependencies=[Depends(require_writer)])
-    def resolve_notice(key: str, accept: bool = Query(...)) -> dict:
+    def resolve_notice(key: str, accept: bool = Query(...), party: Optional[Literal["D", "R", "I"]] = Query(None)) -> dict:
+        from ..candidates import normalize_name, slugify
         kind, _, ident = key.partition(":")
         now = store.now_iso()
         with store.tx() as c:
@@ -139,17 +141,84 @@ def create_app(schedule: bool = False) -> FastAPI:
                     c.execute("INSERT OR REPLACE INTO status_overrides VALUES (?,?,?)",
                               (row["candidate_id"], row["proposed_status"], now))
             elif kind == "provisional":
-                c.execute("UPDATE provisional_candidates SET state=? WHERE id=?", ("confirmed" if accept else "hidden", ident))
+                if accept and party:
+                    c.execute("UPDATE provisional_candidates SET state='confirmed', party=? WHERE id=?", (party, ident))
+                    c.execute("DELETE FROM party_overrides WHERE candidate_id=?", (ident,))
+                    if party == "I":
+                        c.execute("INSERT OR REPLACE INTO status_overrides VALUES (?,?,?)", (ident, "declared", now))
+                else:
+                    c.execute("UPDATE provisional_candidates SET state=? WHERE id=?", ("confirmed" if accept else "hidden", ident))
             elif kind == "unmatched":
-                c.execute("UPDATE unmatched_names SET context='dismissed' WHERE name=?", (ident,))
+                if not accept:
+                    c.execute("UPDATE unmatched_names SET context='dismissed' WHERE name=?", (ident,))
+                else:
+                    chosen_party = party or "I"
+                    row = c.execute("""SELECT source_id, MAX(max_price) AS max_price FROM unmatched_names
+                                       WHERE name=? AND context='new name in markets'""", (ident,)).fetchone()
+                    if row is None or row["source_id"] is None:
+                        row = c.execute("SELECT source_id, MAX(max_price) AS max_price FROM unmatched_names WHERE name=?",
+                                        (ident,)).fetchone()
+                    if row is None or row["source_id"] is None:
+                        raise HTTPException(404, "No such unmatched name")
+                    existing = next((r for r in c.execute("SELECT id, name FROM provisional_candidates").fetchall()
+                                     if normalize_name(r["name"]) == normalize_name(ident)), None)
+                    if existing is not None:
+                        cid = existing["id"]
+                        c.execute("""UPDATE provisional_candidates SET party=?, state='confirmed',
+                                     max_price=MAX(COALESCE(max_price, 0), COALESCE(?, 0)) WHERE id=?""",
+                                  (chosen_party, row["max_price"], cid))
+                    else:
+                        taken = set(content.current_registry().cands) | {
+                            r["id"] for r in c.execute("SELECT id FROM provisional_candidates").fetchall()
+                        }
+                        cid = slugify(ident)
+                        if cid in taken:
+                            base, i = cid, 2
+                            while cid in taken:
+                                cid = f"{base}{i}"
+                                i += 1
+                        c.execute("""INSERT INTO provisional_candidates(id, name, party, first_seen_at, source, max_price, state)
+                                     VALUES (?,?,?,?,?,?,?)""",
+                                  (cid, ident, chosen_party, now, row["source_id"], row["max_price"] or 0.0, "confirmed"))
+                    c.execute("DELETE FROM party_overrides WHERE candidate_id=?", (cid,))
+                    if chosen_party == "I":
+                        # Independent / third-party contenders are only tracked once officially declared.
+                        c.execute("INSERT OR REPLACE INTO status_overrides VALUES (?,?,?)", (cid, "declared", now))
+                    c.execute("UPDATE market_prices SET candidate_id=? WHERE candidate_id IS NULL AND raw_name=?", (cid, ident))
+                    c.execute("UPDATE market_micro SET candidate_id=? WHERE candidate_id IS NULL AND raw_name=?", (cid, ident))
+                    c.execute("UPDATE unmatched_names SET context='tracked' WHERE name=?", (ident,))
             else:
                 raise HTTPException(400, "Unknown notice")
-        if accept and kind in ("status", "provisional") and refresh.MODEL_HOOK is not None:
+        if ((accept and kind in ("status", "provisional", "unmatched")) or (not accept and kind == "provisional")) and refresh.MODEL_HOOK is not None:
             try:                       # re-run the model on stored data so the board reflects the decision now
                 refresh.MODEL_HOOK(None)
             except Exception:
                 pass
         return {"ok": True}
+
+    @app.post("/api/candidates/{cid}/party", dependencies=[Depends(require_writer)])
+    def set_candidate_party(cid: str, party: Literal["D", "R", "I"] = Query(...), declared: bool = Query(False)) -> dict:
+        cand = content.current_registry().get(cid)
+        if cand is None:
+            raise HTTPException(404, "Unknown candidate")
+        if party == "I" and cand.status not in ("declared", "nominee") and not declared:
+            raise HTTPException(422, "Independent / third-party candidates can only be listed once they have officially declared.")
+        now = store.now_iso()
+        with store.tx() as c:
+            c.execute("INSERT OR REPLACE INTO party_overrides(candidate_id, party, updated_at) VALUES (?,?,?)",
+                      (cid, party, now))
+            if party == "I":
+                c.execute("UPDATE provisional_candidates SET party=?, state='confirmed' WHERE id=?", (party, cid))
+                if cand.status not in ("declared", "nominee"):
+                    c.execute("INSERT OR REPLACE INTO status_overrides VALUES (?,?,?)", (cid, "declared", now))
+            else:
+                c.execute("UPDATE provisional_candidates SET party=? WHERE id=?", (party, cid))
+        if refresh.MODEL_HOOK is not None:
+            try:
+                refresh.MODEL_HOOK(None)
+            except Exception:
+                pass
+        return {"ok": True, "party": party}
 
     @app.get("/api/manual", response_model=list[S.ManualInputIn])
     def manual_list() -> list[S.ManualInputIn]:
@@ -179,6 +248,8 @@ def create_app(schedule: bool = False) -> FastAPI:
         det = (latest_details().get("details") or {}).get("candidates", {})
         out = []
         for c in content.current_registry():
+            if not c.tracked:
+                continue
             b = board.get(c.id)
             d = det.get(c.id)
             rng = b.p_pres if b else (S.Range(median=d["p_pres"], lo=d.get("p_pres_lo", d["p_pres"]), hi=d.get("p_pres_hi", d["p_pres"]))
@@ -239,9 +310,10 @@ def create_app(schedule: bool = False) -> FastAPI:
             wiki_extract=(bio["extract"] if bio else None), wiki_url=(bio["page_url"] if bio else None), record=prof.get("record"),
             why_win=win, why_lose=lose, beliefs=prof.get("beliefs") or [], signature_fights=prof.get("signature_fights") or [],
             path_to_win=prof.get("path_to_win"), biggest_weakness=prof.get("biggest_weakness"),
-            stats={"p_pres": det.get("p_pres"), "p_nom": det.get("p_nom"), "p_party_if_nom": det.get("p_win_if_nom"),
+            stats={"p_pres": det.get("p_pres"), "p_nom": None if cand.party == "I" else det.get("p_nom"),
+                   "p_party_if_nom": det.get("p_win_if_nom"),
                    "endorsements": float(sum(1 for e in ends if e.points > 0)), "poll_avg": (nomc.get("poll") or {}).get("value"),
-                   "market_nom": nomc.get("market_raw"),
+                   "market_nom": None if cand.party == "I" else nomc.get("market_raw"),
                    "market_pres": ((inputs.get("comparison") or {}).get(cid) or {}).get("avg")},
             endorsements=ends, stances=P.stances(cid, P.admitted(), cand.party), compass=P.compass_point(cand, det.get("p_pres"), b is not None),
             history=hist, buzz=buzz, buzz_source=buzz_source, sources=P.sources(prof), last_reviewed=str(prof.get("last_reviewed") or "") or None,
@@ -264,7 +336,7 @@ def create_app(schedule: bool = False) -> FastAPI:
         inputs = latest_details().get("inputs") or {}
         reg = content.current_registry()
         cands = [c for c in candidates() if c.status not in ("declined", "withdrawn") and c.p_pres is not None]
-        for party in ("D", "R"):
+        for party in ("D", "R", "I"):
             for c in [x for x in cands if x.party == party][:per_party]:
                 st = next((s for s in P.stances(c.id) if s.issue_id == issue_id), None)
                 rows.append(S.IssueRow(id=c.id, name=c.name, party=c.party, party_name=c.party_name, p_pres=c.p_pres,
@@ -284,6 +356,8 @@ def create_app(schedule: bool = False) -> FastAPI:
         det = (latest_details().get("details") or {}).get("candidates", {})
         pts = []
         for cand in content.current_registry():
+            if not cand.tracked:
+                continue
             p = P.compass_point(cand, (board[cand.id].p_pres.median if cand.id in board else (det.get(cand.id) or {}).get("p_pres")),
                                 cand.id in board)
             if p.x is not None and p.y is not None:
@@ -427,7 +501,7 @@ def create_app(schedule: bool = False) -> FastAPI:
         inputs, details = ld.get("inputs") or {}, ld.get("details") or {}
         since_map = {x.id: x.since for x in f.board if x.since is not None}
         leaders = []
-        for party in ("D", "R"):
+        for party in ("D", "R", "I"):
             row = next((r for r in f.board if r.party == party), None)
             if row is None:
                 continue

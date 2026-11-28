@@ -10,7 +10,8 @@ from dataclasses import dataclass, field
 
 from .config_loader import load_yaml
 
-PARTY_NAMES = {"D": "Democrat", "R": "Republican", "I": "Independent"}
+PARTIES = ("D", "R", "I")
+PARTY_NAMES = {"D": "Democrat", "R": "Republican", "I": "Independent / Third Party"}
 
 
 def normalize_name(s: str) -> str:
@@ -41,7 +42,16 @@ class Candidate:
     from_market: bool = False          # added from the markets (provisional table), confirmed or not
 
     @property
+    def tracked(self) -> bool:
+        """Independent / third-party contenders are listed only once officially declared (and confirmed)."""
+        if self.party == "I":
+            return not self.provisional and self.status in ("declared", "nominee", "withdrawn")
+        return True
+
+    @property
     def active(self) -> bool:
+        if self.party == "I":
+            return not self.provisional and self.status in ("declared", "nominee")
         return self.status not in ("withdrawn", "declined")
 
     def all_names(self) -> list[str]:
@@ -95,7 +105,8 @@ def load_base_candidates() -> list[Candidate]:
     return out
 
 
-def load_registry(extra: list[Candidate] | None = None, status_overrides: dict[str, str] | None = None) -> Registry:
+def load_registry(extra: list[Candidate] | None = None, status_overrides: dict[str, str] | None = None,
+                  party_overrides: dict[str, str] | None = None) -> Registry:
     cands = load_base_candidates()
     have = {c.id for c in cands}
     for c in extra or []:
@@ -105,6 +116,8 @@ def load_registry(extra: list[Candidate] | None = None, status_overrides: dict[s
     for c in cands:
         if status_overrides and c.id in status_overrides:
             c.status = status_overrides[c.id]
+        if party_overrides and c.id in party_overrides:
+            c.party = party_overrides[c.id]
     return Registry(cands)
 
 

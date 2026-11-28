@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { BoardRow, Forecast, JobState, RefreshProgress, SourceStatus, WeightBar } from "../types";
-import { longDate, pct, points, rangeTxt, share, shortDate } from "../format";
+import { longDate, PARTY_ORDER, partyGroupLabel, pct, points, rangeTxt, share, shortDate } from "../format";
 import { RangeBar } from "../components/RangeBar";
 import { PartyBar } from "../components/PartyBar";
 import { Sparkline } from "../components/Sparkline";
@@ -96,16 +96,18 @@ export function ForecastScreen({ forecast, job, onOpen, onRetry, dataVersion }: 
           </div>
           {forecast.board.length === 0 && <p className="board-empty muted">No candidates on the board yet. Refresh to pull the first numbers.</p>}
           {!byParty && forecast.board.map((r) => <Row key={r.id} r={r} max={max} onOpen={onOpen} />)}
-          {byParty && (["D", "R"] as const).map((p) => {
+          {byParty && PARTY_ORDER.map((p) => {
             const rows = forecast.board.filter((r) => r.party === p);
             if (!rows.length) return null;
-            const odds = p === "D" ? forecast.party.D : forecast.party.R;
+            const oddsText = p === "D" ? `party wins ${pct(forecast.party.D.median)}`
+              : p === "R" ? `party wins ${pct(forecast.party.R.median)}`
+              : `independent / third party wins ${pct(forecast.party.third_party)}`;
             return (
-              <div key={p} role="group" aria-label={p === "D" ? "Democrats" : "Republicans"} className={`board-group party-${p}`}>
+              <div key={p} role="group" aria-label={partyGroupLabel(p)} className={`board-group party-${p}`}>
                 <div className="board-group-head" aria-hidden="true">
                   <span className="party-dot" aria-hidden />
-                  <span>{p === "D" ? "Democrats" : "Republicans"}</span>
-                  <span className="muted sans small">party wins {pct(odds.median)}</span>
+                  <span>{partyGroupLabel(p)}</span>
+                  <span className="muted sans small">{oddsText}</span>
                 </div>
                 {rows.map((r) => <Row key={r.id} r={r} max={max} onOpen={onOpen} />)}
               </div>

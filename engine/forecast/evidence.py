@@ -412,13 +412,13 @@ def admitted(cands: list) -> dict[str, list[str]]:
     need, spread = I.admission()
     scores: dict[tuple[str, str], list[float]] = {}
     for c in cands:
-        if getattr(c, "status", "") in ("declined", "withdrawn"):
+        if not getattr(c, "active", getattr(c, "status", "") not in ("declined", "withdrawn")):
             continue
         for issue_id, ev in for_candidate(c.id, c.bioguide_id).items():
             if ev.pole is not None:
                 scores.setdefault((issue_id, c.party), []).append(ev.pole)
     out: dict[str, list[str]] = {}
     for iss in I.all_issues():
-        out[iss.id] = [p for p in ("D", "R") if len(scores.get((iss.id, p), [])) >= need
+        out[iss.id] = [p for p in ("D", "R", "I") if len(scores.get((iss.id, p), [])) >= need
                        and max(scores[(iss.id, p)]) - min(scores[(iss.id, p)]) >= spread]
     return out

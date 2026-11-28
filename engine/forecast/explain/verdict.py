@@ -24,7 +24,7 @@ def _pct(p: Optional[float]) -> Optional[str]:
 
 
 def _party_noun(p: str) -> str:
-    return "Democrat" if p == "D" else "Republican"
+    return {"D": "Democrat", "R": "Republican", "I": "Independent / third-party"}.get(p, p)
 
 
 def _history(cid: str, today: Optional[str]) -> Optional[tuple[float, float, str]]:
@@ -97,6 +97,13 @@ def verdict(cid: str, inputs: dict, details: dict, ref_date: Optional[str] = Non
     if det.get("rank") == 1 and len(ranked) > 1:
         nxt = ranked[1]
         s = fill(T["front_runner"], next=short(nxt), next_p=_pct(allc[nxt]["p_pres"]), **ctx)
+    elif party == "I":
+        if prank == 1 and p >= 0.02:
+            s = fill(T["ind_leader"], **ctx)
+        elif p >= 0.02:
+            s = fill(T["ind_contender"], **ctx)
+        else:
+            s = fill(T["ind_long_shot"], **ctx)
     elif prank == 1:
         rival = in_party[1] if len(in_party) > 1 else None
         s = fill(T["party_leader"], rival=short(rival) if rival else None, **ctx) or fill(T["party_leader_alone"], **ctx)

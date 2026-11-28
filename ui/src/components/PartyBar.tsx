@@ -10,7 +10,7 @@ export function PartyBar({ party }: { party: PartyOdds }) {
     <div className="partybar">
       <div className="partybar-labels">
         <span className="dem-label">Democrats <Flash className="num">{pct(d)}</Flash></span>
-        <span className="muted sans small">Third party ~{pct(party.third_party)}</span>
+        <span className="muted sans small">Ind. / 3rd party ~{pct(party.third_party)}</span>
         <span className="rep-label">Republicans <Flash className="num">{pct(r)}</Flash></span>
       </div>
       <div className="partybar-track" role="img" aria-label={`Democrats ${pct(d)}, Republicans ${pct(r)}`}>

@@ -42,4 +42,10 @@ export function longDate(iso: string | null | undefined): string {
   const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
-export const partyColor = (p: string) => (p === "D" ? "var(--dem)" : p === "R" ? "var(--rep)" : "var(--ink-3)");
+export const PARTY_ORDER = ["D", "R", "I"] as const;
+export type PartyKey = (typeof PARTY_ORDER)[number];
+export const partyColor = (p: string) => (p === "D" ? "var(--dem)" : p === "R" ? "var(--rep)" : p === "I" ? "var(--ind)" : "var(--ink-3)");
+export const partyGroupLabel = (p: string) =>
+  p === "D" ? "Democrats" : p === "R" ? "Republicans" : p === "I" ? "Independent / Third Party" : p;
+export const partySingular = (p: string) =>
+  p === "D" ? "Democrat" : p === "R" ? "Republican" : p === "I" ? "Independent / Third Party" : p;

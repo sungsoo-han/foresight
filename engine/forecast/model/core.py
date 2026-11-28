@@ -206,6 +206,78 @@ def run(inputs: dict, cfg: dict, R: int = 1, seed: int = 0, noise: bool = False,
         for j, cid in enumerate(pid):
             P_nom[:, ids.index(cid)] = shares[:, j]
 
+    # ── Part 1b: independent / third-party field ──
+    tp_base = float(sim_cfg["third_party"])
+    pin_i = (inputs.get("nomination") or {}).get("I") or {"candidates": {}, "tracked_market_sum": 0.0}
+    iid = [i for i in ids if inputs["candidates"][i]["party"] == "I" and i in pin_i.get("candidates", {})]
+    if not iid:
+        tp = np.full(R, tp_base)
+        so_party["I"] = np.ones(R)
+        W_nom["I"] = np.zeros((R, len(NOM_KEYS)))
+    else:
+        Ci = pin_i["candidates"]
+        cols_i = {}
+        for key, field_ in NOM_INPUT.items():
+            if key == "polls":
+                v = np.full(len(iid), np.nan)
+            else:
+                v = np.array([np.nan if Ci[i].get(field_) is None else float(Ci[i][field_]) for i in iid])
+            cols_i[key] = np.tile(v, (R, 1))
+
+        def _transform_i(c: dict) -> dict:
+            out = dict(c)
+            mk0 = np.clip(out["market"], 0.001, 0.999)
+            out["market"] = np.log(mk0 / (1 - mk0))
+            out["endorsements"] = np.log1p(out["endorsements"])
+            return out
+
+        central_z = {kk: zscores(v[:1]) for kk, v in _transform_i(cols_i).items()}
+        available_i = [kk for kk in NOM_KEYS if np.any(central_z[kk] != 0)]
+        if noise:
+            spike_i = np.array([float(Ci[i].get("attention_widen") or 1.0) for i in iid])
+            mk = cols_i["market"]
+            hs = np.array([Ci[i].get("market_half_spread") or 0.0 for i in iid])
+            rv = np.array([float(Ci[i].get("market_rv") or 0.0) for i in iid])
+            cols_i["market"] = np.clip(mk + rng.standard_normal(mk.shape) * np.maximum(hs + 0.02, rv) * spike_i, 0.001, 0.999)
+            cols_i["favorability"] = cols_i["favorability"] + rng.standard_normal((R, len(iid))) * 4.0
+        Zi = {kk: zscores(v) for kk, v in _transform_i(cols_i).items()}
+        if available_i:
+            base_i = interpolate(nomination_anchors(cfg, None), on)
+            Wi = _weights_matrix(base_i, NOM_KEYS, available_i, R, cap, wrng, conc)
+            Si = sum(Wi[:, j:j + 1] * Zi[kk] for j, kk in enumerate(NOM_KEYS))
+        else:
+            Wi = np.zeros((R, len(NOM_KEYS)))
+            Si = np.zeros((R, len(iid)))
+        W_nom["I"] = Wi
+        scores["I"] = Si
+        zs_all["I"] = Zi
+        tracked_i_mkt = float(pin_i.get("tracked_market_sum") or 0.0)
+        if tracked_i_mkt > 0:
+            tracked_ratio = min(0.90, tracked_i_mkt / max(tracked_i_mkt + tp_base, 0.02))
+            target_i = someone_else_target(on, tracked_ratio, None, cfg)
+        else:
+            target_i = max(float(cfg["someone_else"]["floor"]), 0.50)
+        Ei = np.exp(k[:, None] * Si)
+        Esi = Ei.sum(axis=1)
+        Xi = target_i * Esi / (1 - target_i)
+        shares_i = Ei / (Esi + Xi)[:, None]
+        so_party["I"] = Xi / (Esi + Xi)
+        for j, cid in enumerate(iid):
+            P_nom[:, ids.index(cid)] = shares_i[:, j]
+        tp_prior = np.full(R, tp_base)
+        if noise:
+            tp_prior = np.clip(tp_prior * rng.lognormal(0.0, 0.35, size=R), 0.002, 0.15)
+        if tracked_i_mkt > 0:
+            mkt_pool = np.full(R, min(0.50, max(tp_base, tracked_i_mkt)))
+            if noise:
+                hs_avg = float(np.mean([Ci[i].get("market_half_spread") or 0.0 for i in iid]))
+                rv_avg = float(np.mean([float(Ci[i].get("market_rv") or 0.0) for i in iid]))
+                sp_avg = float(np.mean([float(Ci[i].get("attention_widen") or 1.0) for i in iid]))
+                mkt_pool = np.clip(mkt_pool + rng.standard_normal(R) * max(hs_avg + 0.01, rv_avg) * sp_avg, 0.001, 0.50)
+            tp = (1.0 - cap) * tp_prior + cap * mkt_pool
+        else:
+            tp = tp_prior
+
     # ── Part 2: which party wins (6.3) ──
     g = inputs["general"]
     sigma = sigma_for(cfg, on)
@@ -284,14 +356,13 @@ def run(inputs: dict, cfg: dict, R: int = 1, seed: int = 0, noise: bool = False,
     Mi = M[:, None] + sign[None, :] * e                      # D-margin if i is the nominee
 
     # ── Simulation and the Electoral College (6.5) ──
-    tp = float(sim_cfg["third_party"])
     if noise:
         pd_i = np.stack([sims.p_dem(Mi[:, i:i + 1]).reshape(R) for i in range(n)], axis=1)
         pd_generic = sims.p_dem(M.reshape(-1, 1)).reshape(R)
     else:
         pd_i = sims.p_dem(Mi.reshape(1, -1)).reshape(R, n)
         pd_generic = sims.p_dem(M.reshape(1, -1)).reshape(R)
-    p_win_i = np.where(party_of[None, :] == "D", pd_i, 1 - pd_i) * (1 - tp)
+    p_win_i = np.where(party_of[None, :] == "D", pd_i, 1 - pd_i) * (1 - tp)[:, None]
     # Keep the party-odds identity (spec 11, ±0.5 pt): electability reorders candidates within a party but must not
     # move the party's total. Rescale so the P(nom)-weighted mean of p_win equals the generic nominee's chance.
     for party in ("D", "R"):
@@ -303,7 +374,10 @@ def run(inputs: dict, cfg: dict, R: int = 1, seed: int = 0, noise: bool = False,
         wsum = w.sum(axis=1)
         cur = (w * p_win_i[:, mask]).sum(axis=1) / np.maximum(wsum, 1e-12)
         scale = np.where((wsum > 1e-9) & (cur > 1e-12), gen / np.maximum(cur, 1e-12), 1.0)
-        p_win_i[:, mask] = np.clip(p_win_i[:, mask] * scale[:, None], 0.0, 1.0 - tp)
+        p_win_i[:, mask] = np.clip(p_win_i[:, mask] * scale[:, None], 0.0, (1.0 - tp)[:, None])
+    mask_i = party_of == "I"
+    if mask_i.any():
+        p_win_i[:, mask_i] = tp[:, None]
 
     # ── Combine (6.6) ──
     P_pres = P_nom * p_win_i
@@ -312,9 +386,10 @@ def run(inputs: dict, cfg: dict, R: int = 1, seed: int = 0, noise: bool = False,
         pw = pd_generic if party == "D" else 1 - pd_generic
         mask = party_of == party
         odds[party] = P_pres[:, mask].sum(axis=1) + so_party[party] * pw * (1 - tp)
+    odds["I"] = P_pres[:, mask_i].sum(axis=1) + so_party["I"] * tp
 
     return Result(ids=ids, party=party_of, p_nom=P_nom, p_win_if_nom=p_win_i, p_pres=P_pres, someone_else_party=so_party,
                   party_odds=odds, margin=M,
                   signal_margins={kk: (float(m[kk][0]) if not np.isnan(m[kk][0]) else None) for kk in GEN_KEYS},
-                  weights_nom=W_nom, weights_gen=Wg, scores=scores, zs=zs_all, electability=e, third_party=tp,
-                  p_generic={"D": pd_generic * (1 - tp), "R": (1 - pd_generic) * (1 - tp)})
+                  weights_nom=W_nom, weights_gen=Wg, scores=scores, zs=zs_all, electability=e, third_party=float(tp[0]),
+                  p_generic={"D": pd_generic * (1 - tp), "R": (1 - pd_generic) * (1 - tp), "I": tp})
