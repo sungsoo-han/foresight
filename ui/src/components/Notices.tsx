@@ -8,6 +8,23 @@ const KIND_LABEL: Record<Notice["kind"], string> = {
   status_change: "Running status", new_name: "New in markets", unmatched: "Unmatched name", warning: "Data warning", info: "Note",
 };
 
+function renderNoticeText(text: string, sourceUrl?: string | null) {
+  if (!sourceUrl) return text;
+  const label = siteName(sourceUrl);
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = new RegExp(`\\b${escaped}\\b`, "i").exec(text);
+  if (m && m.index !== undefined) {
+    return (
+      <>
+        {text.slice(0, m.index)}
+        <SourceLink href={sourceUrl}>{m[0]}</SourceLink>
+        {text.slice(m.index + m[0].length)}
+      </>
+    );
+  }
+  return <>{text} <SourceLink href={sourceUrl}>{label}</SourceLink></>;
+}
+
 export function Notices({ notices, onChanged, readOnly = READ_ONLY }: { notices: Notice[]; onChanged: () => void; readOnly?: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -32,7 +49,7 @@ export function Notices({ notices, onChanged, readOnly = READ_ONLY }: { notices:
       {notices.map((n, i) => (
         <li key={n.key ?? i} className="notice">
           <div className="label">{KIND_LABEL[n.kind]}</div>
-          <p>{n.text} {n.source_url && <SourceLink href={n.source_url}>{siteName(n.source_url)}</SourceLink>}</p>
+          <p>{renderNoticeText(n.text, n.source_url)}</p>
           {!readOnly && n.key && n.kind === "new_name" && n.key.startsWith("unmatched:") && (
             <p className="small sans muted" style={{ marginTop: -4 }}>Only add as Independent / 3rd party once they have officially declared.</p>
           )}
