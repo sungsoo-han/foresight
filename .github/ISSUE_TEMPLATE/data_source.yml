@@ -1,0 +1,35 @@
+name: Data source suggestion
+description: Suggest a neutral, public data source or parameter to add to ForeSight.
+labels: ["data-source"]
+body:
+  - type: input
+    id: source-name
+    attributes:
+      label: Data source name
+      placeholder: e.g. Federal Election Commission, Voteview, BLS
+    validations:
+      required: true
+  - type: input
+    id: source-url
+    attributes:
+      label: Public URL or API documentation
+      placeholder: https://...
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: Access requirements
+      options:
+        - Free, no API key required
+        - Free with optional API key
+        - Paid / restricted (note ForeSight prefers free public sources)
+    validations:
+      required: true
+  - type: textarea
+    id: value
+    attributes:
+      label: Why should ForeSight include this source?
+      description: What signal does it provide, how often does it update, and why is it neutral and verifiable?
+    validations:
+      required: true
