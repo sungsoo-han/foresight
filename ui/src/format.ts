@@ -8,7 +8,8 @@ export function pct(p: number | null | undefined, withSign = true): string {
 export function pctNum(p: number | null | undefined): string { return pct(p, false); }
 export function rangeTxt(r: { lo: number; hi: number } | null | undefined): string {
   if (!r) return "n/a";
-  return `${pctNum(r.lo)}–${pct(r.hi)}`;
+  const lo = pctNum(r.lo), hi = pctNum(r.hi);
+  return lo === hi ? pct(r.hi) : `${lo}–${pct(r.hi)}`;
 }
 export function rangeWords(r: { lo: number; hi: number }): string { return `${pctNum(r.lo)} to ${pct(r.hi)}`; }
 export function points(d: number | null | undefined): string {

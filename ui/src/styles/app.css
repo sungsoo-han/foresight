@@ -159,14 +159,28 @@
 }
 
 /* ── Candidates ── */
-.candidates-page.has-ind { max-width: 1320px; }
-.party-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 28px; }
-.party-columns.has-ind { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
-.party-heading { margin: 0 0 10px; font-family: var(--serif); font-weight: 400; font-size: 26px; padding-bottom: 8px; border-bottom: 1px solid var(--line-strong); }
+.candidates-page { container-type: inline-size; }
+.candidates-page.has-ind { max-width: 1360px; }
+.party-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 28px; align-items: start; }
+.party-columns.has-ind { gap: 36px; }
+.party-columns.has-ind .party-section-ind { grid-column: 1 / -1; }
+.party-columns.has-ind .party-section-ind .cand-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.party-heading { margin: 0 0 10px; font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.2; padding-bottom: 8px; border-bottom: 1px solid var(--line-strong); display: flex; align-items: center; gap: 10px; }
 .party-heading.party-D { border-bottom-color: rgba(63, 90, 122, 0.45); }
 .party-heading.party-R { border-bottom-color: rgba(148, 73, 60, 0.45); }
 .party-heading.party-I { border-bottom-color: rgba(109, 89, 122, 0.45); }
-.party-heading .party-dot { width: 8px; height: 8px; vertical-align: 4px; margin-right: 10px; }
+.party-heading .party-dot { width: 8px; height: 8px; margin-right: 0; vertical-align: 0; flex-shrink: 0; }
+@container (min-width: 1140px) {
+  .party-columns.has-ind { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .party-columns.has-ind .party-section-ind { grid-column: auto; }
+  .party-columns.has-ind .party-section-ind .cand-cards { display: flex; flex-direction: column; }
+  .party-columns.has-ind .party-heading { font-size: 23px; white-space: nowrap; }
+}
+@container (max-width: 720px) {
+  .party-columns, .party-columns.has-ind { grid-template-columns: 1fr; gap: 28px; }
+  .party-columns.has-ind .party-section-ind { grid-column: auto; }
+  .party-columns.has-ind .party-section-ind .cand-cards { display: flex; flex-direction: column; }
+}
 .cand-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .cand-card { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 6px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
 .cand-card:hover { background: var(--bg-hover); }
@@ -224,15 +238,8 @@
 .endorse-list { margin: 0; padding-left: 18px; columns: 2; }
 .endorse-list li { margin-bottom: 4px; break-inside: avoid; }
 .profile-foot { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line); }
-@media (max-width: 1180px) {
-  .party-columns.has-ind { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; }
-  .party-columns.has-ind .party-section-ind { grid-column: 1 / -1; }
-  .party-columns.has-ind .party-section-ind .cand-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
-}
 @media (max-width: 1000px) {
-  .profile-grid, .party-columns, .party-columns.has-ind { grid-template-columns: 1fr; gap: 28px; }
-  .party-columns.has-ind .party-section-ind { grid-column: auto; }
-  .party-columns.has-ind .party-section-ind .cand-cards { display: flex; flex-direction: column; }
+  .profile-grid { grid-template-columns: 1fr; }
   .stance-row { grid-template-columns: 1fr; gap: 4px; } .stance-meta { justify-content: flex-start; } .stance-meta.stacked { flex-direction: row; flex-wrap: wrap; align-items: center; } .stance-links { justify-content: flex-start; }
 }
 
