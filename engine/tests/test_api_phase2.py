@@ -63,3 +63,61 @@ def test_status_proposal_accept_changes_status():
     assert c.post(f"/api/notices/{key}?accept=true").status_code == 200
     assert store.q1("SELECT status FROM status_overrides WHERE candidate_id='haley'")["status"] == "declined"
     assert next(x for x in c.get("/api/candidates").json() if x["id"] == "haley")["status"] == "declined"
+
+
+def test_emergency_refresh_password_and_rate_limit(monkeypatch):
+    from forecast import refresh
+    from forecast.api import security
+
+    security.reset_admin_failures()
+    monkeypatch.setenv("FORECAST_READ_ONLY", "1")
+    monkeypatch.delenv("FORECAST_ADMIN_PASSWORD", raising=False)
+    monkeypatch.delenv("FORECAST_ADMIN_PASSWORD_HASH", raising=False)
+    c = client()
+    h = c.get("/api/health").json()
+    assert h["ok"] is True and h["read_only"] is True and h["emergency_refresh"] is False and h["auto_refresh_minutes"] == 240
+    assert c.post("/api/refresh/emergency").status_code == 403
+
+    pw_hash = security.hash_admin_password("top-secret-pass")
+    monkeypatch.setenv("FORECAST_ADMIN_PASSWORD_HASH", pw_hash)
+    assert c.get("/api/health").json()["emergency_refresh"] is True
+
+    started = []
+    monkeypatch.setattr(refresh, "start", lambda force=False, wait=False, only=None: (started.append((force, only)) or type("J", (), {"id": "job123"})()))
+    # Correct password works even in read-only mode.
+    ok = c.post("/api/refresh/emergency?force=true", headers={"Authorization": "Bearer top-secret-pass"})
+    assert ok.status_code == 200 and ok.json()["job_id"] == "job123"
+    assert started == [(True, None)]
+
+    # Wrong password returns 401 and throttles after 5 failures.
+    for _ in range(5):
+        assert c.post("/api/refresh/emergency", headers={"Authorization": "Bearer nope"}).status_code == 401
+    assert c.post("/api/refresh/emergency", headers={"Authorization": "Bearer top-secret-pass"}).status_code == 429
+    security.reset_admin_failures()
+
+
+def test_prune_old_records_keeps_last_24h_and_latest_snapshots():
+    from datetime import datetime, timezone
+
+    now = datetime(2026, 11, 27, 18, 0, tzinfo=timezone.utc)
+    old = "2026-11-25T10:00:00Z"
+    recent = "2026-11-27T12:00:00Z"
+    with store.tx() as con:
+        con.execute("INSERT INTO forecasts(created_at, model_version, weights_version, json) VALUES (?,?,?,?)", (old, "1", "1", "{}"))
+        con.execute("INSERT INTO forecasts(created_at, model_version, weights_version, json) VALUES (?,?,?,?)", (recent, "1", "1", "{}"))
+        con.execute("INSERT INTO fetch_log(source_id, started_at, status) VALUES (?,?,?)", ("kalshi", old, "ok"))
+        con.execute("INSERT INTO fetch_log(source_id, started_at, status) VALUES (?,?,?)", ("kalshi", recent, "ok"))
+        con.execute("INSERT INTO market_prices(fetched_at, venue, market, raw_name, used_price) VALUES (?,?,?,?,?)", (old, "kalshi", "pres", "A", 0.5))
+        con.execute("INSERT INTO market_prices(fetched_at, venue, market, raw_name, used_price) VALUES (?,?,?,?,?)", (recent, "kalshi", "pres", "A", 0.6))
+        con.execute("INSERT INTO market_prices(fetched_at, venue, market, raw_name, used_price) VALUES (?,?,?,?,?)", (old, "polymarket", "pres", "A", 0.4))
+        con.execute("INSERT INTO candidate_daily(date, candidate_id, p_pres_median) VALUES (?,?,?)", ("2026-11-24", "harris", 0.2))
+        con.execute("INSERT INTO candidate_daily(date, candidate_id, p_pres_median) VALUES (?,?,?)", ("2026-11-26", "harris", 0.21))
+        con.execute("INSERT INTO candidate_daily(date, candidate_id, p_pres_median) VALUES (?,?,?)", ("2026-11-27", "harris", 0.22))
+
+    deleted = store.prune_old_records(hours=24, now=now)
+    assert deleted["forecasts"] == 1 and deleted["fetch_log"] == 1 and deleted["candidate_daily"] == 1
+    assert len(store.q("SELECT * FROM forecasts")) == 1
+    # kalshi old row pruned because recent exists; polymarket old row kept because it is the latest for that venue+market
+    assert len(store.q("SELECT * FROM market_prices WHERE venue='kalshi'")) == 1
+    assert len(store.q("SELECT * FROM market_prices WHERE venue='polymarket'")) == 1
+    assert [r["date"] for r in store.q("SELECT date FROM candidate_daily ORDER BY date")] == ["2026-11-26", "2026-11-27"]

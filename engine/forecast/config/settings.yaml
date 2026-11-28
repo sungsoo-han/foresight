@@ -11,11 +11,12 @@ http:
   host_gaps_with_contact: {en.wikipedia.org: 3.0}   # Wikimedia's limit rises when the User-Agent names a contact (FORESIGHT_CONTACT)
   rate_limit_backoff_hours: 6              # after an HTTP 429, wait this long before trying that source again
   workers: 6
-auto_refresh_minutes: 15
+auto_refresh_minutes: 240      # 6x/day (every 4 hours)
+retention_hours: 24            # keep local pull/snapshot records up to the day before (max 24 h)
 reference_days: 30             # "Since {date}" column
 sources:
-  kalshi:      {label: Kalshi,         group: markets, refresh_min: 10}
-  polymarket:  {label: Polymarket,     group: markets, refresh_min: 10}
+  kalshi:      {label: Kalshi,         group: markets, refresh_min: 240}
+  polymarket:  {label: Polymarket,     group: markets, refresh_min: 240}
   wiki_polls:  {label: Wikipedia polls, group: polls,  refresh_min: 360}
   approval:    {label: Approval polls, group: polls,   refresh_min: 360}
   fred:        {label: FRED economy,   group: economy, refresh_min: 1440}
@@ -24,13 +25,13 @@ sources:
   wiki_bios:   {label: Bios & profiles, group: content, refresh_min: 10080}   # also builds the automated profiles
   voteview:    {label: Voteview,       group: content, refresh_min: 43200, freshness: [46080, 86400]}  # monthly source: green 32 d
   gdelt:       {label: GDELT news,     group: economy, refresh_min: 1440, per_refresh: 3}  # rotates: 3 candidates per run; demoted to daily (pageviews measure attention now)
-  market_depth: {label: Market depth,  group: markets, refresh_min: 60, freshness: [180, 1440]}   # order books and hourly price history
+  market_depth: {label: Market depth,  group: markets, refresh_min: 240, freshness: [300, 720]}   # order books and hourly price history
   pageviews:   {label: Wikipedia pageviews, group: economy, refresh_min: 1440, freshness: [2880, 7200]}
   bills:       {label: Bills, group: content, refresh_min: 10080}   # sponsored and cosponsored bills, weekly
   manual:      {label: Manual inputs,  group: manual,  refresh_min: null}
   ddhq:        {label: Decision Desk HQ, group: polls, refresh_min: 360}
 freshness:      # minutes: green below first, amber below second, red otherwise
-  markets: [30, 360]
+  markets: [300, 720]
   polls:   [1440, 4320]
   economy: [4320, 20160]
   manual:  [10080, 30240]

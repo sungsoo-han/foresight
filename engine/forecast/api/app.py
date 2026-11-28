@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 
 from . import schemas as S
-from .security import allowed_origins, read_only, require_writer
+from .security import allowed_origins, has_admin_password, read_only, require_admin, require_writer
 from .. import freshness, refresh
 from ..clean.validate import validate_manual
 from ..config_loader import settings
@@ -35,7 +35,20 @@ def latest_forecast() -> S.Forecast:
 
 
 def _scheduler() -> None:
-    mins = settings().get("auto_refresh_minutes", 15)
+    mins = int(settings().get("auto_refresh_minutes", 240))
+    # Avoid an immediate duplicate scrape on restart when the latest forecast is still inside the schedule window.
+    try:
+        row = store.q1("SELECT created_at FROM forecasts ORDER BY id DESC LIMIT 1")
+        if row and row["created_at"]:
+            from datetime import datetime, timezone
+            last = store.parse_iso(row["created_at"])
+            if last is not None:
+                age_s = (datetime.now(timezone.utc) - last).total_seconds()
+                wait_s = mins * 60 - age_s
+                if wait_s > 0:
+                    time.sleep(wait_s)
+    except Exception:  # pragma: no cover
+        pass
     while True:
         try:
             refresh.start(force=False, wait=True)
@@ -59,7 +72,12 @@ def create_app(schedule: bool = False) -> FastAPI:
 
     @app.get("/api/health")
     def health() -> dict:
-        return {"ok": True, "read_only": read_only()}
+        return {
+            "ok": True,
+            "read_only": read_only(),
+            "emergency_refresh": has_admin_password(),
+            "auto_refresh_minutes": int(settings().get("auto_refresh_minutes", 240)),
+        }
 
     @app.get("/api/forecast", response_model=S.Forecast)
     def forecast() -> S.Forecast:
@@ -67,6 +85,12 @@ def create_app(schedule: bool = False) -> FastAPI:
 
     @app.post("/api/refresh", response_model=S.RefreshStarted, dependencies=[Depends(require_writer)])
     def start_refresh(force: bool = Query(False), only: str = Query("")) -> S.RefreshStarted:
+        ids = [s.strip() for s in only.split(",") if s.strip()]
+        return S.RefreshStarted(job_id=refresh.start(force=force, only=ids or None).id)
+
+    @app.post("/api/refresh/emergency", response_model=S.RefreshStarted, dependencies=[Depends(require_admin)])
+    def emergency_refresh(force: bool = Query(True), only: str = Query("")) -> S.RefreshStarted:
+        """Admin-only password-protected refresh that works even in read-only mode."""
         ids = [s.strip() for s in only.split(",") if s.strip()]
         return S.RefreshStarted(job_id=refresh.start(force=force, only=ids or None).id)
 
@@ -446,6 +470,6 @@ def create_app(schedule: bool = False) -> FastAPI:
                 target = (static_root / full_path).resolve()
                 if full_path and target.is_file() and static_root in target.parents:
                     return FileResponse(target)
-                return FileResponse(index_html)
+                return FileResponse(index_html, headers={"Cache-Control": "no-store"})
 
     return app
