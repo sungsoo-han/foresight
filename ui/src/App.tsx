@@ -59,6 +59,9 @@ export default function App() {
   const refreshing = !!job && !job.done;
   const busy = useRef(false);
   const [checking, setChecking] = useState(false);     // website: re-reading the server's latest numbers
+  const [canEmergency, setCanEmergency] = useState(false);
+  const [scheduleMins, setScheduleMins] = useState(240);
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
 
   const [panel, setPanel] = useState<"manual" | "notices" | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -72,6 +75,29 @@ export default function App() {
       else setLoadError(String((e as Error).message ?? e));
     }
   }, []);
+
+  const trackJob = useCallback(async (job_id: string) => {
+    let shown = false;
+    let misses = 0;
+    for (;;) {
+      let p: RefreshProgress;
+      try {
+        p = await api.refreshStatus(job_id);
+        misses = 0;
+      } catch (e) {
+        // One slow or failed check isn't a reason to stop tracking; give up only after several in a row.
+        if (++misses >= 8) throw e;
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+      setJob(p);
+      // Show the new board as soon as the model has run; photos and buzz keep loading behind it.
+      if (p.forecast_ready && !shown) { shown = true; await load(); }
+      if (p.done) { if (p.error) setRefreshError(p.error); break; }
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    await load();
+  }, [load]);
 
   const refresh = useCallback(async (force = false, only: string[] = [], quiet = false) => {
     if (READ_ONLY) {                           // website: the server refreshes; we just re-read
@@ -90,26 +116,7 @@ export default function App() {
     setJob(null);                            // the screen shows this job's bars, never the last one's
     try {
       const { job_id } = await api.refresh(force, only);
-      let shown = false;
-      let misses = 0;
-      for (;;) {
-        let p: RefreshProgress;
-        try {
-          p = await api.refreshStatus(job_id);
-          misses = 0;
-        } catch (e) {
-          // One slow or failed check isn't a reason to stop tracking; give up only after several in a row.
-          if (++misses >= 8) throw e;
-          await new Promise((r) => setTimeout(r, 1500));
-          continue;
-        }
-        setJob(p);
-        // Show the new board as soon as the model has run; photos and buzz keep loading behind it.
-        if (p.forecast_ready && !shown) { shown = true; await load(); }
-        if (p.done) { if (p.error) setRefreshError(p.error); break; }
-        await new Promise((r) => setTimeout(r, 700));
-      }
-      await load();
+      await trackJob(job_id);
     } catch (e) {
       if (e instanceof EngineDown) {
         // Only call the engine down if it really doesn't answer.
@@ -122,9 +129,34 @@ export default function App() {
     } finally {
       busy.current = false;
     }
-  }, [load]);
+  }, [load, trackJob]);
 
-  useEffect(() => { load(); }, [load]);
+  const startEmergency = useCallback(async (password: string, force: boolean) => {
+    const { job_id } = await api.emergencyRefresh(password, force);
+    setEmergencyOpen(false);
+    if (busy.current) return;
+    busy.current = true;
+    setRefreshError(null);
+    setJob(null);
+    setShowProgress(true);
+    try {
+      await trackJob(job_id);
+    } catch (e) {
+      setRefreshError(String((e as Error).message ?? e));
+      setJob((j) => (j ? { ...j, done: true } : j));
+      load();
+    } finally {
+      busy.current = false;
+    }
+  }, [load, trackJob]);
+
+  useEffect(() => {
+    load();
+    api.health().then((h) => {
+      if (typeof h.emergency_refresh === "boolean") setCanEmergency(h.emergency_refresh);
+      if (typeof h.auto_refresh_minutes === "number" && h.auto_refresh_minutes > 0) setScheduleMins(h.auto_refresh_minutes);
+    }).catch(() => {});
+  }, [load]);
 
   // First launch with an empty database: pull the first numbers automatically.
   useEffect(() => { if (!READ_ONLY && forecast?.is_seed && !busy.current && !job) refresh(false, [], true); }, [forecast?.is_seed, job, refresh]);
@@ -142,12 +174,13 @@ export default function App() {
     return () => clearInterval(t);
   }, [engineDown, load]);
 
-  // Quiet auto-refresh every 15 minutes while open; relabel "Updated x ago" every 30 s.
+  // Quiet auto-refresh on schedule while open; relabel "Updated x ago" every 30 s.
   useEffect(() => {
-    const a = setInterval(() => (READ_ONLY ? load() : refresh(false, [], true)), 15 * 60 * 1000);
+    const pollMs = READ_ONLY ? 15 * 60 * 1000 : scheduleMins * 60 * 1000;
+    const a = setInterval(() => (READ_ONLY ? load() : refresh(false, [], true)), pollMs);
     const b = setInterval(() => setTick((t) => t + 1), 30 * 1000);
     return () => { clearInterval(a); clearInterval(b); };
-  }, [refresh, load]);
+  }, [refresh, load, scheduleMins]);
 
   // ⌘R comes from the Mac app's native menu (it emits "menu-refresh"). In a browser ⌘R stays the browser's own
   // reload: the page never takes over browser shortcuts.
@@ -189,9 +222,10 @@ export default function App() {
   if (!forecast && loadError && !launching) return <EngineDownScreen message={loadError} onRetry={() => { setLoadError(null); load(); }} />;
   if (engineDown && !forecast && !launching) return <EngineDownScreen onRetry={async () => { await api.restartEngine().catch(() => {}); setTimeout(load, 1500); }} />;
 
+  const cadenceLabel = scheduleMins >= 60 && scheduleMins % 60 === 0 ? `${scheduleMins / 60} h` : `${scheduleMins} min`;
   const updatedLabel = refreshing ? "Updating markets, polls, and economy…"
     : checking ? "Checking for updates…"
-    : forecast && !forecast.is_seed ? `Updated ${agoText(forecast.created_at)}`
+    : forecast && !forecast.is_seed ? (READ_ONLY ? `Updated ${agoText(forecast.created_at)} · auto-updates every ${cadenceLabel}` : `Updated ${agoText(forecast.created_at)}`)
     : !forecast ? ""
     : READ_ONLY ? "Waiting for the first numbers" : "Not refreshed yet";
   // Screens that show the pull history re-read it when the forecast changes or any refresh job ends (a job that only
@@ -201,7 +235,7 @@ export default function App() {
   return (
     <div className={`app ${api.inTauri() ? "tauri" : "web"}`}>
       <Toolbar updatedLabel={updatedLabel} refreshing={refreshing || checking} onRefresh={refresh} appName={forecast?.app_name ?? "ForeSight"} cycleYear={forecast?.cycle_year}
-        job={job} hideProgress={!forecast || forecast.is_seed} />
+        job={job} hideProgress={!forecast || forecast.is_seed} canEmergency={canEmergency} onEmergency={() => setEmergencyOpen(true)} />
       <div className="body">
         <Sidebar onRetry={(ids) => refresh(false, ids)} refreshing={refreshing} job={job} ready={!!forecast} view={view} onView={(v) => { if (v === "candidates") setCand(null); setView(v); }} sources={forecast?.sources ?? []} notices={forecast?.notices ?? []}
           onManual={() => setPanel("manual")} onNotices={() => setPanel("notices")} />
@@ -219,14 +253,61 @@ export default function App() {
       </div>
       {launching && <LaunchScreen ready={!!forecast || !!loadError || engineDown} appName={forecast?.app_name ?? "ForeSight"}
         cycleYear={forecast?.cycle_year} onDone={endLaunch} />}
-      <RefreshScreen job={job} open={showProgress && !READ_ONLY && !!forecast && !forecast.is_seed} onHide={hideProgress} />
+      <RefreshScreen job={job} open={showProgress && !!forecast && !forecast.is_seed} onHide={hideProgress} />
       <Dialog open={panel === "manual"} onClose={() => setPanel(null)} title="Manual data" wide>
         {panel === "manual" && <ManualData onSaved={load} />}
       </Dialog>
       <Dialog open={panel === "notices"} onClose={() => setPanel(null)} title="Notices" wide>
         <Notices notices={forecast?.notices ?? []} onChanged={load} />
       </Dialog>
+      <Dialog open={emergencyOpen} onClose={() => setEmergencyOpen(false)} title="Emergency refresh">
+        {emergencyOpen && <EmergencyRefreshForm onSubmit={startEmergency} onCancel={() => setEmergencyOpen(false)} />}
+      </Dialog>
     </div>
+  );
+}
+
+function EmergencyRefreshForm({ onSubmit, onCancel }: { onSubmit: (password: string, force: boolean) => Promise<void>; onCancel: () => void }) {
+  const [password, setPassword] = useState("");
+  const [force, setForce] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password.trim() || submitting) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      await onSubmit(password, force);
+    } catch (err) {
+      setError(String((err as Error).message ?? err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <form className="form" onSubmit={submit}>
+      <p className="muted small sans" style={{ margin: 0 }}>
+        Run an immediate live pull outside the 4-hour schedule. Requires the server admin password.
+      </p>
+      <label className="field">
+        <span className="sans small muted">Admin password</span>
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus autoComplete="current-password" placeholder="Enter password" />
+      </label>
+      <label className="sans small" style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+        <input type="checkbox" checked={force} onChange={(e) => setForce(e.target.checked)} />
+        <span>Force refresh all sources (ignore schedule)</span>
+      </label>
+      {error && <p className="sans small" style={{ margin: 0, color: "var(--warn)" }} role="alert">{error}</p>}
+      <div className="field-row" style={{ justifyContent: "flex-end", marginTop: 4 }}>
+        <button type="button" className="btn" onClick={onCancel} disabled={submitting}>Cancel</button>
+        <button type="submit" className="btn" disabled={submitting || !password.trim()}>
+          {submitting ? "Starting…" : "Run emergency refresh"}
+        </button>
+      </div>
+    </form>
   );
 }
 

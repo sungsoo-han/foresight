@@ -25,4 +25,4 @@ xattr -dr com.apple.quarantine "$DEST" 2>/dev/null || true
 touch "$DEST"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$DEST" >/dev/null 2>&1 || true
 echo "Installed $(defaults read "$DEST/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null) to $DEST"
-[ "${NO_OPEN:-0}" = "1" ] || open -a "$DEST"
+[ "${NO_OPEN:-0}" = "1" ] || TMPDIR="$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null || echo /tmp)" open -a "$DEST"

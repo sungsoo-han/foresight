@@ -10,6 +10,7 @@
 .toolbar-spacer { flex: 1; align-self: stretch; }
 .toolbar-updated { color: var(--ink-3); font-size: 12px; white-space: nowrap; }
 .toolbar-refresh { min-width: 116px; }
+.toolbar-emergency { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; }
 .kbd { font-size: 11px; color: var(--ink-3); border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 7px; }
 .body { flex: 1; display: flex; min-height: 0; }
 .sidebar {
@@ -379,7 +380,10 @@
   .content { -webkit-overflow-scrolling: touch; overflow-x: hidden; }
   .toolbar { padding: 0 12px; gap: 8px; }
   .toolbar-title { font-size: 16px; }
+  .toolbar-updated { display: none; }
   .toolbar-refresh { min-width: auto; padding: 0 10px; }
+  .toolbar-emergency { padding: 0 9px; }
+  .toolbar-emergency-label { display: none; }
   .kbd { display: none; }
   .sidebar { padding: 6px 8px; gap: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .sidebar::-webkit-scrollbar { display: none; }

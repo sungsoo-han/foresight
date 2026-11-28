@@ -8,7 +8,7 @@ import json
 import sqlite3
 import threading
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
@@ -142,3 +142,42 @@ def _put_state(source_id: str, **fields: Any) -> None:
     with tx() as c:
         c.execute(f"INSERT OR REPLACE INTO source_state ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})",
                   tuple(cur.get(k) for k in cols))
+
+
+def prune_old_records(hours: int = 24, now: datetime | None = None) -> dict[str, int]:
+    """Keep rolling local pull/snapshot records up to `hours` back (default 24 h / day before),
+    always preserving the newest forecast and newest market snapshot per venue+market."""
+    if hours <= 0:
+        return {}
+    ref = now or datetime.now(timezone.utc)
+    cutoff_iso = (ref - timedelta(hours=hours)).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    cutoff_day = (ref - timedelta(hours=hours)).date().isoformat()
+    deleted: dict[str, int] = {}
+    with tx() as c:
+        deleted["forecasts"] = c.execute(
+            "DELETE FROM forecasts WHERE created_at < ? AND id != COALESCE((SELECT MAX(id) FROM forecasts), -1)",
+            (cutoff_iso,),
+        ).rowcount
+        deleted["fetch_log"] = c.execute("DELETE FROM fetch_log WHERE started_at < ?", (cutoff_iso,)).rowcount
+        deleted["market_prices"] = c.execute(
+            """DELETE FROM market_prices WHERE fetched_at < ?
+               AND fetched_at != COALESCE((SELECT MAX(m2.fetched_at) FROM market_prices m2
+                                           WHERE m2.venue = market_prices.venue AND m2.market = market_prices.market), '')""",
+            (cutoff_iso,),
+        ).rowcount
+        deleted["market_event_flags"] = c.execute(
+            "DELETE FROM market_event_flags WHERE fetched_at < ?", (cutoff_iso,)
+        ).rowcount
+        deleted["market_micro"] = c.execute(
+            """DELETE FROM market_micro WHERE fetched_at < ?
+               AND fetched_at != COALESCE((SELECT MAX(m2.fetched_at) FROM market_micro m2
+                                           WHERE m2.venue = market_micro.venue AND m2.market = market_micro.market), '')""",
+            (cutoff_iso,),
+        ).rowcount
+        deleted["rejected_records"] = c.execute(
+            "DELETE FROM rejected_records WHERE fetched_at < ?", (cutoff_iso,)
+        ).rowcount
+        deleted["candidate_daily"] = c.execute(
+            "DELETE FROM candidate_daily WHERE date < ?", (cutoff_day,)
+        ).rowcount
+    return deleted

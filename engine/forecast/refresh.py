@@ -670,6 +670,12 @@ def _run(job: Job) -> None:
             job.forecast_ready = True
             for f in display_futs:
                 f.result()
+        keep_h = int(settings().get("retention_hours") or 0)
+        if keep_h > 0:
+            try:
+                store.prune_old_records(hours=keep_h)
+            except Exception:
+                logging.getLogger("foresight.refresh").warning("local record pruning failed", exc_info=True)
     except Exception as e:
         job.error = f"{type(e).__name__}: {e}"
         logging.getLogger("foresight.refresh").exception("refresh failed")

@@ -69,7 +69,7 @@ async function req<T>(path: string, init?: RequestInit, timeoutMs = 20000): Prom
 }
 
 export const api = {
-  health: () => req<{ ok: boolean }>("/api/health", undefined, 3000),
+  health: () => req<{ ok: boolean; read_only?: boolean; emergency_refresh?: boolean; auto_refresh_minutes?: number }>("/api/health", undefined, 3000),
   forecast: () => req<Forecast>("/api/forecast"),
   refresh: (force = false, only: string[] = []) => {
     const q = new URLSearchParams();
@@ -77,6 +77,15 @@ export const api = {
     if (only.length) q.set("only", only.join(","));
     const qs = q.toString();
     return req<{ job_id: string }>(`/api/refresh${qs ? `?${qs}` : ""}`, { method: "POST" });
+  },
+  emergencyRefresh: (password: string, force = true, only: string[] = []) => {
+    const q = new URLSearchParams();
+    q.set("force", force ? "true" : "false");
+    if (only.length) q.set("only", only.join(","));
+    return req<{ job_id: string }>(`/api/refresh/emergency?${q.toString()}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${password}` },
+    });
   },
   refreshStatus: (id: string) => req<RefreshProgress>(`/api/refresh/${id}`),
   candidates: () => req<CandidateBasic[]>("/api/candidates"),
