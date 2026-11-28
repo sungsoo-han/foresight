@@ -88,15 +88,6 @@ FORECAST_STATIC_DIR=../ui/dist-web \
   .venv/bin/python -m forecast --host 0.0.0.0 --port 8080 --read-only --schedule
 ```
 
-### Password-Protected Manual Refresh (Optional)
-
-In read-only web mode, public visitors cannot trigger live scrapes. If you want an admin-only emergency refresh button in the toolbar, generate a salted `scrypt` password hash and store it in `~/.foresight/keys.env` (or as an environment variable, never in git):
-
-```sh
-cd engine
-.venv/bin/python -c 'from forecast.api.security import hash_admin_password; print("FORECAST_ADMIN_PASSWORD_HASH=" + hash_admin_password("YOUR_PASSWORD"))'
-```
-
 ## Contributing
 
 Contributions are welcome, including code, scraper maintenance, new issue-scoring rules, anchor roll-call votes, and data-source proposals.
