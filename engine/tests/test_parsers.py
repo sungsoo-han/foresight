@@ -176,8 +176,48 @@ def test_gdelt_timeline(fixtures):
 # ── S11 status ──
 def test_status_sections(fixtures):
     reg = load_registry()
-    d = status.parse_candidates_section((fixtures / "status/2028_Democratic_Party_presidential_primaries.html").read_text(), "D", "u", reg)
-    r = status.parse_candidates_section((fixtures / "status/2028_Republican_Party_presidential_primaries.html").read_text(), "R", "u", reg)
-    st = {x.candidate_id: x.status for x in d + r}
-    assert st["newsom"] == "potential" and st["vance"] == "potential"
-    assert st["haley"] == "declined"            # listed under "Declined to run"
+    d = status.parse_candidates_section(
+        (fixtures / "status/2028_Democratic_Party_presidential_primaries.html").read_text(),
+        "D", "https://en.wikipedia.org/wiki/Dem#Candidates", reg,
+    )
+    r = status.parse_candidates_section(
+        (fixtures / "status/2028_Republican_Party_presidential_primaries.html").read_text(),
+        "R", "https://en.wikipedia.org/wiki/Rep#Candidates", reg,
+    )
+    by_id = {x.candidate_id: x for x in d + r}
+    assert by_id["newsom"].status == "potential" and by_id["vance"].status == "potential"
+    assert by_id["haley"].status == "declined" and by_id["haley"].confident
+    assert by_id["ossoff"].status == "declined" and by_id["ossoff"].confident
+    # Links point to the specific candidate heading or subsection + text fragment, never just #Candidates.
+    assert by_id["newsom"].source_url == "https://en.wikipedia.org/wiki/Dem#Gavin_Newsom"
+    assert by_id["haley"].source_url.startswith("https://en.wikipedia.org/wiki/Rep#Declined_to_run:~:text=Nikki%20Haley")
+    assert by_id["ossoff"].source_url.startswith("https://en.wikipedia.org/wiki/Dem#Declined_to_run:~:text=Jon%20Ossoff")
+
+
+def test_status_uncertainty_flags_human_review():
+    reg = load_registry()
+    html = """
+    <section><h2>Candidates</h2>
+      <section><h3 id="Expressed_interest">Expressed interest</h3>
+        <section><h4 id="Gavin_Newsom">Gavin Newsom</h4></section>
+      </section>
+      <section><h3 id="Declined_to_run">Declined to run</h3>
+        <ul>
+          <li><a href="./Jon_Ossoff">Jon Ossoff</a>, U.S. senator from Georgia<sup class="mw-ref"><a href="#cite_note-1">[1]</a></sup></li>
+          <li><a href="./Tim_Walz">Tim Walz</a>, governor of Minnesota</li>
+          <li><a href="./Josh_Shapiro">Josh Shapiro</a>, governor of Pennsylvania<sup class="mw-ref"><a href="#cite_note-2">[2]</a></sup>[better source needed]</li>
+          <li><a href="./Gavin_Newsom">Gavin Newsom</a>, governor of California<sup class="mw-ref"><a href="#cite_note-3">[3]</a></sup></li>
+          <li><a href="./Pete_Buttigieg">Pete Buttigieg</a>, former secretary, has not ruled out a run<sup class="mw-ref"><a href="#cite_note-4">[4]</a></sup></li>
+        </ul>
+      </section>
+    </section>
+    """
+    recs = {r.candidate_id: r for r in status.parse_candidates_section(html, "D", "https://en.wikipedia.org/wiki/Dem#Candidates", reg)}
+    assert recs["ossoff"].confident is True
+    assert recs["walz"].confident is False and "no citation" in recs["walz"].uncertainty_reason
+    assert recs["shapiro"].confident is False and "better source" in recs["shapiro"].uncertainty_reason
+    assert recs["newsom"].confident is False and "multiple sections" in recs["newsom"].uncertainty_reason
+    assert recs["buttigieg"].confident is False and "ambiguous" in recs["buttigieg"].uncertainty_reason
+    # Every uncertain record still carries a deep link for human review.
+    for cid in ("walz", "shapiro", "newsom", "buttigieg"):
+        assert "#Declined_to_run:~:text=" in recs[cid].source_url

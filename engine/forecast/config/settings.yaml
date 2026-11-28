@@ -21,7 +21,7 @@ sources:
   approval:    {label: Approval polls, group: polls,   refresh_min: 360}
   fred:        {label: FRED economy,   group: economy, refresh_min: 1440}
   fec:         {label: FEC filings,    group: economy, refresh_min: 1440, refresh_min_before_filing: 10080}  # weekly until a tracked candidate files
-  status:      {label: Running status, group: economy, refresh_min: 1440}
+  status:      {label: Running status, group: economy, refresh_min: 240}
   wiki_bios:   {label: Bios & profiles, group: content, refresh_min: 10080}   # also builds the automated profiles
   voteview:    {label: Voteview,       group: content, refresh_min: 43200, freshness: [46080, 86400]}  # monthly source: green 32 d
   gdelt:       {label: GDELT news,     group: economy, refresh_min: 1440, per_refresh: 3}  # rotates: 3 candidates per run; demoted to daily (pageviews measure attention now)

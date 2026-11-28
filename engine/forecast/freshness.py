@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+import re
 from typing import Optional
+from urllib.parse import quote
 
 from .api import schemas as S
 from .config_loader import api_key, settings
@@ -86,6 +88,26 @@ def all_sources() -> list[S.SourceStatus]:
     return out
 
 
+_LISTED_UNDER_RX = re.compile(r"listed under [“\"]([^”\"]+)[”\"]")
+_STATUS_SECTION_FALLBACK = {"declined": "Declined_to_run", "withdrawn": "Withdrawn", "declared": "Declared"}
+
+
+def _upgrade_legacy_status_url(url: Optional[str], evidence: Optional[str], proposed_status: str, name: str) -> Optional[str]:
+    """Upgrade old #Candidates links saved before deep links existed so existing notices jump straight to the entry."""
+    if not url or not url.endswith("#Candidates"):
+        return url
+    m = _LISTED_UNDER_RX.search(evidence or "")
+    sec = m.group(1).strip().replace(" ", "_") if m else _STATUS_SECTION_FALLBACK.get(proposed_status)
+    if not sec:
+        return url
+    base = url.split("#", 1)[0]
+    sec_q = quote(sec, safe="_-.:")
+    if name:
+        needle = quote(name, safe="").replace("-", "%2D")
+        return f"{base}#{sec_q}:~:text={needle}"
+    return f"{base}#{sec_q}"
+
+
 def notices() -> list[S.Notice]:
     from .db.content import current_registry
     reg = current_registry()
@@ -93,8 +115,9 @@ def notices() -> list[S.Notice]:
     for r in store.q("SELECT * FROM status_proposals WHERE resolved IS NULL ORDER BY first_seen_at"):
         cand = reg.get(r["candidate_id"])
         name = cand.name if cand else r["candidate_id"]
+        src_url = _upgrade_legacy_status_url(r["source_url"], r["evidence"], r["proposed_status"], name)
         out.append(S.Notice(kind="status_change", candidate_id=r["candidate_id"], proposed_status=r["proposed_status"],
-                            source_url=r["source_url"], key=f"status:{r['key']}",
+                            source_url=src_url, key=f"status:{r['key']}",
                             text=f"Possible status change: {name} → {r['proposed_status']} ({r['evidence']})"))
     for r in store.q("SELECT * FROM provisional_candidates WHERE state='active' ORDER BY max_price DESC"):
         out.append(S.Notice(kind="new_name", candidate_id=r["id"], key=f"provisional:{r['id']}",

@@ -115,6 +115,8 @@ class StatusRecord:
     evidence: str = ""
     source_url: str = ""
     candidate_id: Optional[str] = None
+    confident: bool = True
+    uncertainty_reason: str = ""
 
 
 @dataclass
