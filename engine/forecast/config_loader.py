@@ -4,11 +4,13 @@ from __future__ import annotations
 import csv
 import functools
 import os
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+from .cycle import CycleInfo, active_cycle, adapt_sources, adapt_weights
 from .paths import CONFIG_DIR, keys_file, user_config_dir
 
 
@@ -36,12 +38,28 @@ def settings() -> dict:
     return load_yaml("settings.yaml")
 
 
-def weights_cfg() -> dict:
-    return load_yaml("weights.yaml")
+def current_cycle(on: date | None = None) -> CycleInfo:
+    """Active presidential cycle and phase (automatically rolls over to the next cycle on Jan 20 post-election)."""
+    app_cfg = settings().get("app", {})
+    base = int(app_cfg.get("cycle_year", 2028))
+    auto = bool(app_cfg.get("auto_rollover", True))
+    return active_cycle(on=on, base_year=base, auto_rollover=auto)
 
 
-def sources_cfg() -> dict:
-    return load_yaml("sources.yaml")
+def cycle_year(on: date | None = None) -> int:
+    return current_cycle(on).year
+
+
+def weights_cfg(on: date | None = None) -> dict:
+    raw = load_yaml("weights.yaml")
+    base = int(settings().get("app", {}).get("cycle_year", 2028))
+    return adapt_weights(raw, base, current_cycle(on).year)
+
+
+def sources_cfg(on: date | None = None) -> dict:
+    raw = load_yaml("sources.yaml")
+    base = int(settings().get("app", {}).get("cycle_year", 2028))
+    return adapt_sources(raw, base, current_cycle(on).year)
 
 
 def load_pollsters() -> list[dict]:

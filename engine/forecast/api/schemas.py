@@ -85,6 +85,11 @@ class PartyOdds(BaseModel):
 class Forecast(BaseModel):
     app_name: str = "ForeSight"
     cycle_year: int = 2028
+    cycle_phase: Literal["campaign", "post_election"] = "campaign"
+    election_day: Optional[str] = None
+    inauguration_day: Optional[str] = None
+    next_cycle_year: Optional[int] = None
+    cycle_winner: Optional[str] = None
     created_at: str
     as_of_date: str
     model_version: str

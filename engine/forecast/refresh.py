@@ -16,7 +16,7 @@ from typing import Any, Callable, Optional
 
 from .candidates import Registry
 from .clean import validate as V
-from .config_loader import settings, sources_cfg
+from .config_loader import current_cycle, settings, sources_cfg
 from .db import content, store
 from .scrapers import (ddhq, fec, fred, gdelt, kalshi, polymarket, status, voteview, wiki_bios, wiki_polls)
 from .scrapers import market_micro, pageviews
@@ -240,11 +240,12 @@ def store_fec(sid: str, res: ScrapeResult, reg: Registry) -> tuple[int, list[str
                         (r["candidate_id"], r["fec_candidate_id"], t, r["receipts"], r["cash_on_hand"],
                          r["small_donor_receipts"], r["coverage_end_date"], r["flag"]))
     # Filing with the FEC is evidence of a declared run: propose it (Samuel accepts).
+    yr = current_cycle().year
     for r in c.rows:
         cand = reg.get(r["candidate_id"])
         if cand and cand.status not in ("declared", "nominee"):
             propose_status(r["candidate_id"], cand.status, "declared",
-                           f"Filed FEC Form 2 as a 2028 presidential candidate ({r['fec_candidate_id']})",
+                           f"Filed FEC Form 2 as a {yr} presidential candidate ({r['fec_candidate_id']})",
                            f"https://www.fec.gov/data/candidate/{r['fec_candidate_id']}/")
     for raw, why in c.rejects:
         store.reject(sid, raw, why)

@@ -82,7 +82,8 @@ def someone_else_target(on: date, tracked_market_sum: float, first_contest: Opti
     start = _d(se["shrink_start"])
     # No nomination market data → no basis for a bigger share: use the floor. Never let the target reach 1.
     base = se["floor"] if tracked_market_sum <= 0 else min(0.95, max(se["floor"], 1 - tracked_market_sum))
-    end = first_contest or date(2028, 2, 1)
+    ed = _d((cfg.get("simulation") or {}).get("election_day", "2028-11-07"))
+    end = first_contest or date(ed.year, 2, 1)
     if on < start:
         return base
     if on >= end:

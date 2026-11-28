@@ -15,7 +15,8 @@ from . import schemas as S
 from .security import allowed_origins, has_admin_password, read_only, require_admin, require_writer
 from .. import freshness, refresh
 from ..clean.validate import validate_manual
-from ..config_loader import settings
+from ..config_loader import current_cycle, settings
+from ..cycle import detect_winner
 from ..db import content, store
 from ..paths import data_dir
 from ..seed import seed_forecast
@@ -27,8 +28,14 @@ def latest_forecast() -> S.Forecast:
     f = S.Forecast(**json.loads(row["json"])) if row else seed_forecast()
     # Freshness, notices and the app/cycle labels are always live, not frozen at model time.
     app_cfg = settings().get("app", {})
+    cyc = current_cycle()
     f.app_name = app_cfg.get("name", "ForeSight")
-    f.cycle_year = int(app_cfg.get("cycle_year", 2028))
+    f.cycle_year = cyc.year
+    f.cycle_phase = cyc.phase
+    f.election_day = cyc.election_day.isoformat()
+    f.inauguration_day = cyc.inauguration_day.isoformat()
+    f.next_cycle_year = cyc.next_year
+    f.cycle_winner = detect_winner(f.board) if cyc.phase == "post_election" and not f.is_seed else None
     f.sources = freshness.all_sources()
     f.notices = freshness.notices()
     return f
@@ -239,7 +246,7 @@ def create_app(schedule: bool = False) -> FastAPI:
             endorsements=ends, stances=P.stances(cid, P.admitted(), cand.party), compass=P.compass_point(cand, det.get("p_pres"), b is not None),
             history=hist, buzz=buzz, buzz_source=buzz_source, sources=P.sources(prof), last_reviewed=str(prof.get("last_reviewed") or "") or None,
             draft=False, profile_written=bool(prof), origin=prof.get("origin") if prof else None,
-            data_points=P.data_points(cand, inputs, details, int(settings().get("app", {}).get("cycle_year", 2028))))
+            data_points=P.data_points(cand, inputs, details, current_cycle().year))
 
     @app.get("/api/issues/{issue_id}", response_model=S.IssueResponse)
     def issue(issue_id: str) -> S.IssueResponse:
@@ -382,7 +389,7 @@ def create_app(schedule: bool = False) -> FastAPI:
                 last_success=st.last_success if st else None, note=st.note if st else None))
         app_cfg = settings().get("app", {})
         _ = sources_cfg
-        return S.SettingsOut(app_name=app_cfg.get("name", "ForeSight"), cycle_year=int(app_cfg.get("cycle_year", 2028)),
+        return S.SettingsOut(app_name=app_cfg.get("name", "ForeSight"), cycle_year=current_cycle().year,
                              version=app.version, data_dir="" if read_only() else str(data_dir()), read_only=read_only(),
                              overview_md=(CONTENT_DIR / "OVERVIEW.md").read_text() if (CONTENT_DIR / "OVERVIEW.md").exists() else "",
                              sources=out, keys={k: bool(api_key(k)) for k in ("FRED_API_KEY", "FEC_API_KEY", "DDHQ_API_KEY")})

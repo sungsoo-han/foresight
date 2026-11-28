@@ -111,5 +111,6 @@ def sigma_for(cfg: dict, on: date) -> float:
 
 def half_life(cfg: dict, on: date) -> float:
     h = cfg.get("poll_half_life_days") or {}
-    switch = _d(h.get("switch_date", "2028-07-01"))
+    ed = _d((cfg.get("simulation") or {}).get("election_day", "2028-11-07"))
+    switch = _d(h.get("switch_date", date(ed.year, 7, 1)))
     return float(h.get("before", 14)) if on < switch else float(h.get("after", 7))

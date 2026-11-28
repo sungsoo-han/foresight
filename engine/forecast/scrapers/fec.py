@@ -3,7 +3,7 @@ Before a candidate files, these numbers don't exist: the model treats the signal
 from __future__ import annotations
 
 from ..candidates import Registry
-from ..config_loader import api_key, sources_cfg
+from ..config_loader import api_key, cycle_year, sources_cfg
 from .base import get_json, to_float
 from .records import FecRecord, ScrapeResult
 
@@ -60,8 +60,9 @@ def scrape(reg: Registry) -> ScrapeResult:
     cfg = sources_cfg()["fec"]
     key = api_key("FEC_API_KEY") or cfg.get("demo_key", "DEMO_KEY")
     res = ScrapeResult(SOURCE_ID, meta={"key": "own" if key != cfg.get("demo_key") else "demo"})
+    yr = cycle_year()
     # Two calls cover it: everyone who has raised money, and the 100 most recent filers (new names).
-    base_params = {"election_year": 2028, "office": "P", "per_page": 100, "api_key": key}
+    base_params = {"election_year": yr, "office": "P", "per_page": 100, "api_key": key}
     filers = [
         get_json(f"{cfg['base']}/candidates/search/", source_id=SOURCE_ID, params={**base_params, "has_raised_funds": "true"}),
         get_json(f"{cfg['base']}/candidates/search/", source_id=SOURCE_ID, params={**base_params, "sort": "-first_file_date"}),
@@ -78,10 +79,10 @@ def scrape(reg: Registry) -> ScrapeResult:
     # Totals only for tracked candidates who have actually filed.
     for rec in recs:
         tot = get_json(f"{cfg['base']}/candidate/{rec.fec_candidate_id}/totals/", source_id=SOURCE_ID,
-                       params={"cycle": 2028, "api_key": key})
+                       params={"cycle": yr, "api_key": key})
         parse_totals(tot, rec)
         size = get_json(f"{cfg['base']}/schedules/schedule_a/by_size/by_candidate/", source_id=SOURCE_ID,
-                        params={"candidate_id": rec.fec_candidate_id, "cycle": 2028, "api_key": key})
+                        params={"candidate_id": rec.fec_candidate_id, "cycle": yr, "api_key": key})
         parse_by_size(size, rec)
     res.records = recs
     return res

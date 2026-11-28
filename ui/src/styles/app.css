@@ -92,6 +92,8 @@
 .partybar-r { background: var(--rep); flex: 1; min-width: 0; }
 .partybar-caption { text-align: center; }
 .stale-note { margin: 0; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+.cycle-transition { padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg-subtle); color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.cycle-transition strong { color: var(--ink); font-weight: 600; }
 .board { display: flex; flex-direction: column; }
 .board-row {
   display: grid; grid-template-columns: 24px minmax(170px, 1fr) minmax(170px, 230px) 56px 78px 70px 74px; gap: 12px; align-items: center;
