@@ -1,62 +1,112 @@
 # ForeSight
 
-A Mac app that forecasts who wins the next US presidential election (configured for **2028**). It blends betting
-markets, polls and fundamentals into one probability per candidate, shows a likely range instead of a fake-precise
-number, and explains in plain English why each number moved. No paid data, no AI services.
+ForeSight is an open-source desktop and web application for tracking and forecasting U.S. elections (currently configured for the **2028 presidential race**). It combines prediction markets, public polling, economic fundamentals, congressional voting records, and primary-source policy statements into one place, showing likely probability ranges rather than false precision and explaining in plain English why each number moved.
 
-- **UI:** React + TypeScript + Vite (`ui/`), shown in a **Tauri 2** window (`app/`). The same UI can be served as a website.
-- **Engine:** Python 3.12 + FastAPI on `127.0.0.1` (`engine/`): scrapers, SQLite history, the model, explanations.
-- **Docs:** the build spec (`docs/SPEC.md`), every change from it (`docs/DECISIONS.md`), phase notes (`docs/PROGRESS.md`),
-  the compass rubric (`docs/RUBRIC.md`), the backtest (`docs/BACKTEST.md`), and the reviews by Gemini 4 Neon (`docs/reviews/`).
+## Why I Built ForeSight
 
-## Install the app (no Python needed)
+This project exists to help people make informed decisions whenever they participate in the political process. Right now, ForeSight focuses on the U.S. presidential election, with the goal of expanding to congressional midterms and other races over time.
 
-1. Build it (below) or take `app/src-tauri/target/release/bundle/dmg/ForeSight_1.0.0_aarch64.dmg`.
-2. Open the `.dmg` and drag **ForeSight** to Applications.
-3. The build is unsigned: the first time, **right-click → Open**, then **Open** again. (Or System Settings → Privacy &
-   Security → "Open Anyway".)
-4. On first launch the app fetches everything (about a minute: Wikipedia is fetched politely, 3 s between requests),
-   then refreshes every 15 minutes while open. Press **⌘R** to refresh, **⇧⌘R** to refresh every source.
+The current media environment is more fragmented than at any point in modern history. Voters are increasingly divided along conservative and liberal lines across a wide range of issues, and public trust in government and media institutions is at an all-time low. ForeSight is designed to help with two practical questions: understanding where the candidates actually stand on the record, and understanding why a particular candidate is likely to win.
 
-Data lives in `~/Library/Application Support/ForeSight/` (database, cache, portraits, your manual inputs).
-Optional free API keys (FRED, FEC) can be pasted in **Settings**; they're stored in `~/.foresight/keys.env` (mode 0600).
+Garry Kasparov once observed:
 
-## Keep your installed copy up to date
+> "The point of modern propaganda isn't only to misinform or push an agenda. It is to exhaust your critical thinking, to annihilate truth."
 
-```sh
-scripts/install_local.sh    # build → quit the open ForeSight → replace /Applications/ForeSight.app → reopen
-```
+Much of today's pushback against institutional propaganda has taken a populist form rather than a libertarian one. Instead of asking readers to sort through dozens of competing outlets and debate the incentives behind each source, ForeSight brings together the most neutral parameters and public datasets available into one transparent tool. Every number is computed from explicit, inspectable rules and linked back to primary sources, with no paid data dependencies and no AI-generated commentary. Feature ideas and data-source suggestions are always welcome.
 
-Your data (history, manual numbers, accepted notices, keys) lives in `~/Library/Application Support/ForeSight` and
-`~/.foresight/`, so updates never touch it.
+## Why It Is Open Source
 
-## Develop
+Any forecasting or political information tool should be open to inspection. Making ForeSight open source allows anyone to verify how probabilities, issue positions, and compass placements are calculated, run the application on their own machine, and contribute improvements. If you want to test different assumptions, add a data source, fix a scraper, or expand coverage to new races, feel free to fork the repository and submit a pull request.
 
-Prerequisites: Python 3.12, Node 20+, Rust (stable), Xcode command-line tools.
+## What Is Inside
 
-```sh
-cd engine && python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]' && cd ..
-scripts/dev.sh          # engine + UI + Tauri window
-scripts/dev.sh web      # engine + UI in the browser at http://localhost:5173
-```
+- **UI (`ui/`):** React, TypeScript, and Vite, packaged as a macOS desktop app with **Tauri 2** (`app/`). The same responsive interface can also be served as a mobile-friendly website.
+- **Engine (`engine/`):** Python 3.12 and FastAPI. Handles polite data collection, SQLite storage, the Monte Carlo forecasting model, automated extractive candidate profiles, and plain-English explanations.
+- **Documentation (`docs/`):** Architecture specification (`docs/SPEC.md`), design decisions (`docs/DECISIONS.md`), issue-scoring rubric (`docs/RUBRIC.md`), and historical backtests (`docs/BACKTEST.md`).
 
-Tests (kept to the spec's acceptance checks; most checking is done live): `cd engine && .venv/bin/pytest`.
-Backtest report: `engine/.venv/bin/python -m forecast.model.backtest` → `docs/BACKTEST.md`.
+## Quick Start (Run Locally)
 
-## Build the Mac app
+### Prerequisites
+
+- Python 3.12
+- Node.js 20+
+- Rust (stable) and Xcode Command Line Tools (only required for the macOS desktop app)
+
+### Run in the Browser
 
 ```sh
-scripts/build_mac.sh    # PyInstaller engine → Tauri sidecar → tauri build → .app and .dmg
+cd engine
+python3.12 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+cd ..
+
+scripts/dev.sh web
 ```
 
-## A new election cycle
+This starts the Python engine and opens the web interface at `http://localhost:5173`.
 
-Everything cycle-specific is config in `engine/forecast/config/`: `settings.yaml` (`app.cycle_year`), `sources.yaml`
-(market tickers and slugs, Wikipedia pages), `calendar.yaml`, `weights.yaml` (dates), `candidates.yaml`. Candidates are
-never hard-coded: anyone at 1%+ in the markets is added automatically as provisional.
+### Run the macOS Desktop App
 
-## Website later
+```sh
+scripts/dev.sh
+```
 
-Run the engine on a server with `python -m forecast --host 0.0.0.0 --port 8000 --read-only --schedule`
-(`FORECAST_ALLOWED_ORIGINS=https://your.site`), and build the UI with `VITE_ENGINE_URL=https://api.your.site VITE_READ_ONLY=1 npm run build`.
-Below 900 px the sidebar becomes a top tab bar.
+To build a standalone macOS `.app` and `.dmg`:
+
+```sh
+scripts/build_mac.sh
+```
+
+To install or update your local `/Applications/ForeSight.app` copy while preserving your local database and settings:
+
+```sh
+scripts/install_local.sh
+```
+
+Note: Local builds are unsigned. On first launch, right-click **ForeSight.app**, select **Open**, and confirm (or allow it under **System Settings > Privacy & Security**).
+
+## Data, Scheduling, and Privacy
+
+- Local application data lives in `~/Library/Application Support/ForeSight/` on macOS (or `~/.foresight/` on Linux/Windows).
+- By default, scheduled refreshes run every **4 hours** (six times per day), and rolling pull/snapshot records are retained locally for up to **24 hours**.
+- All core data sources are free and public (Kalshi, Polymarket, Wikipedia polling tables, Voteview roll calls, GovInfo congressional bills, FRED/DBnomics economic data, and Wikipedia pageviews).
+- Optional API keys (such as free `FRED_API_KEY`, `FEC_API_KEY`, `FORESIGHT_CONTACT`, or an optional paid `DDHQ_API_KEY`) can be configured in `~/.foresight/keys.env` (file mode `0600`) or through the app's **Settings** screen. Keys are never stored in the repository.
+
+## Self-Hosting as a Website
+
+You can serve both the API and the static UI from a single read-only server process that refreshes automatically on the 4-hour schedule:
+
+```sh
+# 1. Build the read-only web UI
+cd ui
+VITE_ENGINE_URL=same-origin VITE_READ_ONLY=1 npx vite build --outDir dist-web
+cd ..
+
+# 2. Start the read-only scheduled server
+cd engine
+FORECAST_STATIC_DIR=../ui/dist-web \
+  .venv/bin/python -m forecast --host 0.0.0.0 --port 8080 --read-only --schedule
+```
+
+### Password-Protected Manual Refresh (Optional)
+
+In read-only web mode, public visitors cannot trigger live scrapes. If you want an admin-only emergency refresh button in the toolbar, generate a salted `scrypt` password hash and store it in `~/.foresight/keys.env` (or as an environment variable, never in git):
+
+```sh
+cd engine
+.venv/bin/python -c 'from forecast.api.security import hash_admin_password; print("FORECAST_ADMIN_PASSWORD_HASH=" + hash_admin_password("YOUR_PASSWORD"))'
+```
+
+## Contributing
+
+Contributions are welcome, including code, scraper maintenance, new issue-scoring rules, anchor roll-call votes, and data-source proposals.
+
+- Candidate rosters, issue definitions, and scoring rules live in `engine/forecast/config/` and `engine/forecast/content/`.
+- Scoring rules must remain general and evidence-based (no candidate-specific overrides), and rule changes should include regression tests.
+- Run the test suite before opening a pull request:
+
+```sh
+cd engine && .venv/bin/pytest
+```
+
+*Disclaimer: ForeSight is an independent, non-partisan open-source research project. Forecast probabilities are statistical estimates based on public data and are not financial, betting, or voting advice.*
