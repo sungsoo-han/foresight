@@ -7,11 +7,14 @@ interface Props {
   updatedLabel: string; refreshing: boolean; onRefresh: (force: boolean) => void; appName: string; cycleYear?: number;
   job: RefreshProgress | null; hideProgress?: boolean; healthLoaded?: boolean;
   passwordRequired?: boolean; canEmergency?: boolean; onEmergency?: () => void;
+  progressOpen?: boolean; onShowProgress?: () => void;
 }
 
-export function Toolbar({ updatedLabel, refreshing, onRefresh, appName, cycleYear, job, hideProgress, healthLoaded, passwordRequired, canEmergency, onEmergency }: Props) {
+export function Toolbar({ updatedLabel, refreshing, onRefresh, appName, cycleYear, job, hideProgress, healthLoaded, passwordRequired, canEmergency, onEmergency, progressOpen, onShowProgress }: Props) {
+  const jobRunning = Boolean(job && !job.done);
+  const reopenProgress = Boolean(jobRunning && !hideProgress && onShowProgress);
   const lockedButton = Boolean(canEmergency && onEmergency);
-  const showRefreshButton = lockedButton || !passwordRequired;
+  const showRefreshButton = reopenProgress || lockedButton || !passwordRequired;
   return (
     <header className="toolbar" data-tauri-drag-region>
       <div className="toolbar-title" data-tauri-drag-region>{appName}{cycleYear && <span className="toolbar-cycle"> {cycleYear}</span>}</div>
@@ -21,14 +24,14 @@ export function Toolbar({ updatedLabel, refreshing, onRefresh, appName, cycleYea
       {showRefreshButton && (
         <button
           className={`btn toolbar-refresh${refreshing ? " is-busy" : ""}`}
-          onClick={(e) => (lockedButton ? onEmergency?.() : onRefresh(e.altKey))}
-          disabled={refreshing || (!lockedButton && !healthLoaded)}
+          onClick={(e) => (reopenProgress ? onShowProgress?.() : lockedButton ? onEmergency?.() : onRefresh(e.altKey))}
+          disabled={!reopenProgress && (refreshing || (!lockedButton && !healthLoaded))}
           aria-busy={refreshing}
-          title={lockedButton ? "Manual refresh (password required)" : "Refresh sources that are due (hold Option while clicking to refresh all sources)"}
-          aria-label={lockedButton ? "Refresh (password required)" : "Refresh"}
+          title={reopenProgress ? "Show refresh progress" : lockedButton ? "Manual refresh (password required)" : "Refresh sources that are due (hold Option while clicking to refresh all sources)"}
+          aria-label={reopenProgress ? "Show refresh progress" : lockedButton ? "Refresh (password required)" : "Refresh"}
         >
           {refreshing ? <IconRefresh spinning /> : lockedButton ? <IconLock /> : <IconRefresh />}
-          <span>{refreshing ? "Refreshing…" : "Refresh"}</span>
+          <span>{reopenProgress && !progressOpen ? "Show progress" : refreshing ? "Refreshing…" : "Refresh"}</span>
         </button>
       )}
       {/* ⌘R is the Mac app's menu shortcut; in a browser it reloads the page, so the hint is not shown there */}

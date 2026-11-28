@@ -55,6 +55,7 @@ export default function App() {
   const [launching, setLaunching] = useState(true);        // the launch screen, until the first forecast is on screen
   const endLaunch = useCallback(() => setLaunching(false), []);
   const hideProgress = useCallback(() => setShowProgress(false), []);
+  const openProgress = useCallback(() => setShowProgress(true), []);
   const [, setTick] = useState(0);
   const refreshing = !!job && !job.done;
   const busy = useRef(false);
@@ -218,6 +219,7 @@ export default function App() {
     let cancelled = false;
     import("@tauri-apps/api/event").then(({ listen }) =>
       listen<boolean>("menu-refresh", (ev) => {
+        if (busy.current) { setShowProgress(true); return; }
         if (canEmergency) openEmergency([]);
         else if (!passwordRequired) refresh(!!ev.payload);
       }).then((u) => {
@@ -263,11 +265,13 @@ export default function App() {
   // fetched photos or retried failed sources finishes without a new forecast).
   const dataVersion = `${forecast?.created_at ?? ""}|${job?.done ? (job.finished_at ?? job.job_id) : ""}`;
 
+  const progressOpen = showProgress && !!forecast && !forecast.is_seed;
+
   return (
     <div className={`app ${api.inTauri() ? "tauri" : "web"}`}>
       <Toolbar updatedLabel={updatedLabel} refreshing={refreshing || checking} onRefresh={refresh} appName={forecast?.app_name ?? "ForeSight"} cycleYear={forecast?.cycle_year}
         job={job} hideProgress={!forecast || forecast.is_seed} healthLoaded={healthLoaded} passwordRequired={passwordRequired}
-        canEmergency={canEmergency} onEmergency={() => openEmergency([])} />
+        canEmergency={canEmergency} onEmergency={() => openEmergency([])} progressOpen={progressOpen} onShowProgress={openProgress} />
       <div className="body">
         <Sidebar onRetry={(ids) => refresh(false, ids)} refreshing={refreshing} job={job} ready={!!forecast} view={view} onView={(v) => { if (v === "candidates") setCand(null); setView(v); }} sources={forecast?.sources ?? []} notices={forecast?.notices ?? []}
           onManual={() => setPanel("manual")} onNotices={() => setPanel("notices")} />
