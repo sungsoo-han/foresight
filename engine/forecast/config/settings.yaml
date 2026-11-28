@@ -1,5 +1,5 @@
 # Refresh intervals ("refresh if older than", minutes) and freshness colour thresholds (minutes).
-app: {name: ForeSight, cycle_year: 2028}   # the election cycle the config files describe
+app: {name: ForeSight, cycle_year: 2028, auto_rollover: true}   # auto-rolls to next cycle after Inauguration Day (Jan 20)
 user_agent: "ForeSight/1.0 (personal research app)"
 http:
   timeout_s: 15

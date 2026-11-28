@@ -59,9 +59,26 @@ export function ForecastScreen({ forecast, job, onOpen, onRetry, dataVersion }: 
     <div className={`page forecast${reveal ? " reveal" : ""}`}>
       <div className="forecast-main">
         <div className="forecast-top">
-          <div className="kicker">Who wins the White House in {forecast.cycle_year} · as of {longDate(forecast.as_of_date)}</div>
+          <div className="kicker">
+            {forecast.cycle_phase === "post_election"
+              ? `${forecast.cycle_year} presidential election · post-election transition`
+              : `Who wins the White House in ${forecast.cycle_year} · as of ${longDate(forecast.as_of_date)}`}
+          </div>
           <ReportButton disabled={forecast.is_seed} />
         </div>
+        {forecast.cycle_phase === "post_election" && (
+          <div className="cycle-transition sans" role="status">
+            <strong>
+              {forecast.cycle_winner
+                ? `${forecast.cycle_winner} won the ${forecast.cycle_year} presidential election.`
+                : `The ${forecast.cycle_year} presidential election has concluded.`}
+            </strong>{" "}
+            <span>
+              ForeSight will automatically roll over to the {forecast.next_cycle_year ?? forecast.cycle_year + 4} race
+              {forecast.inauguration_day ? ` after Inauguration Day (${longDate(forecast.inauguration_day)})` : " after Inauguration Day"}.
+            </span>
+          </div>
+        )}
         {/* keyed so a new headline after a refresh fades in rather than snapping */}
         <h1 key={forecast.headline_lead + forecast.headline_tail} className="headline forecast-headline fade-in">{forecast.headline_lead} <span className="tail">{forecast.headline_tail}</span></h1>
         <PartyBar party={forecast.party} />

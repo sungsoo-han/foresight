@@ -25,6 +25,9 @@ export interface PartyOdds {
 }
 export interface Forecast {
   app_name: string; cycle_year: number;
+  cycle_phase?: "campaign" | "post_election";
+  election_day?: string | null; inauguration_day?: string | null;
+  next_cycle_year?: number | null; cycle_winner?: string | null;
   created_at: string; as_of_date: string; model_version: string; weights_version: string; is_seed: boolean;
   headline_lead: string; headline_tail: string; reference_date?: string | null;
   party: PartyOdds; board: BoardRow[]; someone_else: Range; moves: Move[]; move_note: string;
