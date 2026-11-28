@@ -140,6 +140,7 @@ class CandidateBasic(BaseModel):
     role: str
     status: str
     provisional: bool = False
+    from_market: bool = False
     in_top10: bool = False
     rank: Optional[int] = None
     p_pres: Optional[Range] = None

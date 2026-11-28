@@ -220,6 +220,25 @@ def create_app(schedule: bool = False) -> FastAPI:
                 pass
         return {"ok": True, "party": party}
 
+    @app.post("/api/candidates/{cid}/remove", dependencies=[Depends(require_writer)])
+    def remove_candidate(cid: str) -> dict:
+        with store.tx() as c:
+            row = c.execute("SELECT id, name FROM provisional_candidates WHERE id=? AND state != 'hidden'", (cid,)).fetchone()
+            if row is None:
+                raise HTTPException(404, "Only market-added candidates can be removed.")
+            c.execute("UPDATE provisional_candidates SET state='hidden' WHERE id=?", (cid,))
+            c.execute("DELETE FROM party_overrides WHERE candidate_id=?", (cid,))
+            c.execute("DELETE FROM status_overrides WHERE candidate_id=?", (cid,))
+            c.execute("UPDATE market_prices SET candidate_id=NULL WHERE candidate_id=?", (cid,))
+            c.execute("UPDATE market_micro SET candidate_id=NULL WHERE candidate_id=?", (cid,))
+            c.execute("UPDATE unmatched_names SET context='dismissed' WHERE name=?", (row["name"],))
+        if refresh.MODEL_HOOK is not None:
+            try:
+                refresh.MODEL_HOOK(None)
+            except Exception:
+                pass
+        return {"ok": True}
+
     @app.get("/api/manual", response_model=list[S.ManualInputIn])
     def manual_list() -> list[S.ManualInputIn]:
         rows = store.q("SELECT * FROM manual_inputs ORDER BY as_of_date DESC, id DESC")
@@ -256,7 +275,7 @@ def create_app(schedule: bool = False) -> FastAPI:
                                       if d else None)
             out.append(S.CandidateBasic(
                 id=c.id, name=c.name, short=c.short, party=c.party, party_name=PARTY_NAMES.get(c.party, c.party),
-                role=c.role, status=c.status, provisional=c.provisional, in_top10=b is not None,
+                role=c.role, status=c.status, provisional=c.provisional, from_market=c.from_market, in_top10=b is not None,
                 rank=b.rank if b else None, p_pres=rng,
                 photo_url=f"/api/photo/{c.id}" if bios.get(c.id) and bios[c.id]["thumbnail_url"] else None,
                 has_profile=bool(P.profile(c.id))))
@@ -301,7 +320,7 @@ def create_app(schedule: bool = False) -> FastAPI:
             buzz_source = "gdelt" if buzz else None
         basic = S.CandidateBasic(id=cid, name=cand.name, short=cand.short, party=cand.party,
                                  party_name=PARTY_NAMES.get(cand.party, cand.party), role=cand.role, status=cand.status,
-                                 provisional=cand.provisional, in_top10=b is not None, rank=b.rank if b else None,
+                                 provisional=cand.provisional, from_market=cand.from_market, in_top10=b is not None, rank=b.rank if b else None,
                                  p_pres=b.p_pres if b else (S.Range(median=det["p_pres"], lo=det.get("p_pres_lo", det["p_pres"]),
                                                                     hi=det.get("p_pres_hi", det["p_pres"])) if det else None),
                                  photo_url=f"/api/photo/{cid}" if bio and bio["thumbnail_url"] else None, has_profile=bool(prof))

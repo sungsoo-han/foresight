@@ -43,7 +43,7 @@ export interface RefreshProgress {
 }
 export interface CandidateBasic {
   id: string; name: string; short: string; party: string; party_name: string; role: string; status: string;
-  provisional: boolean; in_top10: boolean; rank?: number | null; p_pres?: Range | null; photo_url?: string | null;
+  provisional: boolean; from_market?: boolean; in_top10: boolean; rank?: number | null; p_pres?: Range | null; photo_url?: string | null;
   has_profile: boolean;
 }
 export interface Bullet { text: string; input_id?: string | null }

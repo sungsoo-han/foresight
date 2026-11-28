@@ -88,6 +88,11 @@ export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue, onC
     prof.reload();
     onChanged?.();
   };
+  const handleRemoved = () => {
+    onOpen(null);
+    roster.reload();
+    onChanged?.();
+  };
 
   return (
     <div className="page profile">
@@ -118,20 +123,22 @@ export function CandidatesScreen({ forecast, id, onOpen, onCompass, onIssue, onC
       {prof.error && <LoadProblem what="this profile" detail={prof.error} onRetry={prof.reload} />}
       {profile && !prof.error && (
         <div key={profile.basic.id} className={`${swapped ? "swap-in" : "fade-in"}${prof.data ? "" : " is-leaving"}`} aria-busy={!prof.data}>
-          <ProfileView p={profile} onCompass={onCompass} onIssue={onIssue} onPartyChanged={handlePartyChanged} readOnly={readOnly} />
+          <ProfileView p={profile} onCompass={onCompass} onIssue={onIssue} onPartyChanged={handlePartyChanged} onRemoved={handleRemoved} readOnly={readOnly} />
         </div>
       )}
     </div>
   );
 }
 
-function ProfileView({ p, onCompass, onIssue, onPartyChanged, readOnly }: {
-  p: Profile; onCompass: (id: string) => void; onIssue: (issue: string) => void; onPartyChanged: () => void; readOnly: boolean;
+function ProfileView({ p, onCompass, onIssue, onPartyChanged, onRemoved, readOnly }: {
+  p: Profile; onCompass: (id: string) => void; onIssue: (issue: string) => void;
+  onPartyChanged: () => void; onRemoved: () => void; readOnly: boolean;
 }) {
   const b = p.basic;
   const srcs = p.sources;
   const s = p.stats;
   const [editingParty, setEditingParty] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [savingParty, setSavingParty] = useState(false);
   const [partyErr, setPartyErr] = useState<string | null>(null);
   const changeParty = async (next: "D" | "R" | "I") => {
@@ -147,6 +154,16 @@ function ProfileView({ p, onCompass, onIssue, onPartyChanged, readOnly }: {
       setSavingParty(false);
     }
   };
+  const remove = async () => {
+    setSavingParty(true); setPartyErr(null);
+    try {
+      await api.removeCandidate(b.id);
+      onRemoved();
+    } catch (e) {
+      setPartyErr(String((e as Error).message ?? e));
+      setSavingParty(false);
+    }
+  };
   return (
     <article className="profile-body">
       <header className="profile-head">
@@ -154,8 +171,13 @@ function ProfileView({ p, onCompass, onIssue, onPartyChanged, readOnly }: {
         <div className="profile-id">
           <div className="profile-party-row">
             <div className="label" style={{ color: partyColor(b.party) }}>{b.party_name}{b.provisional && " · New in the markets"}</div>
-            {!readOnly && !editingParty && (
-              <button className="linkbtn sans small muted" onClick={() => setEditingParty(true)}>Change party</button>
+            {!readOnly && !editingParty && !confirmRemove && (
+              <>
+                <button className="linkbtn sans small muted" onClick={() => setEditingParty(true)}>Change party</button>
+                {b.from_market && (
+                  <button className="linkbtn sans small muted" onClick={() => setConfirmRemove(true)}>Remove</button>
+                )}
+              </>
             )}
             {!readOnly && editingParty && (
               <span className="party-edit" role="group" aria-label="Change party">
@@ -170,6 +192,13 @@ function ProfileView({ p, onCompass, onIssue, onPartyChanged, readOnly }: {
                   );
                 })}
                 <button className="linkbtn sans small muted" disabled={savingParty} onClick={() => { setEditingParty(false); setPartyErr(null); }}>Cancel</button>
+              </span>
+            )}
+            {!readOnly && confirmRemove && (
+              <span className="party-edit" role="group" aria-label="Confirm removal">
+                <span className="sans small muted">Remove from forecast?</span>
+                <button className="chip" disabled={savingParty} onClick={remove}>Remove</button>
+                <button className="linkbtn sans small muted" disabled={savingParty} onClick={() => { setConfirmRemove(false); setPartyErr(null); }}>Cancel</button>
               </span>
             )}
           </div>

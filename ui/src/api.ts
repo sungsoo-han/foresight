@@ -108,6 +108,8 @@ export const api = {
     if (declared) q.set("declared", "true");
     return req<{ ok: boolean; party: string }>(`/api/candidates/${encodeURIComponent(id)}/party?${q.toString()}`, { method: "POST" });
   },
+  removeCandidate: (id: string) =>
+    req<{ ok: boolean }>(`/api/candidates/${encodeURIComponent(id)}/remove`, { method: "POST" }),
   settings: () => req<import("./types").SettingsOut>("/api/settings"),
   toggleSource: (id: string, enabled: boolean) => req<{ ok: boolean }>(`/api/settings/sources/${encodeURIComponent(id)}?enabled=${enabled}`, { method: "POST" }),
   setKey: (name: string, value: string) => req<{ ok: boolean; set: boolean }>("/api/settings/keys", { method: "POST", body: JSON.stringify({ name, value }) }),
