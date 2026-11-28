@@ -235,8 +235,14 @@ fn highlight_script(target: &ReaderTarget) -> String {
     el.removeAttribute('data-foresight-hit');
     el.style.backgroundColor = '';
     el.style.borderRadius = '';
+    el.style.padding = '';
   }});
   const norm = (s) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const focusEl = (el, block) => {{
+    el.scrollIntoView({{ behavior: 'smooth', block }});
+    // Re-center after late images/sticky headers or native hash jumps settle.
+    setTimeout(() => el.scrollIntoView({{ behavior: 'smooth', block }}), 300);
+  }};
   const heading = secId ? document.getElementById(secId) : null;
   if (needle) {{
     const want = norm(needle);
@@ -263,12 +269,13 @@ fn highlight_script(target: &ReaderTarget) -> String {
       hit.setAttribute('data-foresight-hit', '1');
       hit.style.backgroundColor = '#fff3a8';
       hit.style.borderRadius = '3px';
-      hit.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+      hit.style.padding = '2px 4px';
+      focusEl(hit, 'center');
       return;
     }}
   }}
   if (heading) {{
-    heading.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+    focusEl(heading, 'start');
   }}
 }})();"#,
     )

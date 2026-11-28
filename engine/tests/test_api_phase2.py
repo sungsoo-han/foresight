@@ -55,15 +55,19 @@ def test_cors_allows_only_known_origins():
 
 def test_status_proposal_accept_changes_status():
     c = client()
-    from forecast.refresh import propose_status
+    from forecast.refresh import is_due, propose_status
     propose_status("haley", "potential", "declined", "Wikipedia: listed under “Declined to run”", "https://x#Candidates")
+    # Legacy #Candidates URLs are upgraded on the fly in /api/notices and mark status due for refresh.
+    legacy = next(n for n in c.get("/api/notices").json() if n["kind"] == "status_change")
+    assert legacy["source_url"] == "https://x#Declined_to_run:~:text=Nikki%20Haley"
+    assert is_due("status", force=False) is True
     # Re-proposing updates source_url in place without duplicating the notice.
-    propose_status("haley", "potential", "declined", "Wikipedia: listed under “Declined to run”", "https://x#Declined_to_run:~:text=Nikki%20Haley")
+    propose_status("haley", "potential", "declined", "Wikipedia: listed under “Declined to run”", "https://x#Declined_to_run:~:text=Nikki%20Haley%2C%2029th")
     notes = c.get("/api/notices").json()
     note = next(n for n in notes if n["kind"] == "status_change")
     key = note["key"]
     assert "Nikki Haley" in note["text"]
-    assert note["source_url"] == "https://x#Declined_to_run:~:text=Nikki%20Haley"
+    assert note["source_url"] == "https://x#Declined_to_run:~:text=Nikki%20Haley%2C%2029th"
     assert c.post(f"/api/notices/{key}?accept=true").status_code == 200
     assert store.q1("SELECT status FROM status_overrides WHERE candidate_id='haley'")["status"] == "declined"
     assert next(x for x in c.get("/api/candidates").json() if x["id"] == "haley")["status"] == "declined"

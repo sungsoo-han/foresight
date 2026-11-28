@@ -101,6 +101,9 @@ def is_due(sid: str, force: bool, now: Optional[datetime] = None) -> bool:
     # Voteview rows saved before chamber percentiles existed: fetch once more to fill them in.
     if sid == "voteview" and store.q1("SELECT 1 FROM voteview WHERE chamber_pct IS NULL LIMIT 1"):
         return True
+    # Status proposals saved before deep links and auto-status existed: fetch once more to apply/upgrade them.
+    if sid == "status" and store.q1("SELECT 1 FROM status_proposals WHERE resolved IS NULL AND source_url LIKE '%#Candidates' LIMIT 1"):
+        return True
     if sid in ("voteview", "bills") and _evidence_backfill_due(sid, now):
         return True
     if sid == "bills" and not store.q1("SELECT 1 FROM member_bills_state LIMIT 1"):
