@@ -66,6 +66,10 @@ _jobs_lock = threading.Lock()
 _active: Optional[str] = None
 # The model step registers itself here (model/run.py) so refresh doesn't import the model eagerly.
 MODEL_HOOK: Optional[Callable[[Job], None]] = None
+# Exponential retry backoff (minutes) for non-429 model-source failures (e.g. opened offline / transient 5xx).
+_MODEL_RETRY_BACKOFF_MIN = (5, 15, 30, 60, 120, 240)
+# Coalesce sources finishing a few minutes apart into the same refresh job once any source crosses its cutoff.
+_COALESCE_GRACE_MIN = 5.0
 
 
 def source_enabled(sid: str) -> bool:
@@ -78,7 +82,7 @@ def source_enabled(sid: str) -> bool:
     return bool(cfg.get(key, {}).get("enabled", True))
 
 
-def is_due(sid: str, force: bool, now: Optional[datetime] = None) -> bool:
+def is_due(sid: str, force: bool, now: Optional[datetime] = None, grace_minutes: float = 0.0) -> bool:
     if not source_enabled(sid):
         return False
     if sid == "bills":
@@ -90,7 +94,8 @@ def is_due(sid: str, force: bool, now: Optional[datetime] = None) -> bool:
             return False
     if force:
         return True
-    scfg = settings()["sources"].get(sid, {})
+    cfg = settings()
+    scfg = cfg["sources"].get(sid, {})
     mins = scfg.get("refresh_min")
     if mins is None:
         return False
@@ -98,6 +103,27 @@ def is_due(sid: str, force: bool, now: Optional[datetime] = None) -> bool:
     # until a tracked candidate has filed, then on the normal daily schedule.
     if sid == "fec" and scfg.get("refresh_min_before_filing") and not store.q1("SELECT 1 FROM fec_filings LIMIT 1"):
         mins = scfg["refresh_min_before_filing"]
+    # Respect auto_refresh_minutes as a cadence floor when raised above a source's own refresh_min.
+    cadence_min = int(cfg.get("auto_refresh_minutes") or 0)
+    if cadence_min > 0:
+        mins = max(int(mins), cadence_min)
+    st = store.get_state(sid)
+    last = store.parse_iso(st.get("last_success"))
+    now = now or datetime.now(timezone.utc)
+    # Back off after a rate limit (HTTP 429) on any source, after any failure of a display-only source,
+    # and with exponential backoff after transient failures on model sources (e.g. offline startup).
+    fails = int(st.get("consecutive_failures") or 0)
+    limited = "HTTP 429" in (st.get("last_error") or "")
+    if fails > 0:
+        tried = store.parse_iso(st.get("last_attempt"))
+        if tried:
+            if limited or sid in DISPLAY_SOURCES:
+                if (now - tried) < timedelta(hours=float(cfg["http"].get("rate_limit_backoff_hours", 6))):
+                    return False
+            else:
+                backoff_m = min(_MODEL_RETRY_BACKOFF_MIN[min(fails - 1, len(_MODEL_RETRY_BACKOFF_MIN) - 1)], int(mins))
+                if (now - tried) < timedelta(minutes=backoff_m):
+                    return False
     # Voteview rows saved before chamber percentiles existed: fetch once more to fill them in.
     if sid == "voteview" and store.q1("SELECT 1 FROM voteview WHERE chamber_pct IS NULL LIMIT 1"):
         return True
@@ -108,16 +134,6 @@ def is_due(sid: str, force: bool, now: Optional[datetime] = None) -> bool:
         return True
     if sid == "bills" and not store.q1("SELECT 1 FROM member_bills_state LIMIT 1"):
         return False              # nothing to read until Voteview has supplied the member list (checked hourly above)
-    st = store.get_state(sid)
-    last = store.parse_iso(st.get("last_success"))
-    now = now or datetime.now(timezone.utc)
-    # Back off after a rate limit (HTTP 429) on any source, and after any failure of a display-only source.
-    fails = int(st.get("consecutive_failures") or 0)
-    limited = "HTTP 429" in (st.get("last_error") or "")
-    if fails > 0 and (limited or sid in DISPLAY_SOURCES):
-        tried = store.parse_iso(st.get("last_attempt"))
-        if tried and (now - tried) < timedelta(hours=float(settings()["http"].get("rate_limit_backoff_hours", 6))):
-            return False
     if sid == "wiki_bios" and last is not None and (now - last) < timedelta(minutes=mins):
         # Profiles are built automatically with the bios: if anyone tracked still lacks one (e.g. a new name from the
         # markets, or a fresh install), run again, at most once an hour.
@@ -130,7 +146,14 @@ def is_due(sid: str, force: bool, now: Optional[datetime] = None) -> bool:
                 return True
         except Exception:
             pass
-    return last is None or (now - last) >= timedelta(minutes=mins)
+    effective_mins = max(0.0, float(mins) - max(0.0, float(grace_minutes)))
+    return last is None or (now - last) >= timedelta(minutes=effective_mins)
+
+
+def due_sources(force: bool = False, now: Optional[datetime] = None, grace_minutes: float = 0.0) -> list[str]:
+    """Return enabled sources due for refresh at `now`."""
+    now = now or datetime.now(timezone.utc)
+    return [s for s in ALL_SOURCES if is_due(s, force, now=now, grace_minutes=grace_minutes)]
 
 
 # ───────────────────────── per-source store functions ─────────────────────────
@@ -691,15 +714,29 @@ def get(job_id: str) -> Optional[Job]:
     return _jobs.get(job_id)
 
 
+def active_job() -> Optional[Job]:
+    """Return the currently running refresh job, if any."""
+    with _jobs_lock:
+        if _active and not _jobs[_active].done:
+            return _jobs[_active]
+        return None
+
+
 def _run(job: Job) -> None:
     t0 = time.perf_counter()
     try:
         content.sync_yaml_mirrors()
         reg = content.current_registry()
+        now = datetime.now(timezone.utc)
         if job.only:
             due = [s for s in job.only if source_enabled(s)]
+        elif job.force:
+            due = due_sources(force=True, now=now)
         else:
-            due = [s for s in ALL_SOURCES if is_due(s, job.force)]
+            exact_due = due_sources(force=False, now=now, grace_minutes=0.0)
+            # Once at least one source crosses its cutoff, pull sibling sources that are within a few minutes of
+            # theirs so one scheduled window never splits into multiple back-to-back jobs.
+            due = due_sources(force=False, now=now, grace_minutes=_COALESCE_GRACE_MIN) if exact_due else []
         for s in ALL_SOURCES:
             job.set(s, "pending" if s in due else "skipped")
         workers = int(settings()["http"]["workers"])
@@ -716,10 +753,19 @@ def _run(job: Job) -> None:
                 f.result()
             job.timings["fetch_model_sources_s"] = round(time.perf_counter() - t0, 2)
             # Model runs as soon as its inputs are in; display-only sources (bios, buzz) may still be loading.
-            # Nothing that feeds the model was fetched (e.g. only photos or buzz)? Then the forecast is unchanged.
-            model_inputs_ran = job.force or any(s in MODEL_SOURCES for s in due)
+            # If every attempted model source failed (e.g. opened offline), keep the existing forecast so its
+            # timestamp stays honest and the scheduler does not treat the failed pull as a fresh run.
+            sources_snap, _ = job.snapshot()
+            attempted_model = [s for s in due if s in MODEL_SOURCES]
+            model_inputs_ok = any(sources_snap.get(s) == "ok" for s in attempted_model)
+            all_model_failed = bool(attempted_model) and not model_inputs_ok
             have_forecast = store.q1("SELECT 1 FROM forecasts LIMIT 1") is not None
-            if MODEL_HOOK is not None and (model_inputs_ran or not have_forecast):
+            should_run_model = (
+                MODEL_HOOK is not None
+                and not all_model_failed
+                and (model_inputs_ok or (job.force and not job.only) or not have_forecast)
+            )
+            if should_run_model:
                 job.model = "running"
                 t1 = time.perf_counter()
                 # Provisional candidates found in this refresh join the model immediately.

@@ -59,10 +59,14 @@ export default function App() {
   const [, setTick] = useState(0);
   const refreshing = !!job && !job.done;
   const busy = useRef(false);
+  const trackedJobRef = useRef<string | null>(null);
+  const forecastAtRef = useRef<string | null | undefined>(undefined);
+  forecastAtRef.current = forecast ? (forecast.is_seed ? null : forecast.created_at) : undefined;
   const [checking, setChecking] = useState(false);     // website: re-reading the server's latest numbers
   const [healthLoaded, setHealthLoaded] = useState(false);
   const [serverReadOnly, setServerReadOnly] = useState(false);
   const [canEmergency, setCanEmergency] = useState(false);
+  const [schedulerEnabled, setSchedulerEnabled] = useState(false);
   const [scheduleMins, setScheduleMins] = useState(240);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
   const [emergencyOnly, setEmergencyOnly] = useState<string[]>([]);
@@ -72,14 +76,6 @@ export default function App() {
 
   const [panel, setPanel] = useState<"manual" | "notices" | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const checkHealth = useCallback(() => {
-    api.health().then((h) => {
-      setHealthLoaded(true);
-      if (typeof h.read_only === "boolean") setServerReadOnly(h.read_only);
-      if (typeof h.emergency_refresh === "boolean") setCanEmergency(h.emergency_refresh);
-      if (typeof h.auto_refresh_minutes === "number" && h.auto_refresh_minutes > 0) setScheduleMins(h.auto_refresh_minutes);
-    }).catch(() => {});
-  }, []);
   const load = useCallback(async () => {
     try {
       setForecast(await api.forecast());
@@ -114,6 +110,41 @@ export default function App() {
     await load();
   }, [load]);
 
+  const attachJob = useCallback(async (job_id: string) => {
+    if (busy.current || trackedJobRef.current === job_id) return;
+    busy.current = true;
+    trackedJobRef.current = job_id;
+    setRefreshError(null);
+    try {
+      await trackJob(job_id);
+    } catch {
+      setJob((j) => (j ? { ...j, done: true } : j));
+      load();
+    } finally {
+      busy.current = false;
+      trackedJobRef.current = null;
+    }
+  }, [load, trackJob]);
+
+  const checkHealth = useCallback(() => {
+    api.health().then((h) => {
+      setHealthLoaded(true);
+      if (typeof h.read_only === "boolean") setServerReadOnly(h.read_only);
+      if (typeof h.emergency_refresh === "boolean") setCanEmergency(h.emergency_refresh);
+      if (typeof h.auto_refresh_minutes === "number" && h.auto_refresh_minutes > 0) setScheduleMins(h.auto_refresh_minutes);
+      if (typeof h.scheduler_enabled === "boolean") setSchedulerEnabled(h.scheduler_enabled);
+      if (h.active_job_id) {
+        attachJob(h.active_job_id);
+      } else if (
+        h.latest_forecast_at
+        && forecastAtRef.current !== undefined
+        && h.latest_forecast_at !== forecastAtRef.current
+      ) {
+        load();
+      }
+    }).catch(() => {});
+  }, [attachJob, load]);
+
   const openEmergency = useCallback((only: string[] = []) => {
     setEmergencyOnly(only);
     setEmergencyOpen(true);
@@ -140,6 +171,7 @@ export default function App() {
     setJob(null);                            // the screen shows this job's bars, never the last one's
     try {
       const { job_id } = await api.refresh(force, only);
+      trackedJobRef.current = job_id;
       await trackJob(job_id);
     } catch (e) {
       if (e instanceof EngineDown) {
@@ -152,6 +184,7 @@ export default function App() {
       load();
     } finally {
       busy.current = false;
+      trackedJobRef.current = null;
     }
   }, [canEmergency, load, openEmergency, passwordRequired, trackJob]);
 
@@ -159,11 +192,12 @@ export default function App() {
     const { job_id } = await api.emergencyRefresh(password, force, emergencyOnly);
     setEmergencyOpen(false);
     setEmergencyOnly([]);
+    setShowProgress(true);
     if (busy.current) return;
     busy.current = true;
+    trackedJobRef.current = job_id;
     setRefreshError(null);
     setJob(null);
-    setShowProgress(true);
     try {
       await trackJob(job_id);
     } catch (e) {
@@ -172,6 +206,7 @@ export default function App() {
       load();
     } finally {
       busy.current = false;
+      trackedJobRef.current = null;
     }
   }, [emergencyOnly, load, trackJob]);
 
@@ -185,16 +220,23 @@ export default function App() {
     if (forecast && !healthLoaded) checkHealth();
   }, [checkHealth, forecast, healthLoaded]);
 
-  // First launch with an empty database: pull the first numbers automatically when direct refresh is enabled.
+  // Catch any startup catch-up job that begins moments after the initial health check.
   useEffect(() => {
-    if (healthLoaded && !passwordRequired && forecast?.is_seed && !busy.current && !job) refresh(false, [], true);
-  }, [forecast?.is_seed, healthLoaded, job, passwordRequired, refresh]);
-  // Server/sidecar scheduler handles the initial pull when direct refresh is locked; poll until numbers arrive.
+    if (!schedulerEnabled) return;
+    const t = window.setTimeout(() => { if (!busy.current) checkHealth(); }, 2000);
+    return () => clearTimeout(t);
+  }, [checkHealth, schedulerEnabled]);
+
+  // First launch with an empty database: pull the first numbers automatically when no engine scheduler is active.
   useEffect(() => {
-    if (!passwordRequired || !forecast?.is_seed) return;
-    const t = setInterval(load, 20 * 1000);
+    if (healthLoaded && !schedulerEnabled && !passwordRequired && forecast?.is_seed && !busy.current && !job) refresh(false, [], true);
+  }, [forecast?.is_seed, healthLoaded, job, passwordRequired, refresh, schedulerEnabled]);
+  // Server/sidecar scheduler handles the initial pull when active or direct refresh is locked; poll health until numbers arrive.
+  useEffect(() => {
+    if ((!passwordRequired && !schedulerEnabled) || !forecast?.is_seed) return;
+    const t = setInterval(checkHealth, 5 * 1000);
     return () => clearInterval(t);
-  }, [forecast?.is_seed, load, passwordRequired]);
+  }, [checkHealth, forecast?.is_seed, passwordRequired, schedulerEnabled]);
 
   // If the engine looked down, keep checking quietly and recover on its own as soon as it answers.
   useEffect(() => {
@@ -203,13 +245,43 @@ export default function App() {
     return () => clearInterval(t);
   }, [checkHealth, engineDown, load]);
 
-  // Quiet auto-refresh on schedule while open; relabel "Updated x ago" every 30 s.
+  // Re-sync with the engine when returning to the window, waking from sleep, or reconnecting.
   useEffect(() => {
-    const pollMs = passwordRequired ? 15 * 60 * 1000 : scheduleMins * 60 * 1000;
-    const a = setInterval(() => (passwordRequired ? load() : refresh(false, [], true)), pollMs);
+    let onlineTimer: number | undefined;
+    const sync = () => {
+      if (document.visibilityState === "hidden") return;
+      checkHealth();
+    };
+    const onOnline = () => {
+      checkHealth();
+      if (onlineTimer !== undefined) window.clearTimeout(onlineTimer);
+      onlineTimer = window.setTimeout(checkHealth, 3500);
+    };
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("online", onOnline);
+    return () => {
+      if (onlineTimer !== undefined) window.clearTimeout(onlineTimer);
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [checkHealth]);
+
+  // Keep UI in sync with the engine scheduler (or run a fallback UI timer if the engine has no scheduler);
+  // relabel "Updated x ago" every 30 s.
+  useEffect(() => {
+    const pollMs = schedulerEnabled
+      ? (api.inTauri() ? 30 * 1000 : 2 * 60 * 1000)
+      : (passwordRequired ? 15 * 60 * 1000 : scheduleMins * 60 * 1000);
+    const a = setInterval(() => {
+      if (schedulerEnabled) checkHealth();
+      else if (passwordRequired) load();
+      else refresh(false, [], true);
+    }, pollMs);
     const b = setInterval(() => setTick((t) => t + 1), 30 * 1000);
     return () => { clearInterval(a); clearInterval(b); };
-  }, [load, passwordRequired, refresh, scheduleMins]);
+  }, [checkHealth, load, passwordRequired, refresh, scheduleMins, schedulerEnabled]);
 
   // ⌘R comes from the Mac app's native menu (it emits "menu-refresh"). In a browser ⌘R stays the browser's own
   // reload: the page never takes over browser shortcuts.

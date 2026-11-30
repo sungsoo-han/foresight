@@ -256,3 +256,101 @@ def test_unmatched_market_name_tracked_as_independent_and_reclassified(monkeypat
                   headers={"Authorization": "Bearer secret"}).status_code == 200
     assert not any(x["id"] == rock["id"] for x in c.get("/api/candidates").json())
     assert store.q1("SELECT context FROM unmatched_names WHERE name=?", (name,))["context"] == "dismissed"
+
+
+def test_scheduler_catchup_ignores_recalcs_and_handles_backoff(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from forecast import refresh
+    from forecast.api.app import _scheduler_step
+
+    c = client()
+    t0 = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
+    iso = lambda dt: dt.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+    # Mark every source freshly fetched at t0, and satisfy wiki_bios/voteview/bills checks.
+    for sid in refresh.ALL_SOURCES:
+        store.put_state(sid, last_success=iso(t0), last_attempt=iso(t0), consecutive_failures=0, last_error=None)
+    monkeypatch.setattr("forecast.autoprofile.stale", lambda reg: [])
+
+    # Inside the 4-hour window -> nothing due, scheduler does not trigger.
+    started = []
+    monkeypatch.setattr(refresh, "start", lambda force=False, wait=False, only=None: (started.append((force, wait)) or refresh.Job(id="j1", force=force, started_at=iso(t0))))
+    assert _scheduler_step(now=t0 + timedelta(hours=2)) is None
+    assert started == []
+
+    # Missed cutoff (9 hours later) -> catches up EVEN IF a recent non-fetch recalculation wrote a fresh forecast row!
+    t_miss = t0 + timedelta(hours=9)
+    with store.tx() as con:
+        con.execute("INSERT INTO forecasts(created_at, model_version, weights_version, json, job_id) VALUES (?,?,?,?,NULL)",
+                    (iso(t_miss - timedelta(minutes=10)), "1", "1", "{}"))
+    assert _scheduler_step(now=t_miss) is not None
+    assert started == [(False, True)]
+
+    # Manual refresh at t0 + 2h -> not due at t0 + 4h, due on time at t0 + 6h (no 6h stretch).
+    t_manual = t0 + timedelta(hours=2)
+    for sid in refresh.ALL_SOURCES:
+        store.put_state(sid, last_success=iso(t_manual), last_attempt=iso(t_manual), consecutive_failures=0, last_error=None)
+    assert refresh.due_sources(now=t0 + timedelta(hours=4)) == []
+    due_6h = refresh.due_sources(now=t0 + timedelta(hours=6))
+    assert "kalshi" in due_6h and "polymarket" in due_6h
+
+    # Exponential retry backoff on transient (non-429) model-source failure (e.g. opened offline).
+    store.put_state("kalshi", last_success=iso(t0), last_attempt=iso(t_miss), consecutive_failures=1, last_error="ConnectionError: offline")
+    assert refresh.is_due("kalshi", force=False, now=t_miss + timedelta(minutes=2)) is False
+    assert refresh.is_due("kalshi", force=False, now=t_miss + timedelta(minutes=5)) is True
+    store.put_state("kalshi", last_success=iso(t0), last_attempt=iso(t_miss), consecutive_failures=2, last_error="ConnectionError: offline")
+    assert refresh.is_due("kalshi", force=False, now=t_miss + timedelta(minutes=10)) is False
+    assert refresh.is_due("kalshi", force=False, now=t_miss + timedelta(minutes=15)) is True
+
+    # HTTP 429 still backs off for the full 6-hour rate-limit window.
+    store.put_state("kalshi", last_success=iso(t0), last_attempt=iso(t_miss), consecutive_failures=1, last_error="FetchError: HTTP 429")
+    assert refresh.is_due("kalshi", force=False, now=t_miss + timedelta(hours=2)) is False
+    assert refresh.is_due("kalshi", force=False, now=t_miss + timedelta(hours=6)) is True
+
+    # /api/health reports scheduler_enabled, active_job_id, and latest_forecast_at.
+    h_idle = c.get("/api/health").json()
+    assert h_idle["scheduler_enabled"] is False
+    assert h_idle["active_job_id"] is None
+    assert h_idle["latest_forecast_at"] == iso(t_miss - timedelta(minutes=10))
+
+    fake_active = refresh.Job(id="active99", force=False, started_at=iso(t_miss))
+    monkeypatch.setattr(refresh, "active_job", lambda: fake_active)
+    assert c.get("/api/health").json()["active_job_id"] == "active99"
+
+
+def test_refresh_skips_model_when_all_model_sources_fail_and_coalesces_siblings(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from forecast import refresh
+
+    client()
+    now = datetime.now(timezone.utc)
+    iso = lambda dt: dt.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    monkeypatch.setattr("forecast.autoprofile.stale", lambda reg: [])
+
+    # Seed every source recently, except kalshi just crossed 240m and polymarket is 2m behind it (within 5m grace).
+    for sid in refresh.ALL_SOURCES:
+        store.put_state(sid, last_success=iso(now - timedelta(minutes=10)), last_attempt=iso(now - timedelta(minutes=10)),
+                        consecutive_failures=0, last_error=None)
+    store.put_state("kalshi", last_success=iso(now - timedelta(minutes=241)), last_attempt=iso(now - timedelta(minutes=241)),
+                    consecutive_failures=0, last_error=None)
+    store.put_state("polymarket", last_success=iso(now - timedelta(minutes=238)), last_attempt=iso(now - timedelta(minutes=238)),
+                    consecutive_failures=0, last_error=None)
+
+    # 1. Offline failure: both coalesced sources run and fail -> MODEL_HOOK must be skipped so forecast timestamp stays honest.
+    ran = []
+    model_calls = []
+    monkeypatch.setattr(refresh, "run_source", lambda sid, reg, force, job_id: (ran.append(sid) or ("failed", "offline", 0)))
+    monkeypatch.setattr(refresh, "MODEL_HOOK", lambda job: model_calls.append(job.id))
+
+    j1 = refresh.start(force=False, wait=True)
+    assert set(ran) == {"kalshi", "polymarket"}
+    assert j1.model == "skipped"
+    assert model_calls == []
+
+    # 2. When at least one model source succeeds, MODEL_HOOK runs.
+    ran.clear()
+    monkeypatch.setattr(refresh, "run_source", lambda sid, reg, force, job_id: (ran.append(sid) or ("ok", None, 5)))
+    j2 = refresh.start(force=False, wait=True, only=["kalshi"])
+    assert ran == ["kalshi"]
+    assert j2.model == "ok"
+    assert model_calls == [j2.id]

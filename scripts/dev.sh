@@ -22,7 +22,7 @@ pids=()
 cleanup() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; }
 trap cleanup EXIT INT TERM
 
-(cd "$ROOT/engine" && exec .venv/bin/python -m forecast --port "$PORT") & pids+=($!)
+(cd "$ROOT/engine" && exec .venv/bin/python -m forecast --port "$PORT" --schedule) & pids+=($!)
 (cd "$ROOT/ui" && exec npx vite --port 5173 --strictPort) & pids+=($!)
 
 for _ in $(seq 1 50); do curl -sf "http://127.0.0.1:$PORT/api/health" >/dev/null && break; sleep 0.2; done
