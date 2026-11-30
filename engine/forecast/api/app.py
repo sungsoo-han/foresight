@@ -5,6 +5,7 @@ import json
 import os
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -42,27 +43,33 @@ def latest_forecast() -> S.Forecast:
     return f
 
 
-def _scheduler() -> None:
-    mins = int(settings().get("auto_refresh_minutes", 240))
-    # Avoid an immediate duplicate scrape on restart when the latest forecast is still inside the schedule window.
-    try:
-        row = store.q1("SELECT created_at FROM forecasts ORDER BY id DESC LIMIT 1")
-        if row and row["created_at"]:
-            from datetime import datetime, timezone
-            last = store.parse_iso(row["created_at"])
-            if last is not None:
-                age_s = (datetime.now(timezone.utc) - last).total_seconds()
-                wait_s = mins * 60 - age_s
-                if wait_s > 0:
-                    time.sleep(wait_s)
-    except Exception:  # pragma: no cover
-        pass
-    while True:
+_SCHEDULER_TICK_S = 30.0
+
+
+def _scheduler_step(now: Optional[datetime] = None) -> Optional[refresh.Job]:
+    """Run a single scheduled check against wall-clock source freshness.
+    Uses source_state (via due_sources) rather than forecasts.created_at so local recalculations
+    and failed/offline pulls never delay catch-up, and manual refreshes reset the next window naturally."""
+    if refresh.active_job() is not None:
+        return None
+    if not refresh.due_sources(force=False, now=now):
+        return None
+    return refresh.start(force=False, wait=True)
+
+
+def _scheduler(tick_s: float = _SCHEDULER_TICK_S, stop_event: Optional[threading.Event] = None) -> None:
+    """Wall-clock scheduler loop. Wakes on short ticks rather than sleeping a full 4-hour block so missed
+    cutoffs (app closed, Mac sleep/wake, offline startup recovery) catch up promptly."""
+    while stop_event is None or not stop_event.is_set():
         try:
-            refresh.start(force=False, wait=True)
+            _scheduler_step()
         except Exception:  # pragma: no cover
             pass
-        time.sleep(mins * 60)
+        if stop_event is not None:
+            if stop_event.wait(tick_s):
+                break
+        else:
+            time.sleep(tick_s)
 
 
 def create_app(schedule: bool = False) -> FastAPI:
@@ -80,11 +87,16 @@ def create_app(schedule: bool = False) -> FastAPI:
 
     @app.get("/api/health")
     def health() -> dict:
+        row = store.q1("SELECT created_at FROM forecasts ORDER BY id DESC LIMIT 1")
+        active = refresh.active_job()
         return {
             "ok": True,
             "read_only": read_only(),
             "emergency_refresh": has_admin_password(),
             "auto_refresh_minutes": int(settings().get("auto_refresh_minutes", 240)),
+            "scheduler_enabled": schedule,
+            "active_job_id": active.id if active else None,
+            "latest_forecast_at": row["created_at"] if row else None,
         }
 
     @app.get("/api/forecast", response_model=S.Forecast)

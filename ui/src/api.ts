@@ -69,7 +69,15 @@ async function req<T>(path: string, init?: RequestInit, timeoutMs = 20000): Prom
 }
 
 export const api = {
-  health: () => req<{ ok: boolean; read_only?: boolean; emergency_refresh?: boolean; auto_refresh_minutes?: number }>("/api/health", undefined, 3000),
+  health: () => req<{
+    ok: boolean;
+    read_only?: boolean;
+    emergency_refresh?: boolean;
+    auto_refresh_minutes?: number;
+    scheduler_enabled?: boolean;
+    active_job_id?: string | null;
+    latest_forecast_at?: string | null;
+  }>("/api/health", undefined, 3000),
   forecast: () => req<Forecast>("/api/forecast"),
   refresh: (force = false, only: string[] = []) => {
     const q = new URLSearchParams();

@@ -64,7 +64,7 @@ def main() -> None:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=0)
     ap.add_argument("--schedule", action="store_true",
-                    help="refresh on a timer inside the engine (website server). The Mac app's UI does this itself.")
+                    help="refresh due sources on a wall-clock schedule inside the engine (Mac app sidecar and website server).")
     ap.add_argument("--read-only", action="store_true")
     ap.add_argument("--watch-parent", action="store_true",
                     help="exit when the launching process goes away")
