@@ -1,7 +1,9 @@
 """The original ForeSight icon studies. The current glass artwork lives in app/app-icon.png.
-To refresh the packaged icons and web favicon from the repo root, run
+Keep the master opaque and full bleed. macOS supplies the rounded mask.
+To refresh the packaged icons, launch artwork and favicon from the repo root, run
 
   (cd app && npm run tauri -- icon app-icon.png)
+  cp app/src-tauri/icons/icon.png ui/public/launch.png
   cp app/src-tauri/icons/64x64.png ui/public/favicon.png
 
 Original design: one bold, chunky white mark on the blue → violet → red gradient squircle (the two parties
