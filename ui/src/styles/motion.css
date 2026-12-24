@@ -217,44 +217,29 @@
   .rs-fill, .rs-overall > span { transition: none; }
 }
 
-/* ── launch screen: the mark draws itself, the dot drops in and hops until the forecast is ready ── */
+/* ── launch screen ── */
 .launch { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg-content);
-  background-image: radial-gradient(60% 50% at 50% 42%, #fff 0%, var(--bg-content) 60%, var(--bg-subtle) 100%);
   transition: opacity 480ms var(--ease) 120ms, visibility 0s linear 650ms; }
 .launch.is-leaving { opacity: 0; visibility: hidden; }
-.launch-stage { display: grid; justify-items: center; gap: 0; transition: transform 600ms cubic-bezier(0.5, -0.4, 0.3, 1); }
-.launch.is-leaving .launch-stage { transform: translateY(-14px) scale(1.06); }
-.launch-mark { width: 196px; height: auto; overflow: visible; }
-.lm-path { fill: none; stroke-width: 92; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.2; stroke-dashoffset: 1.1;
-  animation: lm-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
-.lm-top { animation-delay: 120ms; }
-.lm-bot { animation-delay: 260ms; }
-@keyframes lm-draw { to { stroke-dashoffset: 0; } }
-.lm-dot-wrap { opacity: 0; animation: lm-appear 1ms linear 1050ms forwards; }
-@keyframes lm-appear { to { opacity: 1; } }
-/* drop in with a squash, then hop on a loop while waiting */
-.lm-dot-hop { transform-box: fill-box; transform-origin: 50% 100%;
-  animation: lm-drop 620ms cubic-bezier(0.3, 0, 0.4, 1) 1050ms both, lm-hop 1100ms cubic-bezier(0.45, 0, 0.55, 1) 1700ms infinite; }
-@keyframes lm-drop {
-  0% { transform: translateY(-260px) scale(0.9, 1.1); }
-  55% { transform: translateY(0) scale(1.18, 0.82); }
-  72% { transform: translateY(-34px) scale(0.96, 1.05); }
-  88% { transform: translateY(0) scale(1.06, 0.94); }
-  100% { transform: translateY(0) scale(1, 1); }
+.launch-stage { display: grid; justify-items: center; transition: transform 600ms var(--ease); }
+.launch.is-leaving .launch-stage { transform: translateY(-8px) scale(1.03); }
+.launch-mark { width: 196px; height: auto; }
+.lm-reveal { opacity: 0.8; animation: lm-draw 1200ms cubic-bezier(0.45, 0, 0.25, 1); transition: opacity 240ms ease; }
+@keyframes lm-draw {
+  from { stroke-dasharray: 0 100; stroke-dashoffset: 0; opacity: 0; filter: blur(22px); }
+  18% { opacity: 1; }
+  65% { filter: blur(18px); }
+  to { stroke-dasharray: 100 0; stroke-dashoffset: 50; filter: blur(0); }
 }
-@keyframes lm-hop {
-  0%, 100% { transform: translateY(0) scale(1.08, 0.92); }
-  12% { transform: translateY(0) scale(0.94, 1.07); }
-  50% { transform: translateY(-58px) scale(0.97, 1.03); }
-  88% { transform: translateY(0) scale(1, 1); }
+.lm-light { filter: blur(36px); stroke-dasharray: 8 92; opacity: 0;
+  animation: lm-trace 2400ms linear 1200ms infinite; }
+@keyframes lm-trace {
+  0% { stroke-dashoffset: 0; }
+  10%, 90% { opacity: 1; }
+  100% { stroke-dashoffset: -100; }
 }
-.lm-shadow { fill: rgba(60, 40, 90, 0.16); transform-box: fill-box; transform-origin: 50% 50%;
-  animation: lm-shadow 1100ms cubic-bezier(0.45, 0, 0.55, 1) 1700ms infinite; }
-@keyframes lm-shadow { 0%, 100% { transform: scale(1.1); opacity: 1; } 50% { transform: scale(0.6); opacity: 0.45; } }
-/* once ready: the dot settles and gives one happy pop */
-.launch.is-ready .lm-dot-hop { animation: lm-drop 620ms cubic-bezier(0.3, 0, 0.4, 1) 1050ms both, lm-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms 1 forwards; }
-.launch.is-ready .lm-shadow { animation: none; }
-@keyframes lm-pop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.launch.is-ready .lm-reveal { opacity: 1; }
+.launch.is-ready .lm-light { animation: none; }
 .launch-word { margin-top: 26px; display: flex; align-items: baseline; gap: 8px; font-family: var(--serif);
   opacity: 0; animation: lm-rise 600ms var(--ease) 700ms forwards; }
 .launch-name { font-size: 38px; letter-spacing: -0.01em; color: var(--ink); }
@@ -265,11 +250,9 @@
 .launch-bar { position: relative; width: 180px; height: 3px; margin-top: 18px; border-radius: 3px; background: var(--line); overflow: hidden;
   opacity: 0; animation: lm-rise 500ms var(--ease) 900ms forwards; }
 .launch-bar > span { position: absolute; inset: 0; transform-origin: left; border-radius: 3px;
-  background: linear-gradient(90deg, #1E8BFF, #7A2AD0 55%, #FF4A3A); transition: transform 240ms linear; }
+  background: linear-gradient(90deg, #338aff, #c2a2ef 50%, #ff535d); transition: transform 240ms linear; }
 @media (prefers-reduced-motion: reduce) {
-  .lm-path { animation: none; stroke-dashoffset: 0; }
-  .lm-dot-wrap { animation: none; opacity: 1; }
-  .lm-dot-hop, .lm-shadow, .launch.is-ready .lm-dot-hop { animation: none; }
-  .launch-word, .launch-bar { animation: none; opacity: 1; }
-  .launch-stage { transition: none; }
+  .lm-light { display: none; }
+  .lm-reveal, .launch-word, .launch-bar, .launch-quip { animation: none; opacity: 1; }
+  .launch.is-leaving .launch-stage { transform: none; }
 }

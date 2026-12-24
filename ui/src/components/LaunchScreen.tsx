@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
-/** The launch screen: the ForeSight mark draws itself (a blue path and a red path sweep in and merge), the dot drops in
- *  with a squash-and-bounce and keeps hopping while the engine wakes and the forecast loads, then everything springs
- *  away. Stays at least long enough for the mark to finish drawing, so a fast start still gets the full moment. */
+// Follow the center of the glass ribbon in launch.png, starting at its front crossing.
+// The mask reveals both ends at once, then a highlight travels around the same loop.
+const RIBBON = "M500 494 L360 370 Q312 328 265 370 L190 447 Q142 494 190 541 L265 617 Q312 660 360 617 " +
+  "L640 370 Q688 328 735 370 L810 447 Q858 494 810 541 L735 617 Q688 660 640 617 Z";
 
 const QUIPS = [
   "Starting the forecast engine…",
@@ -58,24 +59,16 @@ export function LaunchScreen({ ready, appName = "ForeSight", cycleYear, onDone }
     <div className={`launch${leaving ? " is-leaving" : ""}${ready ? " is-ready" : ""}`} role="status" aria-live="polite"
       aria-label={ready ? `${appName} is ready` : `Starting ${appName}`}>
       <div className="launch-stage">
-        <svg className="launch-mark" viewBox="-300 -210 600 420" aria-hidden>
+        <svg className="launch-mark" viewBox="90 250 820 490" aria-hidden="true">
           <defs>
-            <linearGradient id="lm-blue" x1="-255" y1="-150" x2="135" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#1E8BFF" /><stop offset="0.65" stopColor="#4A3BE0" /><stop offset="1" stopColor="#7A2AD0" />
-            </linearGradient>
-            <linearGradient id="lm-red" x1="-255" y1="150" x2="135" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#FF4A3A" /><stop offset="0.65" stopColor="#D6266E" /><stop offset="1" stopColor="#7A2AD0" />
-            </linearGradient>
-            <radialGradient id="lm-dot" cx="0.35" cy="0.35" r="0.75">
-              <stop offset="0" stopColor="#9A5BFF" /><stop offset="1" stopColor="#6A22C8" />
-            </radialGradient>
+            <mask id="launch-ribbon" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+              <g fill="none" stroke="white" strokeWidth="180" strokeLinecap="round">
+                <path className="lm-reveal" d={RIBBON} pathLength={100} />
+                <path className="lm-light" d={RIBBON} pathLength={100} />
+              </g>
+            </mask>
           </defs>
-          <path className="lm-path lm-top" d="M-255 -150 C -60 -150 -50 0 90 0 L135 0" stroke="url(#lm-blue)" pathLength={1} />
-          <path className="lm-path lm-bot" d="M-255 150 C -60 150 -50 0 90 0 L135 0" stroke="url(#lm-red)" pathLength={1} />
-          <g className="lm-dot-wrap">
-            <ellipse className="lm-shadow" cx="262" cy="70" rx="40" ry="8" />
-            <g className="lm-dot-hop"><circle className="lm-dot" cx="262" cy="0" r="52" fill="url(#lm-dot)" /></g>
-          </g>
+          <image href="/launch.png" width="1000" height="1000" mask="url(#launch-ribbon)" />
         </svg>
         <div className="launch-word">
           <span className="launch-name">{appName}</span>
